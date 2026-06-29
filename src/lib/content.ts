@@ -1,0 +1,84 @@
+import { entries } from "@/content/entries";
+import type {
+  Entry,
+  EntryKind,
+  ProjectEntry,
+} from "@/lib/types";
+
+/** Turn "YYYY", "YYYY-MM", "YYYY-MM-DD" or "present" into a sortable number. */
+function toTime(d?: string): number {
+  if (!d) return 0;
+  if (d === "present") return Number.MAX_SAFE_INTEGER;
+  const [y, m = 1, day = 1] = d.split("-").map(Number);
+  return new Date(y, m - 1, day).getTime();
+}
+
+/** Primary sort key: when it ended (ongoing ranks newest), then when it started. */
+function sortKey(e: Entry): number {
+  return toTime(e.end ?? e.start);
+}
+
+/** All entries, newest first (ongoing work floats to the top). */
+export function getAllEntries(): Entry[] {
+  return [...entries].sort((a, b) => {
+    const diff = sortKey(b) - sortKey(a);
+    return diff !== 0 ? diff : toTime(b.start) - toTime(a.start);
+  });
+}
+
+export function getEntry(id: string): Entry | undefined {
+  return entries.find((e) => e.id === id);
+}
+
+export function getByKind(...kinds: EntryKind[]): Entry[] {
+  const set = new Set(kinds);
+  return getAllEntries().filter((e) => set.has(e.kind));
+}
+
+export function getProjects(): ProjectEntry[] {
+  return getAllEntries().filter(
+    (e): e is ProjectEntry => e.kind === "project",
+  );
+}
+
+/** Experience tab = internships + competitions (professional + competitive). */
+export function getExperience(): Entry[] {
+  return getByKind("internship", "competition");
+}
+
+export function getProjectSlugs(): string[] {
+  return entries.filter((e) => e.kind === "project").map((e) => e.id);
+}
+
+/* ── formatting ─────────────────────────────────────────────── */
+
+export function year(d?: string): string {
+  if (!d) return "";
+  if (d === "present") return "Now";
+  return d.slice(0, 4);
+}
+
+const MONTHS = [
+  "Jan", "Feb", "Mar", "Apr", "May", "Jun",
+  "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
+];
+
+function monthYear(d?: string): string {
+  if (!d) return "";
+  if (d === "present") return "Present";
+  const [y, m] = d.split("-").map(Number);
+  return m ? `${MONTHS[m - 1]} ${y}` : `${y}`;
+}
+
+/** "May 2024 — Present" style range; collapses single-month ranges. */
+export function formatRange(start: string, end?: string | "present"): string {
+  const s = monthYear(start);
+  if (!end) return s;
+  const e = monthYear(end);
+  return s === e ? s : `${s} — ${e}`;
+}
+
+/** Short label for the timeline rail node ("Now", "2025", ...). */
+export function railYear(e: Entry): string {
+  return e.end === "present" ? "Now" : year(e.end ?? e.start);
+}

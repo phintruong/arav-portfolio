@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import { Space_Grotesk, Inter, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
+import { Decals } from "@/components/Decals";
+import { Nav } from "@/components/Nav";
+import { Footer } from "@/components/Footer";
 
 const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
@@ -25,7 +28,7 @@ export const metadata: Metadata = {
   title: "Arav Patel — Aerospace Engineer",
   description:
     "Portfolio of Arav Patel — aerospace engineering @ Toronto Metropolitan University. Projects, experience, and competitions.",
-  metadataBase: new URL("https://arav-portfolio.vercel.app"),
+  metadataBase: new URL("https://arav-portfolio-smoky.vercel.app"),
 };
 
 export default function RootLayout({
@@ -36,7 +39,14 @@ export default function RootLayout({
       lang="en"
       className={`${spaceGrotesk.variable} ${inter.variable} ${plexMono.variable}`}
     >
-      <body className="min-h-screen bg-bg text-fg antialiased">{children}</body>
+      <body className="min-h-screen bg-bg text-fg antialiased">
+        <Decals />
+        <Nav />
+        <div className="relative z-10 flex min-h-screen flex-col">
+          <main className="flex-1">{children}</main>
+          <Footer />
+        </div>
+      </body>
     </html>
   );
 }
