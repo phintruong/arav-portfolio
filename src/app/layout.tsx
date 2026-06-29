@@ -30,6 +30,31 @@ export const metadata: Metadata = {
   description:
     "Portfolio of Arav Patel — aerospace engineering @ Toronto Metropolitan University. Projects, experience, and competitions.",
   metadataBase: new URL("https://arav-portfolio-smoky.vercel.app"),
+  keywords: [
+    "Arav Patel",
+    "aerospace engineering",
+    "Toronto Metropolitan University",
+    "TMU",
+    "spacecraft",
+    "propulsion",
+    "GNC",
+    "portfolio",
+  ],
+  authors: [{ name: "Arav Patel" }],
+  openGraph: {
+    title: "Arav Patel — Aerospace Engineer",
+    description:
+      "Spacecraft systems, propulsion, and competitions — an aerospace engineering portfolio.",
+    type: "website",
+    siteName: "Arav Patel",
+    url: "https://arav-portfolio-smoky.vercel.app",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Arav Patel — Aerospace Engineer",
+    description:
+      "Spacecraft systems, propulsion, and competitions — an aerospace engineering portfolio.",
+  },
 };
 
 export default function RootLayout({
