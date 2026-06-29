@@ -15,7 +15,7 @@ const ICONS: Record<SocialKind, ComponentType<{ className?: string }>> = {
 };
 
 export const metadata: Metadata = {
-  title: "About — Arav Patel",
+  title: "About - Arav Patel",
   description: site.intro,
 };
 
@@ -95,7 +95,7 @@ export default function AboutPage() {
         </Reveal>
       </section>
 
-      {/* education — intentionally compact, not a focus */}
+      {/* education - intentionally compact, not a focus */}
       {education.length > 0 && (
         <section className="mx-auto max-w-6xl px-5 py-10 sm:px-8">
           <Reveal>
@@ -187,7 +187,7 @@ function PortraitCard() {
         sizes="(max-width: 1024px) 100vw, 420px"
         className="object-cover object-top"
       />
-      {/* HUD overlays — subtle, blended so the photo stays clean */}
+      {/* HUD overlays - subtle, blended so the photo stays clean */}
       <div
         aria-hidden
         className="absolute inset-0 opacity-[0.08] mix-blend-overlay"

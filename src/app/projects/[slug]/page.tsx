@@ -45,7 +45,7 @@ export async function generateMetadata({
   const { slug } = await params;
   const entry = getEntry(slug);
   return {
-    title: entry ? `${entry.title} — Arav Patel` : "Project — Arav Patel",
+    title: entry ? `${entry.title} - Arav Patel` : "Project - Arav Patel",
     description: entry?.summary,
   };
 }

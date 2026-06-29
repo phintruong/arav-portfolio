@@ -2,7 +2,7 @@ import type { SpecRow } from "@/lib/types";
 
 /**
  * Machined data-plate: a recessed steel panel with bolt heads at the corners.
- * Rows read like an etched spec sheet — LABEL (mono) → value, hairline
+ * Rows read like an etched spec sheet - LABEL (mono) → value, hairline
  * dividers, blue on hover.
  */
 export function SpecSheet({

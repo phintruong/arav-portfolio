@@ -8,9 +8,9 @@ export default function Home() {
       <Hero />
       <FeedSection
         entries={getAllEntries()}
-        eyebrow="Career Log — Chronological"
+        eyebrow="Career Log - Chronological"
         title="Everything, in order"
-        blurb="Projects, internships, and study — newest first. Each one is a vehicle: drag the model to look around, click to go aboard."
+        blurb="Projects, internships, and study - newest first. Each one is a vehicle: drag the model to look around, click to go aboard."
       />
     </>
   );

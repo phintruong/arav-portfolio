@@ -26,9 +26,9 @@ const plexMono = IBM_Plex_Mono({
 });
 
 export const metadata: Metadata = {
-  title: "Arav Patel — Aerospace Engineer",
+  title: "Arav Patel - Aerospace Engineer",
   description:
-    "Portfolio of Arav Patel — aerospace engineering @ Toronto Metropolitan University. Projects, experience, and competitions.",
+    "Portfolio of Arav Patel - aerospace engineering @ Toronto Metropolitan University. Projects, experience, and competitions.",
   metadataBase: new URL("https://arav-portfolio-smoky.vercel.app"),
   keywords: [
     "Arav Patel",
@@ -42,18 +42,18 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: "Arav Patel" }],
   openGraph: {
-    title: "Arav Patel — Aerospace Engineer",
+    title: "Arav Patel - Aerospace Engineer",
     description:
-      "Spacecraft systems, propulsion, and competitions — an aerospace engineering portfolio.",
+      "Spacecraft systems, propulsion, and competitions - an aerospace engineering portfolio.",
     type: "website",
     siteName: "Arav Patel",
     url: "https://arav-portfolio-smoky.vercel.app",
   },
   twitter: {
     card: "summary_large_image",
-    title: "Arav Patel — Aerospace Engineer",
+    title: "Arav Patel - Aerospace Engineer",
     description:
-      "Spacecraft systems, propulsion, and competitions — an aerospace engineering portfolio.",
+      "Spacecraft systems, propulsion, and competitions - an aerospace engineering portfolio.",
   },
 };
 

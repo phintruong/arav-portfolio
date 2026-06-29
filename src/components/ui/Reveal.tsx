@@ -4,7 +4,7 @@ import { type ReactNode } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 
 /**
- * Reveal-on-enter wrapper. Animates once as it scrolls into view — never pins
+ * Reveal-on-enter wrapper. Animates once as it scrolls into view - never pins
  * or hijacks the scroll (per the brief: scrolling must always feel like
  * scrolling). Respects prefers-reduced-motion.
  */

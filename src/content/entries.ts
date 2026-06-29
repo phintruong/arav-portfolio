@@ -1,9 +1,9 @@
 import type { Entry } from "@/lib/types";
 
 /**
- * Arav Patel — real content sourced from his résumé.
+ * Arav Patel - real content sourced from his résumé.
  * Company logos live in /public/logos (drop in spacex.svg, rocketlab.svg,
- * f12.svg — white/transparent preferred; they're theme-filtered). Until a file
+ * f12.svg - white/transparent preferred; they're theme-filtered). Until a file
  * exists the display falls back to a styled wordmark.
  * Project media links (repo / launch video) are "#" placeholders.
  */
@@ -16,7 +16,7 @@ export const entries: Entry[] = [
     location: "Starbase, TX",
     start: "2026-08",
     summary:
-      "Joining the Starship Subassembly Build Engineering team at Starbase — supporting the build of the world's largest launch vehicle.",
+      "Joining the Starship Subassembly Build Engineering team at Starbase - supporting the build of the world's largest launch vehicle.",
     body: [
       "Incoming intern on the Starship Subassembly Build Engineering team, working at Starbase on the manufacturing and integration of Starship.",
     ],
@@ -38,10 +38,10 @@ export const entries: Entry[] = [
     start: "2026-03",
     end: "2026-05",
     summary:
-      "Combustion Devices & Tool Design teams on the Archimedes CH4/LOx engine — process selection, fixture design, and FEA validation that cut a thrust-chamber lead time by ~67%.",
+      "Combustion Devices & Tool Design teams on the Archimedes CH4/LOx engine - process selection, fixture design, and FEA validation that cut a thrust-chamber lead time by ~67%.",
     body: [
       "Worked across the Combustion Devices and Tool Design teams on the Archimedes CH4/LOx engine: selecting manufacturing processes and materials, designing prototypes, CMM-verifying tolerances, and validating DED/PBF metal-printed and CNC'd components.",
-      "Reworked and developed new manufacturing, assembly, and weld-setup processes for an Inconel/copper-alloy thrust chamber assembly — cutting lead time by ~67% — and validated load-bearing tooling in ANSYS FEA and hand-calcs under thermal, pressure, and mechanical loads.",
+      "Reworked and developed new manufacturing, assembly, and weld-setup processes for an Inconel/copper-alloy thrust chamber assembly - cutting lead time by ~67% - and validated load-bearing tooling in ANSYS FEA and hand-calcs under thermal, pressure, and mechanical loads.",
       "Designed, machined, and 3D-printed production and satellite fixtures in NX/Teamcenter that resolved recurring precision issues and were adopted as standard hardware, and delivered a complex CG-locator assembly with GD&T drawings for a NASA CSP satellite in three business days.",
     ],
     tags: ["Propulsion", "NX", "ANSYS FEA", "DED/PBF", "CNC", "GD&T"],
@@ -62,10 +62,10 @@ export const entries: Entry[] = [
     start: "2025-01",
     end: "present",
     summary:
-      "Co-developing a full-cycle autonomous LiDAR drone — leading the design and manufacturing of 10+ structural components and the onboard sensing & navigation stack.",
+      "Co-developing a full-cycle autonomous LiDAR drone - leading the design and manufacturing of 10+ structural components and the onboard sensing & navigation stack.",
     body: [
       "Leading design and manufacturing of an autonomous drone: 10+ structural components (frame, propulsion mounts, sensor housing, rotors) modeled in SolidWorks at a 1.5 kg theoretical mass including battery, sensors, and flight computers.",
-      "Integrated IMU, ultrasonic, and LiDAR sensing on an onboard Raspberry Pi 4 (Python) for autonomous navigation with active thermal management — detecting and reacting to obstacles from 2–20 m at 10 Hz.",
+      "Integrated IMU, ultrasonic, and LiDAR sensing on an onboard Raspberry Pi 4 (Python) for autonomous navigation with active thermal management - detecting and reacting to obstacles from 2–20 m at 10 Hz.",
       "Ran hand-calcs and ANSYS FEA/CFD to optimize stiffness, deflection, stress, fatigue, vibration, natural frequency, dynamic loading, and convection cooling against PA66 GF30 properties, applying DFM/DFA with iterative 3D printing.",
       "Used BEMT and aerodynamic analysis with physical testing to design and tune propeller performance.",
     ],
@@ -90,9 +90,9 @@ export const entries: Entry[] = [
     start: "2024-09",
     end: "2025-05",
     summary:
-      "Led a 5-person team through the full lifecycle — design, manufacturing, launch, and recovery — of a high-powered rocket to 210 m apogee with full recovery and no damage.",
+      "Led a 5-person team through the full lifecycle - design, manufacturing, launch, and recovery - of a high-powered rocket to 210 m apogee with full recovery and no damage.",
     body: [
-      "Led a 5-person team through the complete lifecycle — design, manufacturing, launch, and recovery — of a 76.4 cm, 758 g high-powered rocket built around thrust-to-weight, stability margins, and a reliable recovery system.",
+      "Led a 5-person team through the complete lifecycle - design, manufacturing, launch, and recovery - of a 76.4 cm, 758 g high-powered rocket built around thrust-to-weight, stability margins, and a reliable recovery system.",
       "Hit 210 m apogee with full recovery and no damage, achieving <6 m/s recovery velocity on a 93G80-14A-5 motor with a 76.2 cm parachute.",
       "Optimized system-level performance in OpenRocket using component drag coefficients and flow data from ANSYS CFD, then modeled and fabricated parts via 3D printing and laser cutting to balance mass, stiffness, and manufacturability.",
     ],
@@ -118,7 +118,7 @@ export const entries: Entry[] = [
     start: "2022-09",
     end: "2023-01",
     summary:
-      "Computer Tech team — applied CAPA/RCCA to contain hardware and software failures and restored systems flagged as non-repairable with cost-conscious fixes.",
+      "Computer Tech team - applied CAPA/RCCA to contain hardware and software failures and restored systems flagged as non-repairable with cost-conscious fixes.",
     body: [
       "On the Computer Tech team, applied CAPA and RCCA methods to contain and resolve hardware and software system failures, and configured integrated systems to meet performance and reliability requirements.",
       "Restored systems initially flagged as non-repairable with cost-conscious technical solutions, and translated system behavior and constraints into actionable solutions for non-technical stakeholders.",
@@ -140,7 +140,7 @@ export const entries: Entry[] = [
     start: "2023-09",
     end: "present",
     summary:
-      "Aerospace Engineering on the Dean's List (3.5 GPA) — coursework spanning fluids, thermodynamics, dynamics, materials, and controls. Expected June 2028.",
+      "Aerospace Engineering on the Dean's List (3.5 GPA) - coursework spanning fluids, thermodynamics, dynamics, materials, and controls. Expected June 2028.",
     tags: [
       "Fluid Mechanics",
       "Thermodynamics",

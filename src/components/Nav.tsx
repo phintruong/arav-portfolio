@@ -6,7 +6,7 @@ import { useState } from "react";
 import { Menu, X } from "lucide-react";
 import { site } from "@/lib/site";
 
-/** Delta-wing monogram — an aerospace nod that isn't a rocket. */
+/** Delta-wing monogram - an aerospace nod that isn't a rocket. */
 function Monogram() {
   return (
     <svg viewBox="0 0 32 32" className="h-8 w-8 shrink-0" fill="none" aria-hidden>

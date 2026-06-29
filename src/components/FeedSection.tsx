@@ -7,21 +7,24 @@ import { TimelineRail, type RailNode } from "@/components/TimelineRail";
 /**
  * Shared timeline feed: the left rail + a header + the alternating entry cards.
  * The home page and the filtered /projects and /experience pages all render
- * this with different slices — the nav tabs act as filters over one component.
+ * this with different slices - the nav tabs act as filters over one component.
  */
 export function FeedSection({
   entries,
-  eyebrow,
-  title,
+  eyebrow = "",
+  title = "",
   blurb,
   primary = false,
+  hideHeader = false,
 }: {
   entries: Entry[];
-  eyebrow: string;
-  title: string;
+  eyebrow?: string;
+  title?: string;
   blurb?: string;
   /** Use the title as the page's <h1> (filtered pages) vs an <h2> (home). */
   primary?: boolean;
+  /** Skip the built-in header when a PageHero already provides the title. */
+  hideHeader?: boolean;
 }) {
   const Heading = primary ? "h1" : "h2";
   const nodes: RailNode[] = entries.map((e) => ({
@@ -39,8 +42,9 @@ export function FeedSection({
         id="log"
         className="mx-auto max-w-6xl scroll-mt-24 px-5 py-20 sm:px-8 lg:pl-28 xl:pl-36"
       >
-        <Reveal>
-          <header className="mb-16 border-b border-line pb-8">
+        {!hideHeader && (
+          <Reveal>
+            <header className="mb-16 border-b border-line pb-8">
             <div className="flex items-end justify-between gap-4">
               <div>
                 <p className="font-mono text-[11px] uppercase tracking-[0.35em] text-accent">
@@ -55,8 +59,9 @@ export function FeedSection({
               </p>
             </div>
             {blurb && <p className="mt-4 max-w-xl text-muted">{blurb}</p>}
-          </header>
-        </Reveal>
+            </header>
+          </Reveal>
+        )}
 
         {entries.length === 0 ? (
           <p className="py-20 text-center font-mono text-sm uppercase tracking-[0.2em] text-faint">

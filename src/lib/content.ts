@@ -66,12 +66,12 @@ function monthYear(d?: string): string {
   return m ? `${MONTHS[m - 1]} ${y}` : `${y}`;
 }
 
-/** "May 2024 — Present" style range; collapses single-month ranges. */
+/** "May 2024 - Present" style range; collapses single-month ranges. */
 export function formatRange(start: string, end?: string | "present"): string {
   const s = monthYear(start);
   if (!end) return s;
   const e = monthYear(end);
-  return s === e ? s : `${s} — ${e}`;
+  return s === e ? s : `${s} - ${e}`;
 }
 
 /** Short label for the timeline rail node ("Now", "2025", ...). */

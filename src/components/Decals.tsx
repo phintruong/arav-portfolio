@@ -1,5 +1,5 @@
 /**
- * Persistent HUD backdrop — fixed, behind all content (z-0).
+ * Persistent HUD backdrop - fixed, behind all content (z-0).
  * Engineering grid + top glow + faint scanlines + corner ticks + edge label.
  * Purely decorative; pointer-events disabled.
  */

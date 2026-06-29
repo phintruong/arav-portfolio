@@ -104,7 +104,7 @@ function Shape({ shape, accent }: { shape: PlaceholderShape; accent: string }) {
   }
 }
 
-/** Dark metal mesh with an accent edge wireframe — the house look. */
+/** Dark metal mesh with an accent edge wireframe - the house look. */
 function Solid({
   children,
   accent,

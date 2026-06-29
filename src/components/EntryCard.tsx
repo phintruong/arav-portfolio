@@ -113,6 +113,7 @@ export function EntryCard({ entry, flip = false }: { entry: Entry; flip?: boolea
             <ProjectLink
               href={href}
               accent={accent}
+              display={entry.display}
               className="group mt-8 inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.2em] text-accent"
             >
               Explore project
@@ -130,6 +131,7 @@ export function EntryCard({ entry, flip = false }: { entry: Entry; flip?: boolea
             <ProjectLink
               href={href}
               accent={accent}
+              display={entry.display}
               ariaLabel={`Open ${entry.title}`}
               className="group relative block rounded-lg ring-1 ring-transparent transition-shadow hover:ring-accent/40"
             >

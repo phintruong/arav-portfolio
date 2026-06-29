@@ -4,7 +4,7 @@ import { site } from "@/lib/site";
 import { Reveal } from "@/components/ui/Reveal";
 
 export const metadata: Metadata = {
-  title: "Résumé — Arav Patel",
+  title: "Résumé - Arav Patel",
   description: "Résumé of Arav Patel, aerospace engineering @ Toronto Metropolitan University.",
 };
 

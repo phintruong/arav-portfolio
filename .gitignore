@@ -30,3 +30,6 @@ next-env.d.ts
 
 # vercel
 .vercel
+
+# stray source resume in repo root (served copy lives in /public)
+/Arav Patel - Aerospace Engineering Resume.pdf

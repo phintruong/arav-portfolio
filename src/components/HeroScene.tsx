@@ -6,7 +6,7 @@ import { Edges, Stars } from "@react-three/drei";
 import type { Group } from "three";
 
 /**
- * Hero centerpiece — a slowly rotating faceted core inside thin orbital rings,
+ * Hero centerpiece - a slowly rotating faceted core inside thin orbital rings,
  * over a drifting star field. Abstract + futuristic (not a rocket). Non-
  * interactive so it never competes with the page scroll.
  */

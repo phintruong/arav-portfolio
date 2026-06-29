@@ -15,11 +15,13 @@ export function Turntable({
   display,
   accent = "#4cc2ff",
   interactive = true,
+  eager = false,
   className = "",
 }: {
   display: DisplayObject;
   accent?: string;
   interactive?: boolean;
+  eager?: boolean;
   className?: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
@@ -41,7 +43,7 @@ export function Turntable({
   }, []);
 
   const is3D = display.type === "placeholder" || display.type === "model";
-  const mountScene = is3D && inView && !reduced;
+  const mountScene = is3D && (eager || inView) && !reduced;
 
   return (
     <div
@@ -109,7 +111,7 @@ function Pedestal({ accent }: { accent: string }) {
   );
 }
 
-/** Faint static object hint — sits behind the canvas and shows under reduced motion. */
+/** Faint static object hint - sits behind the canvas and shows under reduced motion. */
 function ShapeGlyph({ accent }: { accent: string }) {
   return (
     <div

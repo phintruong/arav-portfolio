@@ -6,7 +6,7 @@
  * the home timeline can interleave them and the nav tabs can filter by kind.
  *
  * Each entry carries a `display` describing what sits on its showroom
- * "turntable" — a 3D model where it fits, or a graceful fallback (procedural
+ * "turntable" - a 3D model where it fits, or a graceful fallback (procedural
  * shape / emblem / image) where it doesn't. This keeps the display method
  * consistent across every entry, per the brief.
  */
@@ -29,7 +29,7 @@ export interface EntryLink {
 
 /**
  * Procedural placeholder forms the <Turntable> can render from Three.js
- * primitives — used until real .glb assets are supplied. Composite shapes
+ * primitives - used until real .glb assets are supplied. Composite shapes
  * (satellite, turbine) are assembled in the component; primitives map 1:1.
  */
 export type PlaceholderShape =

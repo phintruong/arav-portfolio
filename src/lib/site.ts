@@ -1,6 +1,6 @@
 /**
  * Profile + site config. Single source of truth for identity, nav, and
- * contact. PLACEHOLDER values (email / socials / resume) — Arav to replace.
+ * contact. PLACEHOLDER values (email / socials / resume) - Arav to replace.
  */
 
 export type SocialKind = "email" | "github" | "linkedin";
@@ -23,10 +23,10 @@ export const site = {
   location: "Parsippany, NJ, USA",
   tagline: "Designing systems that leave the ground.",
   intro:
-    "Aerospace engineering student at Toronto Metropolitan University — heading to SpaceX in 2026 to build Starship, fresh off a propulsion manufacturing internship at Rocket Lab.",
+    "Aerospace engineering student at Toronto Metropolitan University - heading to SpaceX in 2026 to build Starship, fresh off a propulsion manufacturing internship at Rocket Lab.",
   bio: [
-    "I'm an aerospace engineering student at Toronto Metropolitan University (Dean's List), joining SpaceX in 2026 to build Starship — straight off a propulsion manufacturing internship at Rocket Lab on the Archimedes engine.",
-    "I work across the whole stack: design and CAD (NX, SolidWorks, CATIA), analysis in ANSYS FEA/CFD, and hands-on manufacturing — CNC, metal 3D printing, GD&T, and shop-floor builds. I like turning analysis into hardware that actually flies.",
+    "I'm an aerospace engineering student at Toronto Metropolitan University (Dean's List), joining SpaceX in 2026 to build Starship - straight off a propulsion manufacturing internship at Rocket Lab on the Archimedes engine.",
+    "I work across the whole stack: design and CAD (NX, SolidWorks, CATIA), analysis in ANSYS FEA/CFD, and hands-on manufacturing - CNC, metal 3D printing, GD&T, and shop-floor builds. I like turning analysis into hardware that actually flies.",
     "US citizen and ITAR-eligible. Always chasing the next hard problem in propulsion and flight hardware.",
   ],
   skills: [

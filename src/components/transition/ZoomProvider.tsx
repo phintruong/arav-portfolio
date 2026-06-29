@@ -11,29 +11,36 @@ import {
 } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
+import type { DisplayObject } from "@/lib/types";
+import { Turntable } from "@/components/three/Turntable";
 
-interface ZoomState {
+interface Rect {
+  left: number;
+  top: number;
+  width: number;
+  height: number;
+}
+
+interface ZoomInput {
   href: string;
-  rect: { left: number; top: number; width: number; height: number };
+  rect: Rect;
   accent: string;
+  display: DisplayObject;
+}
+
+interface ZoomState extends ZoomInput {
   vw: number;
   vh: number;
 }
 
-type StartZoom = (
-  href: string,
-  rect: { left: number; top: number; width: number; height: number },
-  accent: string,
-) => void;
-
-const ZoomContext = createContext<StartZoom>(() => {});
+const ZoomContext = createContext<(input: ZoomInput) => void>(() => {});
 export const useZoom = () => useContext(ZoomContext);
 
 /**
- * "Zoom into the page" navigation. Clicking a project model grows a warp panel
- * from the model's rect to fullscreen while the route swaps underneath, then
- * fades to reveal the detail page — so it never reads as a hard navigation.
- * Lives in the root layout so it persists across the route change.
+ * "Model enlarges into the page" navigation. Clicking a project grows the model
+ * from its card rect to a large centered view while the route swaps underneath,
+ * then crossfades to the detail page. Lives in the root layout so it survives
+ * the navigation. No-ops under reduced motion.
  */
 export function ZoomProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
@@ -42,29 +49,23 @@ export function ZoomProvider({ children }: { children: ReactNode }) {
   const [zoom, setZoom] = useState<ZoomState | null>(null);
   const target = useRef<string | null>(null);
 
-  const start = useCallback<StartZoom>(
-    (href, rect, accent) => {
+  const start = useCallback(
+    (input: ZoomInput) => {
       if (reduce) {
-        router.push(href);
+        router.push(input.href);
         return;
       }
-      target.current = href;
-      setZoom({
-        href,
-        rect,
-        accent,
-        vw: window.innerWidth,
-        vh: window.innerHeight,
-      });
-      router.push(href);
+      target.current = input.href;
+      setZoom({ ...input, vw: window.innerWidth, vh: window.innerHeight });
+      router.push(input.href);
     },
     [router, reduce],
   );
 
-  // once we've arrived at the destination, hold a beat then dismiss
+  // once the destination has loaded, hold briefly then dismiss
   useEffect(() => {
     if (zoom && target.current && pathname === target.current) {
-      const t = setTimeout(() => setZoom(null), 460);
+      const t = setTimeout(() => setZoom(null), 520);
       return () => clearTimeout(t);
     }
   }, [pathname, zoom]);
@@ -73,62 +74,63 @@ export function ZoomProvider({ children }: { children: ReactNode }) {
     <ZoomContext.Provider value={start}>
       {children}
       <AnimatePresence>
-        {zoom && (
-          <motion.div
-            key="zoom"
-            className="pointer-events-none fixed inset-0 z-[100]"
-            initial={{ opacity: 1 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.4, ease: "easeInOut" }}
-          >
-            {/* warp panel: grows from the model to fullscreen */}
-            <motion.div
-              className="absolute overflow-hidden rounded-lg"
-              initial={{
-                left: zoom.rect.left,
-                top: zoom.rect.top,
-                width: zoom.rect.width,
-                height: zoom.rect.height,
-                opacity: 0.25,
-              }}
-              animate={{
-                left: 0,
-                top: 0,
-                width: zoom.vw,
-                height: zoom.vh,
-                opacity: 1,
-              }}
-              transition={{ duration: 0.55, ease: [0.65, 0, 0.35, 1] }}
-              style={{
-                background: `radial-gradient(circle at center, ${zoom.accent}33, #050507 55%)`,
-              }}
-            />
-            {/* shockwave ring */}
-            <motion.div
-              className="absolute rounded-full border"
-              style={{ borderColor: zoom.accent }}
-              initial={{
-                left: zoom.rect.left + zoom.rect.width / 2,
-                top: zoom.rect.top + zoom.rect.height / 2,
-                width: 0,
-                height: 0,
-                x: "-50%",
-                y: "-50%",
-                opacity: 0.8,
-              }}
-              animate={{
-                left: zoom.vw / 2,
-                top: zoom.vh / 2,
-                width: zoom.vw * 1.5,
-                height: zoom.vw * 1.5,
-                opacity: 0,
-              }}
-              transition={{ duration: 0.6, ease: "easeOut" }}
-            />
-          </motion.div>
-        )}
+        {zoom && <ZoomOverlay zoom={zoom} />}
       </AnimatePresence>
     </ZoomContext.Provider>
+  );
+}
+
+function ZoomOverlay({ zoom }: { zoom: ZoomState }) {
+  const { rect, vw, vh } = zoom;
+  const targetW = Math.min(vw * 0.82, 880);
+  const targetH = Math.min(targetW * (rect.height / rect.width), vh * 0.82);
+  const targetLeft = (vw - targetW) / 2;
+  const targetTop = (vh - targetH) / 2;
+
+  return (
+    <motion.div
+      className="pointer-events-none fixed inset-0 z-[100]"
+      initial={{ opacity: 1 }}
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      transition={{ duration: 0.4, ease: "easeInOut" }}
+    >
+      {/* darkening field */}
+      <motion.div
+        className="absolute inset-0 bg-bg/90 backdrop-blur-[2px]"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        transition={{ duration: 0.45 }}
+      />
+      {/* the model, enlarging from the card to centre */}
+      <motion.div
+        className="absolute"
+        initial={{
+          left: rect.left,
+          top: rect.top,
+          width: rect.width,
+          height: rect.height,
+        }}
+        animate={{
+          left: targetLeft,
+          top: targetTop,
+          width: targetW,
+          height: targetH,
+        }}
+        transition={{ duration: 0.62, ease: [0.6, 0, 0.2, 1] }}
+      >
+        <div className="panel relative h-full w-full rounded-lg p-2">
+          <div className="panel-inset relative h-full w-full overflow-hidden rounded">
+            <Turntable
+              display={zoom.display}
+              accent={zoom.accent}
+              eager
+              interactive={false}
+              className="absolute inset-0"
+            />
+          </div>
+        </div>
+      </motion.div>
+    </motion.div>
   );
 }

@@ -76,7 +76,7 @@ export function Footer() {
       <div className="border-t border-line">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-5 py-5 sm:flex-row sm:px-8">
           <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-faint">
-            © 2026 Arav Patel — All systems nominal
+            © 2026 Arav Patel - All systems nominal
           </p>
           <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-faint">
             Built with Next.js · Deployed on Vercel
