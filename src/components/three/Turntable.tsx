@@ -155,8 +155,11 @@ function CompanyMark({
           src={src}
           alt={label}
           onError={() => setFailed(true)}
-          className="max-h-[48%] max-w-[72%] object-contain opacity-90"
-          style={{ filter: "grayscale(1) brightness(1.7) contrast(1.05)" }}
+          className="max-h-[46%] max-w-[70%] object-contain opacity-90"
+          style={{
+            filter:
+              "brightness(0) invert(1) drop-shadow(0 0 14px rgba(76,194,255,0.22))",
+          }}
         />
       ) : (
         <span
