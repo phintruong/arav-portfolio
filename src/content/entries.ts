@@ -12,7 +12,7 @@ export const entries: Entry[] = [
     kind: "project",
     title: "Autonomous LiDAR Drone",
     org: "Independent Build",
-    location: "Toronto, ON",
+    location: "Canada",
     start: "2025-01",
     end: "present",
     summary:
@@ -41,7 +41,7 @@ export const entries: Entry[] = [
     kind: "education",
     title: "BEng, Aerospace Engineering",
     org: "Toronto Metropolitan University",
-    location: "Toronto, ON",
+    location: "Canada",
     start: "2023-09",
     end: "present",
     summary:
@@ -112,7 +112,7 @@ export const entries: Entry[] = [
     kind: "project",
     title: "Solid Propellant Rocket",
     org: "5-Person Team",
-    location: "Toronto, ON",
+    location: "Canada",
     start: "2024-09",
     end: "2025-05",
     summary:
@@ -140,7 +140,7 @@ export const entries: Entry[] = [
     kind: "internship",
     title: "Engineering Co-op",
     org: "F12.net",
-    location: "Toronto, ON",
+    location: "Canada",
     start: "2022-09",
     end: "2023-01",
     summary:

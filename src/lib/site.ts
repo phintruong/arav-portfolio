@@ -20,7 +20,7 @@ export const site = {
   roleLong: "Aerospace Engineering Student",
   school: "Toronto Metropolitan University",
   schoolShort: "TMU",
-  location: "Toronto, ON, Canada",
+  location: "Canada",
   tagline: "Designing systems that leave the ground.",
   intro:
     "Aerospace engineering student at Toronto Metropolitan University — heading to SpaceX in 2026 to build Starship, fresh off a propulsion manufacturing internship at Rocket Lab.",

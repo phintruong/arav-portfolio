@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import Image from "next/image";
 import { type ComponentType } from "react";
 import { ArrowUpRight, Download, MapPin } from "lucide-react";
 import { site, type SocialKind } from "@/lib/site";
@@ -22,7 +23,7 @@ export const metadata: Metadata = {
 
 const PROFILE = [
   { label: "Status", value: "SpaceX-bound · Aug 2026" },
-  { label: "Based in", value: "Toronto, ON" },
+  { label: "Based in", value: "Canada" },
   { label: "Citizenship", value: "US · ITAR-eligible" },
   { label: "Focus", value: "Propulsion · Build Eng" },
 ];
@@ -163,13 +164,22 @@ function SectionLabel({ children }: { children: React.ReactNode }) {
   );
 }
 
-/** Placeholder for Arav's portrait — swap for a real photo in /public. */
+/** Arav's portrait, framed with HUD chrome. */
 function PortraitCard() {
   return (
-    <div className="relative aspect-[4/5] w-full overflow-hidden rounded-lg border border-line bg-gradient-to-br from-panel via-surface to-bg">
+    <div className="relative aspect-[4/5] w-full overflow-hidden rounded-lg border border-line bg-surface">
+      <Image
+        src="/arav-patel.jpg"
+        alt="Arav Patel"
+        fill
+        priority
+        sizes="(max-width: 1024px) 100vw, 420px"
+        className="object-cover object-top"
+      />
+      {/* HUD overlays — subtle, blended so the photo stays clean */}
       <div
         aria-hidden
-        className="absolute inset-0 opacity-[0.12]"
+        className="absolute inset-0 opacity-[0.08] mix-blend-overlay"
         style={{
           backgroundImage:
             "linear-gradient(var(--color-line) 1px, transparent 1px), linear-gradient(90deg, var(--color-line) 1px, transparent 1px)",
@@ -178,7 +188,7 @@ function PortraitCard() {
       />
       <div
         aria-hidden
-        className="absolute inset-0 opacity-[0.04]"
+        className="absolute inset-0 opacity-[0.06] mix-blend-overlay"
         style={{
           backgroundImage:
             "repeating-linear-gradient(0deg, #cfeaff 0, #cfeaff 1px, transparent 1px, transparent 3px)",
@@ -188,22 +198,22 @@ function PortraitCard() {
         aria-hidden
         className="absolute inset-0"
         style={{
-          background:
-            "radial-gradient(circle at 50% 40%, rgba(76,194,255,0.12), transparent 60%)",
+          background: "linear-gradient(to top, rgba(5,5,7,0.82), transparent 42%)",
         }}
       />
-      <div className="absolute inset-0 grid place-items-center">
-        <span className="font-display text-7xl font-bold uppercase tracking-tight text-accent/45">
-          AP
+      <div aria-hidden className="absolute inset-0 ring-1 ring-inset ring-accent/10" />
+
+      <span className="absolute left-3 top-3 h-4 w-4 border-l border-t border-accent/50" />
+      <span className="absolute right-3 top-3 h-4 w-4 border-r border-t border-accent/50" />
+      <span className="absolute bottom-3 left-3 h-4 w-4 border-b border-l border-accent/50" />
+      <span className="absolute bottom-3 right-3 h-4 w-4 border-b border-r border-accent/50" />
+
+      <div className="absolute inset-x-4 bottom-4 flex items-center justify-between font-mono text-[9px] uppercase tracking-[0.25em] text-fg/70">
+        <span className="flex items-center gap-1.5">
+          <span className="inline-block h-1 w-1 rounded-full bg-accent" /> Arav Patel
         </span>
+        <span className="text-accent/80">ID · AP-2026</span>
       </div>
-      <span className="absolute left-3 top-3 h-4 w-4 border-l border-t border-accent/40" />
-      <span className="absolute right-3 top-3 h-4 w-4 border-r border-t border-accent/40" />
-      <span className="absolute bottom-3 left-3 h-4 w-4 border-b border-l border-accent/40" />
-      <span className="absolute bottom-3 right-3 h-4 w-4 border-b border-r border-accent/40" />
-      <span className="absolute bottom-4 left-1/2 -translate-x-1/2 whitespace-nowrap font-mono text-[9px] uppercase tracking-[0.3em] text-faint">
-        Visual ID · pending
-      </span>
     </div>
   );
 }

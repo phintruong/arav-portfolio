@@ -33,7 +33,7 @@ export function Hero() {
       <div className="relative z-10 flex flex-col items-center px-6 text-center">
         <p className="mb-7 flex items-center gap-2.5 font-mono text-[11px] uppercase tracking-[0.4em] text-accent">
           <span className="inline-block h-1.5 w-1.5 rounded-full bg-accent shadow-[0_0_8px_var(--color-accent)]" />
-          System Online · {site.location.split(",")[0]}
+          System Online
         </p>
 
         <h1 className="font-display text-6xl font-bold uppercase leading-[0.92] tracking-tight sm:text-8xl lg:text-[8.5rem]">
@@ -44,7 +44,7 @@ export function Hero() {
         </h1>
 
         <p className="mt-7 font-mono text-xs uppercase tracking-[0.35em] text-muted sm:text-sm">
-          {site.role} <span className="text-accent">//</span> {site.schoolShort}
+          {site.role}
         </p>
         <p className="mt-4 max-w-md text-sm leading-relaxed text-faint">
           {site.tagline}
@@ -60,7 +60,7 @@ export function Hero() {
 
       {/* coordinate decals */}
       <span className="absolute bottom-6 left-6 hidden font-mono text-[10px] uppercase tracking-[0.25em] text-faint sm:block">
-        43.6577° N · 79.3788° W
+        Go for launch
       </span>
       <span className="absolute bottom-6 right-6 hidden font-mono text-[10px] uppercase tracking-[0.25em] text-faint sm:block">
         PORTFOLIO · v0.2

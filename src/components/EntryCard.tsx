@@ -1,4 +1,3 @@
-import Link from "next/link";
 import {
   Briefcase,
   Trophy,
@@ -100,8 +99,9 @@ export function EntryCard({ entry, flip = false }: { entry: Entry; flip?: boolea
           )}
 
           {href && (
-            <Link
+            <ProjectLink
               href={href}
+              accent={accent}
               className="group mt-8 inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.2em] text-accent"
             >
               Explore project
@@ -109,7 +109,7 @@ export function EntryCard({ entry, flip = false }: { entry: Entry; flip?: boolea
                 size={14}
                 className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
               />
-            </Link>
+            </ProjectLink>
           )}
         </div>
 
