@@ -2,65 +2,12 @@ import type { Entry } from "@/lib/types";
 
 /**
  * Arav Patel — real content sourced from his résumé.
- * Per-project media links (repo / launch video) are placeholders ("#") — drop
- * the real URLs in. 3D `display` uses procedural placeholder shapes; swap to
- * { type: "model", src: "/models/x.glb" } once real models exist.
+ * Company logos live in /public/logos (drop in spacex.svg, rocketlab.svg,
+ * f12.svg — white/transparent preferred; they're theme-filtered). Until a file
+ * exists the display falls back to a styled wordmark.
+ * Project media links (repo / launch video) are "#" placeholders.
  */
 export const entries: Entry[] = [
-  {
-    id: "lidar-drone",
-    kind: "project",
-    title: "Autonomous LiDAR Drone",
-    org: "Independent Build",
-    location: "Canada",
-    start: "2025-01",
-    end: "present",
-    summary:
-      "Co-developing a full-cycle autonomous LiDAR drone — leading the design and manufacturing of 10+ structural components and the onboard sensing & navigation stack.",
-    body: [
-      "Leading design and manufacturing of an autonomous drone: 10+ structural components (frame, propulsion mounts, sensor housing, rotors) modeled in SolidWorks at a 1.5 kg theoretical mass including battery, sensors, and flight computers.",
-      "Integrated IMU, ultrasonic, and LiDAR sensing on an onboard Raspberry Pi 4 (Python) for autonomous navigation with active thermal management — detecting and reacting to obstacles from 2–20 m at 10 Hz.",
-      "Ran hand-calcs and ANSYS FEA/CFD to optimize stiffness, deflection, stress, fatigue, vibration, natural frequency, dynamic loading, and convection cooling against PA66 GF30 properties, applying DFM/DFA with iterative 3D printing.",
-      "Used BEMT and aerodynamic analysis with physical testing to design and tune propeller performance.",
-    ],
-    tags: ["SolidWorks", "ANSYS FEA/CFD", "BEMT", "Python", "LiDAR", "DFM/DFA"],
-    specs: [
-      { label: "Role", value: "Design & Mfg Lead" },
-      { label: "Mass", value: "1.5 kg" },
-      { label: "Sensing", value: "IMU · Ultrasonic · LiDAR" },
-      { label: "Compute", value: "Raspberry Pi 4 · Python" },
-      { label: "Obstacle Range", value: "2–20 m @ 10 Hz" },
-      { label: "Status", value: "Ongoing" },
-    ],
-    display: { type: "placeholder", shape: "turbine" },
-    links: [{ label: "Drone Files", href: "#", kind: "repo" }],
-    featured: true,
-  },
-  {
-    id: "tmu-aerospace",
-    kind: "education",
-    title: "BEng, Aerospace Engineering",
-    org: "Toronto Metropolitan University",
-    location: "Canada",
-    start: "2023-09",
-    end: "present",
-    summary:
-      "Aerospace Engineering on the Dean's List (3.5 GPA) — coursework spanning fluids, thermodynamics, dynamics, materials, and controls. Expected June 2028.",
-    tags: [
-      "Fluid Mechanics",
-      "Thermodynamics",
-      "Dynamics",
-      "Materials Science",
-      "Dean's List",
-    ],
-    specs: [
-      { label: "Degree", value: "BEng Aerospace" },
-      { label: "Expected", value: "June 2028" },
-      { label: "GPA", value: "3.5 / 4.0" },
-      { label: "Standing", value: "Dean's List" },
-    ],
-    display: { type: "emblem", label: "TMU" },
-  },
   {
     id: "spacex-starship",
     kind: "internship",
@@ -80,7 +27,7 @@ export const entries: Entry[] = [
       { label: "Starts", value: "Aug 2026" },
       { label: "Status", value: "Incoming" },
     ],
-    display: { type: "placeholder", shape: "capsule" },
+    display: { type: "logo", label: "SpaceX", src: "/logos/spacex.svg" },
   },
   {
     id: "rocket-lab-archimedes",
@@ -105,14 +52,41 @@ export const entries: Entry[] = [
       { label: "Methods", value: "DED/PBF · CNC · CMM" },
       { label: "Delivered", value: "NASA CSP locator · 3 days" },
     ],
+    display: { type: "logo", label: "Rocket Lab", src: "/logos/rocketlab.svg" },
+  },
+  {
+    id: "lidar-drone",
+    kind: "project",
+    title: "Autonomous LiDAR Drone",
+    org: "Independent Build",
+    start: "2025-01",
+    end: "present",
+    summary:
+      "Co-developing a full-cycle autonomous LiDAR drone — leading the design and manufacturing of 10+ structural components and the onboard sensing & navigation stack.",
+    body: [
+      "Leading design and manufacturing of an autonomous drone: 10+ structural components (frame, propulsion mounts, sensor housing, rotors) modeled in SolidWorks at a 1.5 kg theoretical mass including battery, sensors, and flight computers.",
+      "Integrated IMU, ultrasonic, and LiDAR sensing on an onboard Raspberry Pi 4 (Python) for autonomous navigation with active thermal management — detecting and reacting to obstacles from 2–20 m at 10 Hz.",
+      "Ran hand-calcs and ANSYS FEA/CFD to optimize stiffness, deflection, stress, fatigue, vibration, natural frequency, dynamic loading, and convection cooling against PA66 GF30 properties, applying DFM/DFA with iterative 3D printing.",
+      "Used BEMT and aerodynamic analysis with physical testing to design and tune propeller performance.",
+    ],
+    tags: ["SolidWorks", "ANSYS FEA/CFD", "BEMT", "Python", "LiDAR", "DFM/DFA"],
+    specs: [
+      { label: "Role", value: "Design & Mfg Lead" },
+      { label: "Mass", value: "1.5 kg" },
+      { label: "Sensing", value: "IMU · Ultrasonic · LiDAR" },
+      { label: "Compute", value: "Raspberry Pi 4 · Python" },
+      { label: "Obstacle Range", value: "2–20 m @ 10 Hz" },
+      { label: "Status", value: "Ongoing" },
+    ],
     display: { type: "placeholder", shape: "turbine" },
+    links: [{ label: "Drone Files", href: "#", kind: "repo" }],
+    featured: true,
   },
   {
     id: "solid-rocket",
     kind: "project",
     title: "Solid Propellant Rocket",
     org: "5-Person Team",
-    location: "Canada",
     start: "2024-09",
     end: "2025-05",
     summary:
@@ -156,6 +130,30 @@ export const entries: Entry[] = [
       { label: "Methods", value: "CAPA · RCCA" },
       { label: "Focus", value: "Systems Reliability" },
     ],
-    display: { type: "emblem", label: "F12" },
+    display: { type: "logo", label: "F12.net", src: "/logos/f12.svg" },
+  },
+  {
+    id: "tmu-aerospace",
+    kind: "education",
+    title: "BEng, Aerospace Engineering",
+    org: "Toronto Metropolitan University",
+    start: "2023-09",
+    end: "present",
+    summary:
+      "Aerospace Engineering on the Dean's List (3.5 GPA) — coursework spanning fluids, thermodynamics, dynamics, materials, and controls. Expected June 2028.",
+    tags: [
+      "Fluid Mechanics",
+      "Thermodynamics",
+      "Dynamics",
+      "Materials Science",
+      "Dean's List",
+    ],
+    specs: [
+      { label: "Degree", value: "BEng Aerospace" },
+      { label: "Expected", value: "June 2028" },
+      { label: "GPA", value: "3.5 / 4.0" },
+      { label: "Standing", value: "Dean's List" },
+    ],
+    display: { type: "emblem", label: "TMU" },
   },
 ];

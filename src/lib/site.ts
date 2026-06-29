@@ -20,7 +20,7 @@ export const site = {
   roleLong: "Aerospace Engineering Student",
   school: "Toronto Metropolitan University",
   schoolShort: "TMU",
-  location: "Canada",
+  location: "Parsippany, NJ, USA",
   tagline: "Designing systems that leave the ground.",
   intro:
     "Aerospace engineering student at Toronto Metropolitan University — heading to SpaceX in 2026 to build Starship, fresh off a propulsion manufacturing internship at Rocket Lab.",
@@ -31,23 +31,20 @@ export const site = {
   ],
   skills: [
     {
-      group: "CAD & Analysis",
+      group: "Tools",
       items: ["NX", "SolidWorks", "CATIA", "Onshape", "CREO", "ANSYS FEA/CFD"],
-    },
-    {
-      group: "Design & Mfg",
-      items: [
-        "GD&T",
-        "DFM/DFA",
-        "Microcontrollers",
-        "Electromechanical",
-        "Soldering",
-        "XFLR5",
-      ],
     },
     {
       group: "Programming",
       items: ["MATLAB", "Maple", "C / C++", "Java", "Python", "Git"],
+    },
+    {
+      group: "Design",
+      items: ["GD&T", "DFM/DFA", "XFLR5", "Electromechanical"],
+    },
+    {
+      group: "Manufacturing",
+      items: ["CNC", "Metal 3D Printing", "CMM", "Soldering", "Microcontrollers"],
     },
   ],
   email: "arav.patel344@gmail.com",

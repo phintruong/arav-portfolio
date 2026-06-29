@@ -54,6 +54,10 @@ export function Turntable({
         <Medallion label={display.label} accent={accent} />
       )}
 
+      {display.type === "logo" && (
+        <CompanyMark label={display.label} src={display.src} accent={accent} />
+      )}
+
       {display.type === "image" && (
         // eslint-disable-next-line @next/next/no-img-element
         <img
@@ -127,6 +131,39 @@ function ShapeGlyph({ accent }: { accent: string }) {
           opacity="0.6"
         />
       </svg>
+    </div>
+  );
+}
+
+function CompanyMark({
+  label,
+  src,
+  accent,
+}: {
+  label: string;
+  src?: string;
+  accent: string;
+}) {
+  const [failed, setFailed] = useState(!src);
+  return (
+    <div className="absolute inset-0 grid place-items-center px-10">
+      {!failed && src ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img
+          src={src}
+          alt={label}
+          onError={() => setFailed(true)}
+          className="max-h-[48%] max-w-[72%] object-contain opacity-90"
+          style={{ filter: "grayscale(1) brightness(1.7) contrast(1.05)" }}
+        />
+      ) : (
+        <span
+          className="text-center font-display text-2xl font-bold uppercase tracking-tight text-fg/90 sm:text-3xl"
+          style={{ textShadow: `0 0 26px ${accent}40` }}
+        >
+          {label}
+        </span>
+      )}
     </div>
   );
 }

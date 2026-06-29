@@ -13,16 +13,12 @@ function toTime(d?: string): number {
   return new Date(y, m - 1, day).getTime();
 }
 
-/** Primary sort key: when it ended (ongoing ranks newest), then when it started. */
-function sortKey(e: Entry): number {
-  return toTime(e.end ?? e.start);
-}
-
-/** All entries, newest first (ongoing work floats to the top). */
+/** All entries, newest first by start date (future-dated work ranks top). */
 export function getAllEntries(): Entry[] {
   return [...entries].sort((a, b) => {
-    const diff = sortKey(b) - sortKey(a);
-    return diff !== 0 ? diff : toTime(b.start) - toTime(a.start);
+    const byStart = toTime(b.start) - toTime(a.start);
+    if (byStart !== 0) return byStart;
+    return toTime(b.end ?? b.start) - toTime(a.end ?? a.start);
   });
 }
 

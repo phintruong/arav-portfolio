@@ -1,13 +1,11 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import Image from "next/image";
 import { type ComponentType } from "react";
 import { ArrowUpRight, Download, MapPin } from "lucide-react";
 import { site, type SocialKind } from "@/lib/site";
-import { getByKind } from "@/lib/content";
+import { getByKind, formatRange } from "@/lib/content";
 import { SpecSheet } from "@/components/ui/SpecSheet";
 import { Reveal } from "@/components/ui/Reveal";
-import { EntryCard } from "@/components/EntryCard";
 import { GithubIcon, LinkedinIcon, MailIcon } from "@/components/ui/icons";
 
 const ICONS: Record<SocialKind, ComponentType<{ className?: string }>> = {
@@ -22,9 +20,9 @@ export const metadata: Metadata = {
 };
 
 const PROFILE = [
-  { label: "Status", value: "SpaceX-bound · Aug 2026" },
-  { label: "Based in", value: "Canada" },
-  { label: "Citizenship", value: "US · ITAR-eligible" },
+  { label: "Status", value: "SpaceX-Incoming · Aug 2026" },
+  { label: "Based in", value: "Parsippany, NJ" },
+  { label: "Citizenship", value: "Dual US / Canada · ITAR" },
   { label: "Focus", value: "Propulsion · Build Eng" },
 ];
 
@@ -53,13 +51,15 @@ export default function AboutPage() {
               {p}
             </p>
           ))}
-          <Link
-            href="/resume"
+          <a
+            href={site.resumeUrl}
+            target="_blank"
+            rel="noreferrer"
             className="group mt-2 inline-flex items-center gap-2 rounded border border-accent/50 px-4 py-2.5 font-mono text-xs uppercase tracking-[0.2em] text-accent transition-colors hover:bg-accent-soft"
           >
             <Download size={14} />
             View résumé
-          </Link>
+          </a>
         </Reveal>
 
         <Reveal delay={0.1}>
@@ -71,8 +71,8 @@ export default function AboutPage() {
       {/* capabilities */}
       <section className="mx-auto max-w-6xl px-5 py-12 sm:px-8">
         <Reveal>
-          <SectionLabel>Capabilities</SectionLabel>
-          <div className="mt-8 grid gap-10 sm:grid-cols-3">
+          <SectionLabel>Skills</SectionLabel>
+          <div className="mt-8 grid grid-cols-2 gap-x-10 gap-y-8 lg:grid-cols-4">
             {site.skills.map((g) => (
               <div key={g.group}>
                 <h3 className="mb-4 font-mono text-[11px] uppercase tracking-[0.25em] text-faint">
@@ -95,19 +95,30 @@ export default function AboutPage() {
         </Reveal>
       </section>
 
-      {/* education */}
+      {/* education — intentionally compact, not a focus */}
       {education.length > 0 && (
-        <section className="mx-auto max-w-6xl px-5 py-16 sm:px-8">
+        <section className="mx-auto max-w-6xl px-5 py-10 sm:px-8">
           <Reveal>
             <SectionLabel>Education</SectionLabel>
+            <div className="mt-5">
+              {education.map((e) => (
+                <div
+                  key={e.id}
+                  className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-t border-line py-4"
+                >
+                  <p>
+                    <span className="font-display text-base font-semibold uppercase tracking-tight">
+                      {e.title}
+                    </span>
+                    <span className="ml-3 text-sm text-muted">{e.org}</span>
+                  </p>
+                  <p className="font-mono text-[11px] uppercase tracking-wider text-faint">
+                    {formatRange(e.start, e.end)} · GPA 3.5 · Dean&apos;s List
+                  </p>
+                </div>
+              ))}
+            </div>
           </Reveal>
-          <div className="mt-10 space-y-20">
-            {education.map((e) => (
-              <Reveal key={e.id}>
-                <EntryCard entry={e} />
-              </Reveal>
-            ))}
-          </div>
         </section>
       )}
 

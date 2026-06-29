@@ -22,7 +22,7 @@ export function Footer() {
             {site.tagline}
           </p>
           <p className="mt-5 font-mono text-[11px] uppercase tracking-[0.25em] text-faint">
-            {site.role} · {site.schoolShort}
+            {site.role}
           </p>
         </div>
 
