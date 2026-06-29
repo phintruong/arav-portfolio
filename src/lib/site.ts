@@ -24,6 +24,31 @@ export const site = {
   tagline: "Designing systems that leave the ground.",
   intro:
     "Aerospace engineering student at Toronto Metropolitan University, building spacecraft systems, propulsion, and the avionics that hold them together.",
+  bio: [
+    "I'm an aerospace engineering student at Toronto Metropolitan University focused on spacecraft systems, propulsion, and the guidance, navigation & control that ties them together.",
+    "I gravitate to the hard end of the stack — control loops, test campaigns, and turning analysis into hardware that actually flies. Most of what's on this site started as a student-team project that got a little out of hand.",
+    "Right now I'm looking for internships and research in GNC, propulsion, and small-satellite systems.",
+  ],
+  skills: [
+    {
+      group: "Disciplines",
+      items: [
+        "GNC / Controls",
+        "Propulsion",
+        "Thermal & Fluids",
+        "Structures",
+        "Systems Engineering",
+      ],
+    },
+    {
+      group: "Tools",
+      items: ["SolidWorks", "Ansys / Fluent", "MATLAB / Simulink", "STK", "KiCad"],
+    },
+    {
+      group: "Languages",
+      items: ["Python", "C / C++", "Embedded C", "Rust"],
+    },
+  ],
   email: "arav.patel@torontomu.ca",
   resumeUrl: "/arav-patel-resume.pdf",
   nav: [

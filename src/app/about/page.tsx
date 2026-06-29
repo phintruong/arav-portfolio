@@ -1,0 +1,209 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { type ComponentType } from "react";
+import { ArrowUpRight, Download, MapPin } from "lucide-react";
+import { site, type SocialKind } from "@/lib/site";
+import { getByKind } from "@/lib/content";
+import { SpecSheet } from "@/components/ui/SpecSheet";
+import { Reveal } from "@/components/ui/Reveal";
+import { EntryCard } from "@/components/EntryCard";
+import { GithubIcon, LinkedinIcon, MailIcon } from "@/components/ui/icons";
+
+const ICONS: Record<SocialKind, ComponentType<{ className?: string }>> = {
+  email: MailIcon,
+  github: GithubIcon,
+  linkedin: LinkedinIcon,
+};
+
+export const metadata: Metadata = {
+  title: "About — Arav Patel",
+  description: site.intro,
+};
+
+const PROFILE = [
+  { label: "Status", value: "Open to internships" },
+  { label: "Based in", value: "Toronto, ON" },
+  { label: "Focus", value: "Spacecraft Systems" },
+  { label: "School", value: "TMU · BEng" },
+];
+
+export default function AboutPage() {
+  const education = getByKind("education");
+
+  return (
+    <article className="pt-16">
+      {/* header */}
+      <section className="mx-auto max-w-6xl px-5 pt-16 sm:px-8">
+        <Reveal>
+          <p className="font-mono text-[11px] uppercase tracking-[0.35em] text-accent">
+            ◦ Identity
+          </p>
+          <h1 className="mt-4 font-display text-5xl font-bold uppercase tracking-tight sm:text-6xl">
+            About
+          </h1>
+        </Reveal>
+      </section>
+
+      {/* bio + profile */}
+      <section className="mx-auto grid max-w-6xl gap-12 px-5 py-16 sm:px-8 lg:grid-cols-[1.5fr_1fr]">
+        <Reveal className="space-y-5">
+          {site.bio.map((p, i) => (
+            <p key={i} className="max-w-prose text-lg leading-relaxed text-muted">
+              {p}
+            </p>
+          ))}
+          <Link
+            href="/resume"
+            className="group mt-2 inline-flex items-center gap-2 rounded border border-accent/50 px-4 py-2.5 font-mono text-xs uppercase tracking-[0.2em] text-accent transition-colors hover:bg-accent-soft"
+          >
+            <Download size={14} />
+            View résumé
+          </Link>
+        </Reveal>
+
+        <Reveal delay={0.1}>
+          <PortraitCard />
+          <SpecSheet rows={PROFILE} className="mt-6" />
+        </Reveal>
+      </section>
+
+      {/* capabilities */}
+      <section className="mx-auto max-w-6xl px-5 py-12 sm:px-8">
+        <Reveal>
+          <SectionLabel>Capabilities</SectionLabel>
+          <div className="mt-8 grid gap-10 sm:grid-cols-3">
+            {site.skills.map((g) => (
+              <div key={g.group}>
+                <h3 className="mb-4 font-mono text-[11px] uppercase tracking-[0.25em] text-faint">
+                  {g.group}
+                </h3>
+                <ul className="space-y-2">
+                  {g.items.map((item) => (
+                    <li
+                      key={item}
+                      className="flex items-center gap-2.5 text-sm text-muted"
+                    >
+                      <span className="h-1 w-1 rotate-45 bg-accent" />
+                      {item}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </Reveal>
+      </section>
+
+      {/* education */}
+      {education.length > 0 && (
+        <section className="mx-auto max-w-6xl px-5 py-16 sm:px-8">
+          <Reveal>
+            <SectionLabel>Education</SectionLabel>
+          </Reveal>
+          <div className="mt-10 space-y-20">
+            {education.map((e) => (
+              <Reveal key={e.id}>
+                <EntryCard entry={e} />
+              </Reveal>
+            ))}
+          </div>
+        </section>
+      )}
+
+      {/* contact */}
+      <section id="contact" className="mx-auto max-w-6xl px-5 py-16 sm:px-8">
+        <Reveal>
+          <SectionLabel>Contact</SectionLabel>
+          <h2 className="mt-4 max-w-2xl font-display text-3xl font-bold uppercase leading-tight tracking-tight sm:text-5xl">
+            Let&apos;s build something that leaves the ground.
+          </h2>
+          <div className="mt-10 grid gap-3 sm:grid-cols-3">
+            {site.socials.map((s) => {
+              const Icon = ICONS[s.kind];
+              return (
+                <a
+                  key={s.kind}
+                  href={s.href}
+                  target={s.kind === "email" ? undefined : "_blank"}
+                  rel="noreferrer"
+                  className="group flex items-center justify-between gap-3 rounded-lg border border-line bg-surface/40 px-5 py-4 transition-colors hover:border-accent/50 hover:bg-surface/70"
+                >
+                  <span className="flex items-center gap-3">
+                    <Icon className="h-4 w-4 text-faint transition-colors group-hover:text-accent" />
+                    <span>
+                      <span className="block font-mono text-[10px] uppercase tracking-[0.2em] text-faint">
+                        {s.label}
+                      </span>
+                      <span className="block text-sm text-fg">{s.handle}</span>
+                    </span>
+                  </span>
+                  <ArrowUpRight
+                    size={15}
+                    className="text-faint transition-colors group-hover:text-accent"
+                  />
+                </a>
+              );
+            })}
+          </div>
+          <p className="mt-6 inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.2em] text-faint">
+            <MapPin size={13} /> {site.location}
+          </p>
+        </Reveal>
+      </section>
+    </article>
+  );
+}
+
+function SectionLabel({ children }: { children: React.ReactNode }) {
+  return (
+    <p className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.3em] text-accent">
+      <span className="h-px w-6 bg-accent/60" />
+      {children}
+    </p>
+  );
+}
+
+/** Placeholder for Arav's portrait — swap for a real photo in /public. */
+function PortraitCard() {
+  return (
+    <div className="relative aspect-[4/5] w-full overflow-hidden rounded-lg border border-line bg-gradient-to-br from-panel via-surface to-bg">
+      <div
+        aria-hidden
+        className="absolute inset-0 opacity-[0.12]"
+        style={{
+          backgroundImage:
+            "linear-gradient(var(--color-line) 1px, transparent 1px), linear-gradient(90deg, var(--color-line) 1px, transparent 1px)",
+          backgroundSize: "32px 32px",
+        }}
+      />
+      <div
+        aria-hidden
+        className="absolute inset-0 opacity-[0.04]"
+        style={{
+          backgroundImage:
+            "repeating-linear-gradient(0deg, #cfeaff 0, #cfeaff 1px, transparent 1px, transparent 3px)",
+        }}
+      />
+      <div
+        aria-hidden
+        className="absolute inset-0"
+        style={{
+          background:
+            "radial-gradient(circle at 50% 40%, rgba(76,194,255,0.12), transparent 60%)",
+        }}
+      />
+      <div className="absolute inset-0 grid place-items-center">
+        <span className="font-display text-7xl font-bold uppercase tracking-tight text-accent/45">
+          AP
+        </span>
+      </div>
+      <span className="absolute left-3 top-3 h-4 w-4 border-l border-t border-accent/40" />
+      <span className="absolute right-3 top-3 h-4 w-4 border-r border-t border-accent/40" />
+      <span className="absolute bottom-3 left-3 h-4 w-4 border-b border-l border-accent/40" />
+      <span className="absolute bottom-3 right-3 h-4 w-4 border-b border-r border-accent/40" />
+      <span className="absolute bottom-4 left-1/2 -translate-x-1/2 whitespace-nowrap font-mono text-[9px] uppercase tracking-[0.3em] text-faint">
+        Visual ID · pending
+      </span>
+    </div>
+  );
+}
