@@ -15,7 +15,7 @@ export default function ExperiencePage() {
         entries={getExperience()}
         eyebrow="Filter — Experience"
         title="Experience"
-        blurb="Internships and competitions — where the engineering met deadlines, judges, and real hardware."
+        blurb="Internships at SpaceX, Rocket Lab, and beyond — where the engineering met real hardware and tight timelines."
       />
     </div>
   );

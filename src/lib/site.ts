@@ -23,33 +23,34 @@ export const site = {
   location: "Toronto, ON, Canada",
   tagline: "Designing systems that leave the ground.",
   intro:
-    "Aerospace engineering student at Toronto Metropolitan University, building spacecraft systems, propulsion, and the avionics that hold them together.",
+    "Aerospace engineering student at Toronto Metropolitan University — heading to SpaceX in 2026 to build Starship, fresh off a propulsion manufacturing internship at Rocket Lab.",
   bio: [
-    "I'm an aerospace engineering student at Toronto Metropolitan University focused on spacecraft systems, propulsion, and the guidance, navigation & control that ties them together.",
-    "I gravitate to the hard end of the stack — control loops, test campaigns, and turning analysis into hardware that actually flies. Most of what's on this site started as a student-team project that got a little out of hand.",
-    "Right now I'm looking for internships and research in GNC, propulsion, and small-satellite systems.",
+    "I'm an aerospace engineering student at Toronto Metropolitan University (Dean's List), joining SpaceX in 2026 to build Starship — straight off a propulsion manufacturing internship at Rocket Lab on the Archimedes engine.",
+    "I work across the whole stack: design and CAD (NX, SolidWorks, CATIA), analysis in ANSYS FEA/CFD, and hands-on manufacturing — CNC, metal 3D printing, GD&T, and shop-floor builds. I like turning analysis into hardware that actually flies.",
+    "US citizen and ITAR-eligible. Always chasing the next hard problem in propulsion and flight hardware.",
   ],
   skills: [
     {
-      group: "Disciplines",
+      group: "CAD & Analysis",
+      items: ["NX", "SolidWorks", "CATIA", "Onshape", "CREO", "ANSYS FEA/CFD"],
+    },
+    {
+      group: "Design & Mfg",
       items: [
-        "GNC / Controls",
-        "Propulsion",
-        "Thermal & Fluids",
-        "Structures",
-        "Systems Engineering",
+        "GD&T",
+        "DFM/DFA",
+        "Microcontrollers",
+        "Electromechanical",
+        "Soldering",
+        "XFLR5",
       ],
     },
     {
-      group: "Tools",
-      items: ["SolidWorks", "Ansys / Fluent", "MATLAB / Simulink", "STK", "KiCad"],
-    },
-    {
-      group: "Languages",
-      items: ["Python", "C / C++", "Embedded C", "Rust"],
+      group: "Programming",
+      items: ["MATLAB", "Maple", "C / C++", "Java", "Python", "Git"],
     },
   ],
-  email: "arav.patel@torontomu.ca",
+  email: "arav.patel344@gmail.com",
   resumeUrl: "/arav-patel-resume.pdf",
   nav: [
     { label: "About", href: "/about" },
@@ -61,20 +62,14 @@ export const site = {
     {
       kind: "email",
       label: "Email",
-      handle: "arav.patel@torontomu.ca",
-      href: "mailto:arav.patel@torontomu.ca",
-    },
-    {
-      kind: "github",
-      label: "GitHub",
-      handle: "github.com/aravpatel",
-      href: "https://github.com/aravpatel",
+      handle: "arav.patel344@gmail.com",
+      href: "mailto:arav.patel344@gmail.com",
     },
     {
       kind: "linkedin",
       label: "LinkedIn",
-      handle: "in/aravpatel",
-      href: "https://linkedin.com/in/aravpatel",
+      handle: "linkedin.com/in/-arav-patel",
+      href: "https://www.linkedin.com/in/-arav-patel/",
     },
   ] as Social[],
 } as const;

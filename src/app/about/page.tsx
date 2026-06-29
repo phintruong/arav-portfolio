@@ -21,10 +21,10 @@ export const metadata: Metadata = {
 };
 
 const PROFILE = [
-  { label: "Status", value: "Open to internships" },
+  { label: "Status", value: "SpaceX-bound · Aug 2026" },
   { label: "Based in", value: "Toronto, ON" },
-  { label: "Focus", value: "Spacecraft Systems" },
-  { label: "School", value: "TMU · BEng" },
+  { label: "Citizenship", value: "US · ITAR-eligible" },
+  { label: "Focus", value: "Propulsion · Build Eng" },
 ];
 
 export default function AboutPage() {
