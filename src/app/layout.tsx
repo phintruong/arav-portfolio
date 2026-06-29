@@ -4,6 +4,7 @@ import "./globals.css";
 import { Decals } from "@/components/Decals";
 import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
+import { ZoomProvider } from "@/components/transition/ZoomProvider";
 
 const spaceGrotesk = Space_Grotesk({
   subsets: ["latin"],
@@ -42,10 +43,12 @@ export default function RootLayout({
       <body className="min-h-screen bg-bg text-fg antialiased">
         <Decals />
         <Nav />
-        <div className="relative z-10 flex min-h-screen flex-col">
-          <main className="flex-1">{children}</main>
-          <Footer />
-        </div>
+        <ZoomProvider>
+          <div className="relative z-10 flex min-h-screen flex-col">
+            <main className="flex-1">{children}</main>
+            <Footer />
+          </div>
+        </ZoomProvider>
       </body>
     </html>
   );

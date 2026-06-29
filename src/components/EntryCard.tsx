@@ -17,6 +17,7 @@ import { formatRange } from "@/lib/content";
 import { SpecSheet } from "@/components/ui/SpecSheet";
 import { Turntable } from "@/components/three/Turntable";
 import { GithubIcon } from "@/components/ui/icons";
+import { ProjectLink } from "@/components/transition/ProjectLink";
 
 const KIND_ICON: Record<EntryKind, LucideIcon> = {
   project: Boxes,
@@ -115,16 +116,17 @@ export function EntryCard({ entry, flip = false }: { entry: Entry; flip?: boolea
         {/* ── display column ── */}
         <div className={flip ? "md:order-1" : "md:order-2"}>
           {href ? (
-            <Link
+            <ProjectLink
               href={href}
-              aria-label={`Open ${entry.title}`}
+              accent={accent}
+              ariaLabel={`Open ${entry.title}`}
               className="group relative block rounded-lg border border-transparent transition-colors hover:border-line"
             >
               {display}
               <span className="pointer-events-none absolute left-3 top-3 flex items-center gap-1.5 rounded border border-accent/40 bg-bg/70 px-2 py-1 font-mono text-[9px] uppercase tracking-[0.25em] text-accent opacity-0 backdrop-blur-sm transition-opacity group-hover:opacity-100">
                 Enter →
               </span>
-            </Link>
+            </ProjectLink>
           ) : (
             display
           )}
