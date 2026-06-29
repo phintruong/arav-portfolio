@@ -21,7 +21,7 @@ export default function HeroScene({ accent = "#4cc2ff" }: { accent?: string }) {
       <ambientLight intensity={0.6} />
       <directionalLight position={[5, 5, 5]} intensity={2} />
       <pointLight position={[-5, -2, -3]} intensity={24} color={accent} distance={32} />
-      <Stars radius={60} depth={32} count={1600} factor={3.2} saturation={0} fade speed={0.5} />
+      <Stars radius={60} depth={36} count={2600} factor={4.5} saturation={0} fade speed={0.6} />
       <Core accent={accent} />
     </Canvas>
   );
@@ -37,20 +37,30 @@ function Core({ accent }: { accent: string }) {
 
   return (
     <group ref={ref}>
+      {/* solid faceted core */}
       <mesh>
-        <icosahedronGeometry args={[1.75, 0]} />
+        <icosahedronGeometry args={[1.7, 0]} />
         <meshStandardMaterial color="#0c1219" metalness={0.7} roughness={0.22} />
-        <Edges threshold={10} color={accent} />
+        <Edges threshold={8} color={accent} />
+      </mesh>
+      {/* glowing wireframe cage */}
+      <mesh>
+        <icosahedronGeometry args={[1.95, 1]} />
+        <meshBasicMaterial color={accent} wireframe transparent opacity={0.16} />
       </mesh>
 
       {/* orbital rings */}
       <mesh rotation={[Math.PI / 2.3, 0, 0]}>
-        <torusGeometry args={[2.8, 0.012, 8, 140]} />
+        <torusGeometry args={[2.75, 0.02, 10, 160]} />
         <meshBasicMaterial color={accent} />
       </mesh>
-      <mesh rotation={[Math.PI / 2.8, 0.6, 0.3]}>
-        <torusGeometry args={[3.25, 0.008, 8, 140]} />
-        <meshBasicMaterial color={accent} transparent opacity={0.45} />
+      <mesh rotation={[Math.PI / 2.75, 0.6, 0.3]}>
+        <torusGeometry args={[3.15, 0.016, 10, 160]} />
+        <meshBasicMaterial color={accent} transparent opacity={0.6} />
+      </mesh>
+      <mesh rotation={[Math.PI / 2.1, -0.5, -0.4]}>
+        <torusGeometry args={[3.55, 0.01, 10, 160]} />
+        <meshBasicMaterial color="#9bd9ff" transparent opacity={0.4} />
       </mesh>
     </group>
   );

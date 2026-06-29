@@ -20,12 +20,12 @@ export function Hero() {
       </div>
 
       {/* legibility vignette */}
-      <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-bg/40 via-transparent to-bg" />
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-bg/20 via-transparent to-bg" />
       <div
         className="pointer-events-none absolute inset-0"
         style={{
           background:
-            "radial-gradient(ellipse 40% 38% at 50% 48%, rgba(5,5,7,0.78), transparent 70%)",
+            "radial-gradient(ellipse 33% 30% at 50% 46%, rgba(5,5,7,0.6), transparent 72%)",
         }}
       />
 
