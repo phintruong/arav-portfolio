@@ -29,7 +29,7 @@ export function Nav() {
     href === "/" ? pathname === "/" : pathname.startsWith(href);
 
   return (
-    <header className="fixed inset-x-0 top-0 z-50 border-b border-line bg-bg/60 backdrop-blur-md">
+    <header className="fixed inset-x-0 top-0 z-50 border-b border-[#04060a] bg-[#0e1218]/85 shadow-[inset_0_1px_0_rgba(150,178,215,0.12),0_2px_12px_rgba(0,0,0,0.55)] backdrop-blur-md">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-5 sm:px-8">
         <Link
           href="/"
@@ -91,6 +91,7 @@ export function Nav() {
           ))}
         </nav>
       )}
+      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-px bg-gradient-to-r from-transparent via-accent/50 to-transparent" />
     </header>
   );
 }

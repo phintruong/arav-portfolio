@@ -41,11 +41,22 @@ export function EntryCard({ entry, flip = false }: { entry: Entry; flip?: boolea
   const href = entry.kind === "project" ? `/projects/${entry.id}` : undefined;
 
   const display = (
-    <Turntable
-      display={entry.display}
-      accent={accent}
-      className="h-[300px] w-full sm:h-[360px]"
-    />
+    <div className="panel glint relative rounded-lg p-2.5">
+      <span className="rivet absolute left-2.5 top-2.5 z-20" />
+      <span className="rivet absolute right-2.5 top-2.5 z-20" />
+      <span className="rivet absolute bottom-2.5 left-2.5 z-20" />
+      <span className="rivet absolute right-2.5 bottom-2.5 z-20" />
+      <div className="panel-inset relative overflow-hidden rounded">
+        <Turntable
+          display={entry.display}
+          accent={accent}
+          className="h-[300px] w-full sm:h-[340px]"
+        />
+        <span className="pointer-events-none absolute left-3 top-3 z-10 font-mono text-[9px] uppercase tracking-[0.25em] text-faint">
+          {KIND_LABEL[entry.kind]} · Unit
+        </span>
+      </div>
+    </div>
   );
 
   return (
@@ -120,11 +131,11 @@ export function EntryCard({ entry, flip = false }: { entry: Entry; flip?: boolea
               href={href}
               accent={accent}
               ariaLabel={`Open ${entry.title}`}
-              className="group relative block rounded-lg border border-transparent transition-colors hover:border-line"
+              className="group relative block rounded-lg ring-1 ring-transparent transition-shadow hover:ring-accent/40"
             >
               {display}
-              <span className="pointer-events-none absolute left-3 top-3 flex items-center gap-1.5 rounded border border-accent/40 bg-bg/70 px-2 py-1 font-mono text-[9px] uppercase tracking-[0.25em] text-accent opacity-0 backdrop-blur-sm transition-opacity group-hover:opacity-100">
-                Enter →
+              <span className="pointer-events-none absolute bottom-5 left-5 z-20 flex items-center gap-1.5 rounded border border-accent/50 bg-bg/80 px-2 py-1 font-mono text-[9px] uppercase tracking-[0.25em] text-accent opacity-0 backdrop-blur-sm transition-opacity group-hover:opacity-100">
+                Enter ▸
               </span>
             </ProjectLink>
           ) : (

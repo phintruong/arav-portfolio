@@ -8,11 +8,13 @@
 @theme {
   --color-bg: #050507;
   --color-fg: #f4f7fa;
-  --color-surface: #0b0d12;
-  --color-panel: #0f1219;
-  --color-muted: #8a94a6;
-  --color-faint: #4a5365;
-  --color-line: rgba(255, 255, 255, 0.08);
+  --color-surface: #11151c;
+  --color-panel: #171d27;
+  --color-steel: #1c2330;
+  --color-steel-edge: #3a4a60;
+  --color-muted: #97a1b3;
+  --color-faint: #56627a;
+  --color-line: rgba(150, 175, 205, 0.1);
   --color-accent: #4cc2ff;
   --color-accent-soft: rgba(76, 194, 255, 0.14);
   --color-accent-dim: #2a6f9e;
@@ -72,5 +74,99 @@ button {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+}
+
+/* ── High-carbon / blued-steel surface system ─────────────────────
+   Dark gunmetal plates with bevels, brushed grain, rivets and hazard
+   accents. Electric blue stays the only chromatic accent.
+*/
+
+/* Raised, bevelled steel plate. */
+.panel {
+  position: relative;
+  background-color: var(--color-panel);
+  background-image:
+    linear-gradient(157deg, rgba(150, 180, 220, 0.16), transparent 30%),
+    linear-gradient(180deg, #242d3c, #0a0d13);
+  border: 1px solid #04060a;
+  box-shadow:
+    inset 0 1px 0 rgba(165, 195, 230, 0.24),
+    inset 0 -3px 10px rgba(0, 0, 0, 0.55),
+    0 8px 26px rgba(0, 0, 0, 0.45);
+}
+/* brushed-metal grain */
+.panel::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  opacity: 0.5;
+  mix-blend-mode: overlay;
+  background-image: repeating-linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.022) 0 1px,
+    transparent 1px 3px
+  );
+}
+
+/* Recessed / etched screen — for data plates. */
+.panel-inset {
+  background-image: linear-gradient(180deg, #090c11, #0c1017);
+  border: 1px solid #04060a;
+  box-shadow:
+    inset 0 2px 12px rgba(0, 0, 0, 0.7),
+    0 1px 0 rgba(150, 178, 215, 0.08);
+}
+
+/* Machined rivet / bolt head. */
+.rivet {
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background: radial-gradient(circle at 35% 30%, #6d7c92, #080b10 72%);
+  box-shadow:
+    inset 0 0 0 1px rgba(0, 0, 0, 0.7),
+    0 1px 1px rgba(0, 0, 0, 0.6),
+    0 1px 0 rgba(150, 178, 215, 0.1);
+}
+
+/* Blue/black hazard band. */
+.hazard {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    color-mix(in srgb, var(--color-accent) 65%, #0a0d12) 0 7px,
+    #0a0d12 7px 16px
+  );
+}
+
+/* Slow specular glint sweeping across metal. */
+.glint {
+  position: relative;
+  overflow: hidden;
+}
+.glint::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    105deg,
+    transparent 42%,
+    rgba(180, 210, 255, 0.09) 50%,
+    transparent 58%
+  );
+  transform: translateX(-120%);
+  animation: glint-sweep 7s ease-in-out infinite;
+}
+@keyframes glint-sweep {
+  0%,
+  72% {
+    transform: translateX(-120%);
+  }
+  88%,
+  100% {
+    transform: translateX(120%);
   }
 }
