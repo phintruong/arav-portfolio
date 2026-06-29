@@ -1,0 +1,283 @@
+import type { Metadata } from "next";
+import { notFound } from "next/navigation";
+import Link from "next/link";
+import {
+  ArrowLeft,
+  ArrowRight,
+  ArrowUpRight,
+  Play,
+  FileText,
+  ExternalLink,
+  Globe,
+  Boxes,
+  type LucideIcon,
+} from "lucide-react";
+import {
+  getEntry,
+  getProjects,
+  getProjectSlugs,
+  formatRange,
+} from "@/lib/content";
+import type { EntryLink, LinkKind } from "@/lib/types";
+import { SpecSheet } from "@/components/ui/SpecSheet";
+import { Turntable } from "@/components/three/Turntable";
+import { Reveal } from "@/components/ui/Reveal";
+import { GithubIcon } from "@/components/ui/icons";
+
+const MEDIA_ICON: Record<LinkKind, LucideIcon> = {
+  demo: ExternalLink,
+  repo: ExternalLink,
+  video: Play,
+  doc: FileText,
+  site: Globe,
+  paper: FileText,
+};
+
+export function generateStaticParams() {
+  return getProjectSlugs().map((slug) => ({ slug }));
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const entry = getEntry(slug);
+  return {
+    title: entry ? `${entry.title} — Arav Patel` : "Project — Arav Patel",
+    description: entry?.summary,
+  };
+}
+
+export default async function ProjectPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
+  const entry = getEntry(slug);
+  if (!entry || entry.kind !== "project") notFound();
+
+  const accent = entry.accent ?? "#4cc2ff";
+  const projects = getProjects();
+  const idx = projects.findIndex((p) => p.id === entry.id);
+  const newer = projects[idx - 1];
+  const older = projects[idx + 1];
+
+  return (
+    <article className="pt-16">
+      <div className="mx-auto max-w-6xl px-5 pt-12 sm:px-8">
+        <Link
+          href="/projects"
+          className="group inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.25em] text-muted transition-colors hover:text-accent"
+        >
+          <ArrowLeft size={14} className="transition-transform group-hover:-translate-x-0.5" />
+          All projects
+        </Link>
+      </div>
+
+      {/* hero */}
+      <header className="mx-auto grid max-w-6xl items-center gap-10 px-5 pt-8 sm:px-8 md:grid-cols-2 md:gap-14">
+        <div>
+          <span
+            className="inline-flex items-center gap-2 rounded border border-line bg-surface/60 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.25em]"
+            style={{ color: accent }}
+          >
+            <Boxes size={12} />
+            Project
+          </span>
+
+          <h1 className="mt-5 font-display text-4xl font-bold uppercase leading-[1.02] tracking-tight sm:text-6xl">
+            {entry.title}
+          </h1>
+
+          {entry.org && (
+            <p className="mt-3 text-fg/80">
+              {entry.org}
+              {entry.location && <span className="text-faint"> · {entry.location}</span>}
+            </p>
+          )}
+          <p className="mt-1 font-mono text-[11px] uppercase tracking-[0.22em] text-faint">
+            {formatRange(entry.start, entry.end)}
+          </p>
+
+          <p className="mt-6 max-w-prose text-lg leading-relaxed text-muted">
+            {entry.summary}
+          </p>
+
+          {entry.links && entry.links.length > 0 && (
+            <div className="mt-7 flex flex-wrap gap-2.5">
+              {entry.links.map((l) => (
+                <ChipLink key={l.label} link={l} />
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* display bay */}
+        <div className="relative rounded-lg border border-line bg-gradient-to-b from-surface/40 to-bg/10 p-2">
+          <Tick className="left-2 top-2 border-l border-t" />
+          <Tick className="right-2 top-2 border-r border-t" />
+          <Tick className="bottom-2 left-2 border-b border-l" />
+          <Tick className="bottom-2 right-2 border-b border-r" />
+          <span className="absolute left-4 top-4 z-10 font-mono text-[9px] uppercase tracking-[0.25em] text-faint">
+            Live Model
+          </span>
+          <Turntable
+            display={entry.display}
+            accent={accent}
+            interactive
+            className="h-[360px] w-full sm:h-[440px]"
+          />
+        </div>
+      </header>
+
+      {/* overview + specs */}
+      <div className="mx-auto grid max-w-6xl gap-14 px-5 py-20 sm:px-8 lg:grid-cols-[1.6fr_1fr]">
+        <Reveal className="space-y-5">
+          <SectionLabel>Overview</SectionLabel>
+          {(entry.body ?? [entry.summary]).map((p, i) => (
+            <p key={i} className="max-w-prose leading-relaxed text-muted">
+              {p}
+            </p>
+          ))}
+
+          {entry.tags.length > 0 && (
+            <div className="flex flex-wrap gap-2 pt-4">
+              {entry.tags.map((t) => (
+                <span
+                  key={t}
+                  className="rounded-full border border-line px-3 py-1 font-mono text-[10px] uppercase tracking-wider text-muted"
+                >
+                  {t}
+                </span>
+              ))}
+            </div>
+          )}
+        </Reveal>
+
+        <Reveal delay={0.1}>
+          <SectionLabel>Specifications</SectionLabel>
+          <SpecSheet rows={entry.specs} className="mt-2" />
+        </Reveal>
+      </div>
+
+      {/* media & files */}
+      {entry.links && entry.links.length > 0 && (
+        <div className="mx-auto max-w-6xl px-5 pb-20 sm:px-8">
+          <Reveal>
+            <SectionLabel>Media &amp; Files</SectionLabel>
+            <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {entry.links.map((l) => (
+                <MediaLink key={l.label} link={l} accent={accent} />
+              ))}
+            </div>
+          </Reveal>
+        </div>
+      )}
+
+      {/* prev / next */}
+      <nav className="mx-auto grid max-w-6xl gap-3 border-t border-line px-5 py-12 sm:grid-cols-2 sm:px-8">
+        {newer ? (
+          <Link
+            href={`/projects/${newer.id}`}
+            className="group rounded-lg border border-line p-5 transition-colors hover:border-accent/50"
+          >
+            <span className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.25em] text-faint">
+              <ArrowLeft size={12} /> Newer
+            </span>
+            <span className="mt-2 block font-display text-lg font-semibold uppercase tracking-tight group-hover:text-accent">
+              {newer.title}
+            </span>
+          </Link>
+        ) : (
+          <span />
+        )}
+        {older && (
+          <Link
+            href={`/projects/${older.id}`}
+            className="group rounded-lg border border-line p-5 text-right transition-colors hover:border-accent/50"
+          >
+            <span className="flex items-center justify-end gap-2 font-mono text-[10px] uppercase tracking-[0.25em] text-faint">
+              Older <ArrowRight size={12} />
+            </span>
+            <span className="mt-2 block font-display text-lg font-semibold uppercase tracking-tight group-hover:text-accent">
+              {older.title}
+            </span>
+          </Link>
+        )}
+      </nav>
+    </article>
+  );
+}
+
+/* ── helpers ────────────────────────────────────────────────── */
+
+function SectionLabel({ children }: { children: React.ReactNode }) {
+  return (
+    <p className="mb-1 flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.3em] text-accent">
+      <span className="h-px w-6 bg-accent/60" />
+      {children}
+    </p>
+  );
+}
+
+function Tick({ className }: { className?: string }) {
+  return (
+    <span
+      aria-hidden
+      className={`pointer-events-none absolute h-4 w-4 border-accent/40 ${className ?? ""}`}
+    />
+  );
+}
+
+function ChipLink({ link }: { link: EntryLink }) {
+  const Icon = MEDIA_ICON[link.kind ?? "site"] ?? ExternalLink;
+  return (
+    <a
+      href={link.href}
+      target="_blank"
+      rel="noreferrer"
+      className="inline-flex items-center gap-2 rounded border border-line px-3 py-1.5 font-mono text-[11px] uppercase tracking-wider text-muted transition-colors hover:border-accent/50 hover:text-accent"
+    >
+      {link.kind === "repo" ? <GithubIcon className="h-3.5 w-3.5" /> : <Icon size={13} />}
+      {link.label}
+    </a>
+  );
+}
+
+function MediaLink({ link, accent }: { link: EntryLink; accent: string }) {
+  const Icon = MEDIA_ICON[link.kind ?? "site"] ?? ExternalLink;
+  return (
+    <a
+      href={link.href}
+      target="_blank"
+      rel="noreferrer"
+      className="group flex items-center justify-between gap-4 rounded-lg border border-line bg-surface/40 px-5 py-4 transition-colors hover:border-accent/50 hover:bg-surface/70"
+    >
+      <span className="flex items-center gap-3">
+        <span
+          className="grid h-9 w-9 place-items-center rounded border border-line text-muted transition-colors group-hover:text-accent"
+          style={{ borderColor: `${accent}33` }}
+        >
+          {link.kind === "repo" ? (
+            <GithubIcon className="h-4 w-4" />
+          ) : (
+            <Icon size={16} />
+          )}
+        </span>
+        <span>
+          <span className="block text-sm font-medium text-fg">{link.label}</span>
+          <span className="block font-mono text-[10px] uppercase tracking-wider text-faint">
+            {link.kind ?? "link"}
+          </span>
+        </span>
+      </span>
+      <ArrowUpRight
+        size={16}
+        className="text-faint transition-colors group-hover:text-accent"
+      />
+    </a>
+  );
+}
