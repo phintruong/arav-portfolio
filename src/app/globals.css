@@ -1,0 +1,61 @@
+@import "tailwindcss";
+
+/* ── Design tokens ───────────────────────────────────────────────
+   Deep-black base, electric-blue decals. Exposed as Tailwind v4
+   theme vars, so utilities like `text-accent`, `bg-surface`,
+   `border-line`, `font-mono` are generated automatically.
+*/
+@theme {
+  --color-bg: #050507;
+  --color-fg: #f4f7fa;
+  --color-surface: #0b0d12;
+  --color-panel: #0f1219;
+  --color-muted: #8a94a6;
+  --color-faint: #4a5365;
+  --color-line: rgba(255, 255, 255, 0.08);
+  --color-accent: #4cc2ff;
+  --color-accent-soft: rgba(76, 194, 255, 0.14);
+  --color-accent-dim: #2a6f9e;
+
+  --font-display: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-plex-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
+:root {
+  color-scheme: dark;
+}
+
+html,
+body {
+  background: var(--color-bg);
+  color: var(--color-fg);
+}
+
+body {
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+::selection {
+  background: var(--color-accent);
+  color: #00131f;
+}
+
+/* Thin, on-theme scrollbar */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--color-accent-dim) transparent;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
