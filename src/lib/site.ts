@@ -40,7 +40,7 @@ export const site = {
     },
     {
       group: "Technologies",
-      items: ["Rocket Engine Thrust Chamber", "UAV Propellers", "Solid Propellant", "Microcontrollers", "Sensors"],
+      items: ["Rocket Engine Thrust Chamber", "UAV", "Propellers", "Solid Propellant", "Microcontrollers", "Sensors"],
     },
     {
       group: "Manufacturing",
