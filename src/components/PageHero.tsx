@@ -25,7 +25,6 @@ export function PageHero({
   return (
     <section className="relative flex min-h-[46vh] items-end overflow-hidden pt-16">
       {variant === "projects" ? <ProjectsMotif /> : <ExperienceMotif />}
-      <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-b from-transparent to-bg" />
 
       <div className="relative z-10 mx-auto w-full max-w-6xl px-5 py-14 sm:px-8">
         {/* status kicker */}
