@@ -35,15 +35,20 @@ const STEEL_DIM = "#5c6a83";
 const ACCENT = "#4cc2ff";
 
 // ── unified SVG geometry (user units) ──────────────────────────────
-const AW = 184; // assembly width
+const AW = 168; // assembly width (fits inside the 2xl gutter without clipping)
 const AH = 560; // assembly height (vertically centred in the viewport)
 
-const RACK_TOOTH_X = 24; // rack right edge / tooth line (matches the CSS rack)
-const TEETH = 11;
-const R = 28; // pinion pitch radius  ->  rack pitch = 2πR/TEETH = 16px
+const RACK_BAR_X = 12; // rack bar left edge
+const RACK_BAR_W = 12; // rack bar width
+const RACK_TOOTH_X = RACK_BAR_X + RACK_BAR_W; // rack tooth root line (x = 24)
+const RACK_TOOTH_D = 9; // how far rack teeth protrude toward the pinions
+const TEETH = 15; // denser teeth so the mesh reads at every rotation
+const R = 30; // pinion pitch radius  ->  rack pitch = 2πR/TEETH
 const RACK_PITCH = (2 * Math.PI * R) / TEETH; // keep rack + pinion in step
-const TOOTH = 4.2; // tooth depth
-const PINION_X = RACK_TOOTH_X + R; // tangent: pitch point lands on the rack line
+const TOOTH = 7; // pinion tooth depth (long teeth read clearly at small size)
+// seat the pinion so its teeth bite well into the rack tooth band - the body
+// sits right at the band so the mesh reads as engaged with no visible gap.
+const PINION_X = RACK_TOOTH_X + R - 2;
 const PINION_TOP_Y = 78;
 const PINION_BOT_Y = AH - 78;
 
@@ -108,9 +113,10 @@ export function ScrollMechanism() {
 function Rack({ y }: { y: MotionValue<number> }) {
   return (
     <motion.div
-      className="absolute w-[12px] rounded-[2px] border border-[#03050a]"
+      className="absolute rounded-[2px] border border-[#03050a]"
       style={{
-        left: RACK_TOOTH_X - 12,
+        left: RACK_BAR_X,
+        width: RACK_BAR_W,
         top: "-60%",
         height: "260%",
         y,
@@ -119,12 +125,17 @@ function Rack({ y }: { y: MotionValue<number> }) {
         boxShadow: "inset 0 0 0 1px rgba(140,168,215,0.10)",
       }}
     >
+      {/* gear-rack teeth: solid rectangular teeth protruding toward the pinions,
+          one per pitch so they interleave with the pinion teeth */}
       <div
-        className="absolute inset-y-0 right-[-4.2px] w-[4.2px]"
+        className="absolute inset-y-0"
         style={{
-          backgroundImage: `repeating-linear-gradient(180deg, #2b3647 0 ${
+          right: -RACK_TOOTH_D,
+          width: RACK_TOOTH_D,
+          backgroundImage: `repeating-linear-gradient(180deg, #5a6b85 0 ${
             RACK_PITCH / 2
           }px, transparent ${RACK_PITCH / 2}px ${RACK_PITCH}px)`,
+          boxShadow: "inset 1px 0 0 rgba(0,0,0,0.5)",
         }}
       />
     </motion.div>

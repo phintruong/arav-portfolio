@@ -20,7 +20,7 @@ import {
 } from "@/lib/content";
 import type { EntryLink, LinkKind } from "@/lib/types";
 import { SpecSheet } from "@/components/ui/SpecSheet";
-import { DisplayBay } from "@/components/DisplayBay";
+import { DetailDisplay } from "@/components/transition/DetailDisplay";
 import { Reveal } from "@/components/ui/Reveal";
 import { GithubIcon } from "@/components/ui/icons";
 
@@ -116,13 +116,13 @@ export default async function ProjectPage({
           )}
         </div>
 
-        {/* display bay - frameless projector for 3D, framed for logos */}
-        <DisplayBay
+        {/* display bay - the zoom landing target; click it to zoom back out */}
+        <DetailDisplay
           display={entry.display}
           accent={accent}
           label="Live Model"
-          interactive
-          heightClass="h-[360px] sm:h-[440px]"
+          listHref="/projects"
+          id={entry.id}
         />
       </header>
 

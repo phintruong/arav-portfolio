@@ -4,9 +4,10 @@ interface Stat {
 }
 
 /**
- * Compact, per-page hero for the filtered routes. Each variant has its own
- * steel-mechanical motif so Projects and Experience feel distinct from each
- * other and from the home hero.
+ * Per-page hero for the filtered routes. Reads like an instrument header: a
+ * status kicker, the route title, a short blurb, and the stats consolidated into
+ * one cockpit-style readout cluster (not loose pills). Each variant keeps its own
+ * mechanical motif so Projects and Experience feel distinct.
  */
 export function PageHero({
   eyebrow,
@@ -22,33 +23,57 @@ export function PageHero({
   variant: "projects" | "experience";
 }) {
   return (
-    <section className="relative flex min-h-[48vh] items-center overflow-hidden border-b border-[#04060a] pt-16">
+    <section className="relative flex min-h-[46vh] items-end overflow-hidden border-b border-[#04060a] pt-16">
       {variant === "projects" ? <ProjectsMotif /> : <ExperienceMotif />}
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-b from-transparent to-bg" />
 
-      <div className="relative z-10 mx-auto w-full max-w-6xl px-5 py-16 sm:px-8">
-        <p className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.4em] text-accent">
-          <span className="h-px w-7 bg-accent/60" /> {eyebrow}
-        </p>
-        <h1 className="mt-5 font-display text-5xl font-bold uppercase leading-[0.95] tracking-tight sm:text-7xl">
+      <div className="relative z-10 mx-auto w-full max-w-6xl px-5 py-14 sm:px-8">
+        {/* status kicker */}
+        <div className="flex items-center gap-3">
+          <span className="relative flex h-2 w-2">
+            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent/70" />
+            <span className="relative inline-flex h-2 w-2 rounded-full bg-accent" />
+          </span>
+          <span className="font-mono text-[11px] uppercase tracking-[0.4em] text-accent">
+            {eyebrow}
+          </span>
+          <span className="h-px flex-1 bg-gradient-to-r from-accent/40 to-transparent" />
+        </div>
+
+        <h1 className="mt-6 font-display text-5xl font-bold uppercase leading-[0.92] tracking-tight sm:text-7xl">
           {title}
         </h1>
-        <p className="mt-5 max-w-xl leading-relaxed text-muted">{blurb}</p>
 
-        <div className="mt-8 flex flex-wrap gap-2.5">
-          {stats.map((s) => (
-            <div key={s.label} className="panel rounded px-4 py-2.5">
-              <span className="block font-mono text-[9px] uppercase tracking-[0.25em] text-faint">
-                {s.label}
-              </span>
-              <span className="mt-0.5 block font-display text-sm font-semibold tracking-tight text-fg">
-                {s.value}
-              </span>
-            </div>
-          ))}
+        <div className="mt-7 grid items-end gap-x-10 gap-y-6 md:grid-cols-[1fr_auto]">
+          <p className="max-w-xl leading-relaxed text-muted">{blurb}</p>
+          <StatCluster stats={stats} />
         </div>
       </div>
     </section>
+  );
+}
+
+/** One framed readout split into labelled cells - an instrument cluster. */
+function StatCluster({ stats }: { stats: Stat[] }) {
+  return (
+    <div className="panel relative w-fit rounded-lg">
+      <span className="rivet absolute left-1.5 top-1.5" />
+      <span className="rivet absolute right-1.5 top-1.5" />
+      <span className="rivet absolute bottom-1.5 left-1.5" />
+      <span className="rivet absolute right-1.5 bottom-1.5" />
+      <div className="flex divide-x divide-[#04060a]">
+        {stats.map((s) => (
+          <div key={s.label} className="px-5 py-3 first:pl-6 last:pr-6">
+            <span className="block font-mono text-[9px] uppercase tracking-[0.25em] text-faint">
+              {s.label}
+            </span>
+            <span className="mt-1 block font-display text-sm font-semibold tracking-tight text-fg">
+              {s.value}
+            </span>
+          </div>
+        ))}
+      </div>
+    </div>
   );
 }
 
@@ -57,35 +82,34 @@ function ProjectsMotif() {
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0">
       <div
-        className="absolute inset-y-0 right-0 w-2/3 opacity-[0.16]"
+        className="absolute inset-y-0 right-0 w-2/3 opacity-[0.13]"
         style={{
           backgroundImage:
             "linear-gradient(var(--color-accent) 1px, transparent 1px), linear-gradient(90deg, var(--color-accent) 1px, transparent 1px)",
-          backgroundSize: "40px 40px",
-          maskImage: "linear-gradient(90deg, transparent, #000 65%)",
-          WebkitMaskImage: "linear-gradient(90deg, transparent, #000 65%)",
+          backgroundSize: "44px 44px",
+          maskImage: "linear-gradient(90deg, transparent, #000 70%)",
+          WebkitMaskImage: "linear-gradient(90deg, transparent, #000 70%)",
         }}
       />
       <svg
         viewBox="0 0 200 200"
-        className="absolute -right-12 top-1/2 h-[130%] -translate-y-1/2 opacity-20 motion-safe:animate-spin [animation-duration:44s]"
+        className="absolute -right-16 top-1/2 h-[150%] -translate-y-1/2 opacity-[0.18] motion-safe:animate-spin [animation-duration:48s]"
       >
-        <polygon points="100,10 175,55 175,145 100,190 25,145 25,55" fill="none" stroke="var(--color-accent)" strokeWidth="0.6" />
-        <polygon points="100,45 145,72 145,128 100,155 55,128 55,72" fill="none" stroke="var(--color-accent)" strokeWidth="0.5" />
+        <polygon points="100,10 175,55 175,145 100,190 25,145 25,55" fill="none" stroke="var(--color-accent)" strokeWidth="0.5" />
+        <polygon points="100,45 145,72 145,128 100,155 55,128 55,72" fill="none" stroke="var(--color-accent)" strokeWidth="0.4" />
         <circle cx="100" cy="100" r="92" fill="none" stroke="var(--color-accent)" strokeWidth="0.3" />
       </svg>
-      <div className="hazard absolute right-0 top-0 h-1.5 w-48 opacity-40" />
     </div>
   );
 }
 
-/** Experience: radar rings + a dashed career trajectory + hazard tick. */
+/** Experience: radar rings + a dashed career trajectory. */
 function ExperienceMotif() {
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0">
       <svg
         viewBox="0 0 200 200"
-        className="absolute -right-16 top-1/2 h-[150%] -translate-y-1/2 opacity-[0.16]"
+        className="absolute -right-20 top-1/2 h-[165%] -translate-y-1/2 opacity-[0.16]"
       >
         {[30, 55, 80, 95].map((r) => (
           <circle key={r} cx="100" cy="100" r={r} fill="none" stroke="var(--color-accent)" strokeWidth="0.4" />
@@ -94,13 +118,12 @@ function ExperienceMotif() {
         <line x1="5" y1="100" x2="195" y2="100" stroke="var(--color-accent)" strokeWidth="0.3" />
       </svg>
       <div
-        className="absolute inset-x-0 top-2/3 h-px opacity-30"
+        className="absolute inset-x-0 top-2/3 h-px opacity-25"
         style={{
           backgroundImage:
             "repeating-linear-gradient(90deg, var(--color-accent) 0 8px, transparent 8px 16px)",
         }}
       />
-      <div className="hazard absolute bottom-6 left-0 h-1.5 w-40 opacity-40" />
     </div>
   );
 }

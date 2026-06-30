@@ -2,7 +2,6 @@
 
 import {
   createContext,
-  useCallback,
   useContext,
   useEffect,
   useRef,
@@ -20,8 +19,16 @@ interface Rect {
   height: number;
 }
 
+type Mode = "in" | "out";
+
 interface ZoomInput {
+  /** "in" grows a card into the detail display; "out" shrinks the detail
+   *  display back into its card on the destination list page. */
+  mode: Mode;
   href: string;
+  /** entry id, used to locate the destination element after navigation */
+  id: string;
+  /** where the animation starts (the clicked element's rect) */
   rect: Rect;
   accent: string;
   display: DisplayObject;
@@ -30,84 +37,121 @@ interface ZoomInput {
 interface ZoomState extends ZoomInput {
   vw: number;
   vh: number;
+  /** the measured destination rect (null until the next page has mounted) */
+  target: Rect | null;
 }
 
 const ZoomContext = createContext<(input: ZoomInput) => void>(() => {});
 export const useZoom = () => useContext(ZoomContext);
 
 /**
- * "Model enlarges into the page" navigation. Clicking a project grows the model
- * from its card rect to a large centered view while the route swaps underneath,
- * then crossfades to the detail page. Lives in the root layout so it survives
- * the navigation. No-ops under reduced motion.
+ * Shared-element navigation. Clicking a card display grows it into the detail
+ * page's display ("in"); clicking the detail display shrinks it back into the
+ * matching list card ("out"). Rather than animate to an approximated slot (which
+ * snaps when the real display appears), we measure the ACTUAL destination
+ * element once the route has mounted and animate exactly onto it, then fade out
+ * so it hands off seamlessly. No-ops under reduced motion.
  */
 export function ZoomProvider({ children }: { children: ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   const reduce = useReducedMotion();
   const [zoom, setZoom] = useState<ZoomState | null>(null);
-  const target = useRef<string | null>(null);
+  const targetPath = useRef<string | null>(null);
 
-  const start = useCallback(
-    (input: ZoomInput) => {
-      if (reduce) {
-        router.push(input.href);
+  const run = (input: ZoomInput) => {
+    if (reduce) {
+      router.push(input.href);
+      return;
+    }
+    targetPath.current = input.href;
+    setZoom({ ...input, vw: window.innerWidth, vh: window.innerHeight, target: null });
+    router.push(input.href);
+  };
+
+  // Once the destination route has mounted, find the real element we are
+  // morphing into, scroll it into view (for "out"), and lock onto its rect.
+  useEffect(() => {
+    if (!zoom || zoom.target || targetPath.current !== pathname) return;
+    const sel =
+      zoom.mode === "in"
+        ? "[data-zoom-display]"
+        : `[data-card-display="${zoom.id}"]`;
+
+    let raf = 0;
+    let tries = 0;
+    const measure = () => {
+      const el = document.querySelector(sel) as HTMLElement | null;
+      if (el) {
+        if (zoom.mode === "out") {
+          // force an instant scroll so the card is on-screen when we land on it
+          const html = document.documentElement;
+          const prev = html.style.scrollBehavior;
+          html.style.scrollBehavior = "auto";
+          el.scrollIntoView({ block: "center" });
+          html.style.scrollBehavior = prev;
+        }
+        const r = el.getBoundingClientRect();
+        setZoom((z) =>
+          z ? { ...z, target: { left: r.left, top: r.top, width: r.width, height: r.height } } : z,
+        );
         return;
       }
-      target.current = input.href;
-      setZoom({ ...input, vw: window.innerWidth, vh: window.innerHeight });
-      router.push(input.href);
-    },
-    [router, reduce],
-  );
+      if (tries++ < 40) raf = requestAnimationFrame(measure);
+      else setZoom((z) => (z ? { ...z, target: approxTarget(z) } : z)); // fallback
+    };
+    raf = requestAnimationFrame(measure);
+    return () => cancelAnimationFrame(raf);
+  }, [zoom, pathname]);
 
-  // once the destination has loaded, hold briefly then dismiss (the overlay
-  // exits with a blur so it hands off to the real model instead of popping)
+  // Hold briefly on the locked target, then dismiss (the overlay fades/blurs out
+  // onto the real display underneath).
   useEffect(() => {
-    if (zoom && target.current && pathname === target.current) {
-      const t = setTimeout(() => setZoom(null), 380);
-      return () => clearTimeout(t);
-    }
-  }, [pathname, zoom]);
+    if (!zoom || !zoom.target) return;
+    const t = setTimeout(() => setZoom(null), 520);
+    return () => clearTimeout(t);
+  }, [zoom]);
 
   return (
-    <ZoomContext.Provider value={start}>
+    <ZoomContext.Provider value={run}>
       {children}
-      <AnimatePresence>
-        {zoom && <ZoomOverlay zoom={zoom} />}
-      </AnimatePresence>
+      <AnimatePresence>{zoom && <ZoomOverlay zoom={zoom} />}</AnimatePresence>
     </ZoomContext.Provider>
   );
 }
 
-function ZoomOverlay({ zoom }: { zoom: ZoomState }) {
-  const { rect, vw, vh, display } = zoom;
-  const is3D = display.type === "placeholder" || display.type === "model";
-
-  // Land where the detail page's display sits, so the model reads as morphing /
-  // handing off into the destination rather than crossfading from centre.
+/** Fallback destination rect if the real element can't be measured in time. */
+function approxTarget(z: ZoomState): Rect {
+  const { vw, vh, mode, rect } = z;
+  if (mode === "out") {
+    return {
+      left: rect.left + rect.width * 0.25,
+      top: rect.top + rect.height * 0.25,
+      width: rect.width * 0.5,
+      height: rect.height * 0.5,
+    };
+  }
   const md = vw >= 768;
   const px = vw >= 640 ? 32 : 20;
   const gap = 56;
   const contentW = Math.min(vw - px * 2, 1152);
   const contentLeft = (vw - contentW) / 2;
-
-  let targetW: number;
-  let targetH: number;
-  let targetLeft: number;
-  let targetTop: number;
   if (md) {
     const colW = (contentW - gap) / 2;
-    targetW = colW;
-    targetH = Math.min(440, vh * 0.6);
-    targetLeft = contentLeft + contentW - colW;
-    targetTop = Math.min(168, vh * 0.24);
-  } else {
-    targetW = contentW;
-    targetH = Math.min(360, vh * 0.5);
-    targetLeft = contentLeft;
-    targetTop = vh * 0.26;
+    return {
+      left: contentLeft + contentW - colW,
+      top: Math.min(168, vh * 0.24),
+      width: colW,
+      height: Math.min(440, vh * 0.6),
+    };
   }
+  return { left: contentLeft, top: vh * 0.26, width: contentW, height: Math.min(360, vh * 0.5) };
+}
+
+function ZoomOverlay({ zoom }: { zoom: ZoomState }) {
+  const { rect, display } = zoom;
+  const is3D = display.type === "placeholder" || display.type === "model";
+  const target = zoom.target ?? approxTarget(zoom);
 
   return (
     <motion.div
@@ -125,25 +169,13 @@ function ZoomOverlay({ zoom }: { zoom: ZoomState }) {
         exit={{ opacity: 0 }}
         transition={{ duration: 0.35 }}
       />
-      {/* the display, enlarging from the card toward the detail-page slot, then
-          blurring out so it hands off to the page's real (live) display */}
+      {/* the display, morphing onto the real destination element, then blurring
+          out so it hands off to the page's live display with no snap */}
       <motion.div
         className="absolute"
-        initial={{
-          left: rect.left,
-          top: rect.top,
-          width: rect.width,
-          height: rect.height,
-          filter: "blur(0px)",
-        }}
-        animate={{
-          left: targetLeft,
-          top: targetTop,
-          width: targetW,
-          height: targetH,
-          filter: "blur(0px)",
-        }}
-        exit={{ filter: "blur(6px)", opacity: 0 }}
+        initial={{ left: rect.left, top: rect.top, width: rect.width, height: rect.height }}
+        animate={{ left: target.left, top: target.top, width: target.width, height: target.height }}
+        exit={{ opacity: 0, filter: "blur(6px)" }}
         transition={{ duration: 0.5, ease: [0.6, 0, 0.2, 1] }}
       >
         {is3D ? (

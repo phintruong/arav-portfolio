@@ -22,7 +22,7 @@ import {
 import type { EntryLink, LinkKind } from "@/lib/types";
 import { KIND_LABEL } from "@/lib/types";
 import { SpecSheet } from "@/components/ui/SpecSheet";
-import { DisplayBay } from "@/components/DisplayBay";
+import { DetailDisplay } from "@/components/transition/DetailDisplay";
 import { Reveal } from "@/components/ui/Reveal";
 import { VideoScreen } from "@/components/VideoScreen";
 import { GithubIcon } from "@/components/ui/icons";
@@ -122,13 +122,13 @@ export default async function ExperienceDetailPage({
           )}
         </div>
 
-        {/* display bay - carbide housing (experience displays are logos) */}
-        <DisplayBay
+        {/* display bay - the zoom landing target; click it to zoom back out */}
+        <DetailDisplay
           display={entry.display}
           accent={accent}
           label={entry.org ?? KIND_LABEL[entry.kind]}
-          interactive
-          heightClass="h-[360px] sm:h-[440px]"
+          listHref="/experience"
+          id={entry.id}
         />
       </header>
 

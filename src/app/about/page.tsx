@@ -121,6 +121,12 @@ export default function AboutPage() {
                       <span className="font-display text-base font-semibold uppercase tracking-tight">
                         {e.title}
                       </span>
+                      {e.org && (
+                        <span className="text-sm font-normal normal-case tracking-normal text-muted">
+                          {" @ "}
+                          {e.org}
+                        </span>
+                      )}
                     </p>
                     <p className="font-mono text-[11px] uppercase tracking-wider text-faint">
                       {expected ? `Expected ${expected}` : "In progress"} · GPA

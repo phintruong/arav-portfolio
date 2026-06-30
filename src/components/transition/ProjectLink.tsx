@@ -17,6 +17,7 @@ export function ProjectLink({
   className,
   ariaLabel,
   children,
+  ...rest
 }: {
   href: string;
   accent?: string;
@@ -24,11 +25,13 @@ export function ProjectLink({
   className?: string;
   ariaLabel?: string;
   children: ReactNode;
-}) {
+} & Record<`data-${string}`, string | undefined>) {
   const startZoom = useZoom();
+  const id = href.split("/").filter(Boolean).pop() ?? "";
 
   return (
     <Link
+      {...rest}
       href={href}
       aria-label={ariaLabel}
       className={className}
@@ -39,7 +42,9 @@ export function ProjectLink({
         e.preventDefault();
         const r = e.currentTarget.getBoundingClientRect();
         startZoom({
+          mode: "in",
           href,
+          id,
           rect: { left: r.left, top: r.top, width: r.width, height: r.height },
           accent,
           display,

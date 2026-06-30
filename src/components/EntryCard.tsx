@@ -130,6 +130,7 @@ export function EntryCard({ entry, flip = false }: { entry: Entry; flip?: boolea
               accent={accent}
               display={entry.display}
               ariaLabel={`Open ${entry.title}`}
+              data-card-display={entry.id}
               className="group relative block rounded-lg ring-1 ring-transparent transition-shadow hover:ring-accent/40"
             >
               {display}

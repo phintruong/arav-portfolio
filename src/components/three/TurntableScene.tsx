@@ -109,17 +109,6 @@ function Projector({ accent }: { accent: string }) {
         <circleGeometry args={[0.34, 56]} />
         <meshBasicMaterial color={accent} transparent opacity={0.3} side={2} />
       </mesh>
-      {/* projected light cone */}
-      <mesh position={[0, 1.15, 0]} rotation={[Math.PI, 0, 0]}>
-        <coneGeometry args={[0.92, 2.2, 56, 1, true]} />
-        <meshBasicMaterial
-          color={accent}
-          transparent
-          opacity={0.08}
-          side={2}
-          depthWrite={false}
-        />
-      </mesh>
     </group>
   );
 }
