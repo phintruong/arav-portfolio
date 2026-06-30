@@ -65,6 +65,16 @@ export function Hero() {
       <span className="absolute bottom-6 right-6 hidden font-mono text-[10px] uppercase tracking-[0.25em] text-faint sm:block">
         PORTFOLIO · v0.2
       </span>
+
+      {/* mounting seam into the chassis below */}
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 z-10 hidden sm:block">
+        <div className="mx-auto h-px max-w-6xl bg-gradient-to-r from-transparent via-steel-edge/40 to-transparent" />
+        <div className="mx-auto flex max-w-6xl justify-center gap-12">
+          {Array.from({ length: 5 }).map((_, i) => (
+            <span key={i} className="rivet -translate-y-1/2" />
+          ))}
+        </div>
+      </div>
     </section>
   );
 }

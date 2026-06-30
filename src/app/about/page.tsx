@@ -47,7 +47,14 @@ export default function AboutPage() {
       <section className="mx-auto grid max-w-6xl gap-12 px-5 py-16 sm:px-8 lg:grid-cols-[1.5fr_1fr]">
         <Reveal className="space-y-5">
           {site.bio.map((p, i) => (
-            <p key={i} className="max-w-prose text-lg leading-relaxed text-muted">
+            <p
+              key={i}
+              className={
+                i === 0
+                  ? "max-w-prose text-xl leading-relaxed text-fg/90"
+                  : "max-w-prose text-lg leading-relaxed text-muted"
+              }
+            >
               {p}
             </p>
           ))}
@@ -175,55 +182,51 @@ function SectionLabel({ children }: { children: React.ReactNode }) {
   );
 }
 
-/** Arav's portrait, framed with HUD chrome. */
+/** Arav's portrait - projected in a carbide housing with a rim light. */
 function PortraitCard() {
   return (
-    <div className="relative aspect-[4/5] w-full overflow-hidden rounded-lg border border-line bg-surface">
-      <Image
-        src="/arav-patel.jpg"
-        alt="Arav Patel"
-        fill
-        priority
-        sizes="(max-width: 1024px) 100vw, 420px"
-        className="object-cover object-top"
-      />
-      {/* HUD overlays - subtle, blended so the photo stays clean */}
-      <div
-        aria-hidden
-        className="absolute inset-0 opacity-[0.08] mix-blend-overlay"
-        style={{
-          backgroundImage:
-            "linear-gradient(var(--color-line) 1px, transparent 1px), linear-gradient(90deg, var(--color-line) 1px, transparent 1px)",
-          backgroundSize: "32px 32px",
-        }}
-      />
-      <div
-        aria-hidden
-        className="absolute inset-0 opacity-[0.06] mix-blend-overlay"
-        style={{
-          backgroundImage:
-            "repeating-linear-gradient(0deg, #cfeaff 0, #cfeaff 1px, transparent 1px, transparent 3px)",
-        }}
-      />
-      <div
-        aria-hidden
-        className="absolute inset-0"
-        style={{
-          background: "linear-gradient(to top, rgba(5,5,7,0.82), transparent 42%)",
-        }}
-      />
-      <div aria-hidden className="absolute inset-0 ring-1 ring-inset ring-accent/10" />
+    <div className="carbide glint relative rounded-lg p-3">
+      <span className="rivet absolute left-3 top-3 z-20" />
+      <span className="rivet absolute right-3 top-3 z-20" />
+      <span className="rivet absolute bottom-3 left-3 z-20" />
+      <span className="rivet absolute right-3 bottom-3 z-20" />
 
-      <span className="absolute left-3 top-3 h-4 w-4 border-l border-t border-accent/50" />
-      <span className="absolute right-3 top-3 h-4 w-4 border-r border-t border-accent/50" />
-      <span className="absolute bottom-3 left-3 h-4 w-4 border-b border-l border-accent/50" />
-      <span className="absolute bottom-3 right-3 h-4 w-4 border-b border-r border-accent/50" />
+      <div className="panel-inset relative aspect-[4/5] w-full overflow-hidden rounded">
+        <Image
+          src="/arav-patel.jpg"
+          alt="Arav Patel"
+          fill
+          priority
+          sizes="(max-width: 1024px) 100vw, 420px"
+          className="object-cover object-top"
+        />
+        {/* faint HUD scanlines */}
+        <div
+          aria-hidden
+          className="absolute inset-0 opacity-[0.05] mix-blend-overlay"
+          style={{
+            backgroundImage:
+              "repeating-linear-gradient(0deg, #cfeaff 0, #cfeaff 1px, transparent 1px, transparent 3px)",
+          }}
+        />
+        {/* base shade so the ID strip stays legible */}
+        <div
+          aria-hidden
+          className="absolute inset-0"
+          style={{
+            background: "linear-gradient(to top, rgba(5,5,7,0.78), transparent 38%)",
+          }}
+        />
+        {/* rim light + projector glow at the base */}
+        <div aria-hidden className="absolute inset-0 rounded ring-1 ring-inset ring-accent/25" />
+        <span className="holo-emitter pointer-events-none absolute inset-x-8 bottom-0 h-16" />
 
-      <div className="absolute inset-x-4 bottom-4 flex items-center justify-between font-mono text-[9px] uppercase tracking-[0.25em] text-fg/70">
-        <span className="flex items-center gap-1.5">
-          <span className="inline-block h-1 w-1 rounded-full bg-accent" /> Arav Patel
-        </span>
-        <span className="text-accent/80">ID · AP-2026</span>
+        <div className="absolute inset-x-4 bottom-4 flex items-center justify-between font-mono text-[9px] uppercase tracking-[0.25em] text-fg/80">
+          <span className="flex items-center gap-1.5">
+            <span className="inline-block h-1 w-1 rounded-full bg-accent" /> Arav Patel
+          </span>
+          <span className="text-accent/80">ID · AP-2026</span>
+        </div>
       </div>
     </div>
   );

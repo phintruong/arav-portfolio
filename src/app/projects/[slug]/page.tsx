@@ -64,6 +64,7 @@ export default async function ProjectPage({
   const idx = projects.findIndex((p) => p.id === entry.id);
   const newer = projects[idx - 1];
   const older = projects[idx + 1];
+  const liveLinks = (entry.links ?? []).filter((l) => l.href && l.href !== "#");
 
   return (
     <article className="pt-16">
@@ -115,21 +116,24 @@ export default async function ProjectPage({
           )}
         </div>
 
-        {/* display bay */}
-        <div className="relative rounded-lg border border-line bg-gradient-to-b from-surface/40 to-bg/10 p-2">
-          <Tick className="left-2 top-2 border-l border-t" />
-          <Tick className="right-2 top-2 border-r border-t" />
-          <Tick className="bottom-2 left-2 border-b border-l" />
-          <Tick className="bottom-2 right-2 border-b border-r" />
-          <span className="absolute left-4 top-4 z-10 font-mono text-[9px] uppercase tracking-[0.25em] text-faint">
-            Live Model
-          </span>
-          <Turntable
-            display={entry.display}
-            accent={accent}
-            interactive
-            className="h-[360px] w-full sm:h-[440px]"
-          />
+        {/* display bay - carbide projector housing (matches the feed) */}
+        <div className="carbide glint relative rounded-lg p-3">
+          <span className="rivet absolute left-3 top-3 z-20" />
+          <span className="rivet absolute right-3 top-3 z-20" />
+          <span className="rivet absolute bottom-3 left-3 z-20" />
+          <span className="rivet absolute right-3 bottom-3 z-20" />
+          <div className="panel-inset holo-scan relative overflow-hidden rounded">
+            <Turntable
+              display={entry.display}
+              accent={accent}
+              interactive
+              className="h-[360px] w-full sm:h-[440px]"
+            />
+            <span className="holo-emitter pointer-events-none absolute bottom-0 left-1/2 h-16 w-2/3 -translate-x-1/2" />
+            <span className="pointer-events-none absolute left-4 top-4 z-10 font-mono text-[9px] uppercase tracking-[0.25em] text-faint">
+              Live Model
+            </span>
+          </div>
         </div>
       </header>
 
@@ -163,13 +167,13 @@ export default async function ProjectPage({
         </Reveal>
       </div>
 
-      {/* media & files */}
-      {entry.links && entry.links.length > 0 && (
+      {/* media & files - real links only; placeholders stay disabled in the header */}
+      {liveLinks.length > 0 && (
         <div className="mx-auto max-w-6xl px-5 pb-20 sm:px-8">
           <Reveal>
             <SectionLabel>Media &amp; Files</SectionLabel>
             <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-              {entry.links.map((l) => (
+              {liveLinks.map((l) => (
                 <MediaLink key={l.label} link={l} accent={accent} />
               ))}
             </div>
@@ -223,17 +227,25 @@ function SectionLabel({ children }: { children: React.ReactNode }) {
   );
 }
 
-function Tick({ className }: { className?: string }) {
-  return (
-    <span
-      aria-hidden
-      className={`pointer-events-none absolute h-4 w-4 border-accent/40 ${className ?? ""}`}
-    />
-  );
-}
-
 function ChipLink({ link }: { link: EntryLink }) {
   const Icon = MEDIA_ICON[link.kind ?? "site"] ?? ExternalLink;
+  const mark =
+    link.kind === "repo" ? <GithubIcon className="h-3.5 w-3.5" /> : <Icon size={13} />;
+  const live = !!link.href && link.href !== "#";
+
+  if (!live) {
+    return (
+      <span
+        title="Coming online"
+        className="inline-flex cursor-default items-center gap-2 rounded border border-line/60 px-3 py-1.5 font-mono text-[11px] uppercase tracking-wider text-faint/55"
+      >
+        {mark}
+        {link.label}
+        <span className="text-[9px] tracking-[0.2em] text-faint/45">· Soon</span>
+      </span>
+    );
+  }
+
   return (
     <a
       href={link.href}
@@ -241,7 +253,7 @@ function ChipLink({ link }: { link: EntryLink }) {
       rel="noreferrer"
       className="inline-flex items-center gap-2 rounded border border-line px-3 py-1.5 font-mono text-[11px] uppercase tracking-wider text-muted transition-colors hover:border-accent/50 hover:text-accent"
     >
-      {link.kind === "repo" ? <GithubIcon className="h-3.5 w-3.5" /> : <Icon size={13} />}
+      {mark}
       {link.label}
     </a>
   );

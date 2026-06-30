@@ -166,6 +166,24 @@ function Badge({ kind, accent }: { kind: EntryKind; accent: string }) {
 
 function LinkChip({ link }: { link: EntryLink }) {
   const Icon = LINK_ICON[link.kind ?? "site"] ?? ExternalLink;
+  const mark =
+    link.kind === "repo" ? <GithubIcon className="h-3.5 w-3.5" /> : <Icon size={13} />;
+  const live = !!link.href && link.href !== "#";
+
+  // Placeholder URLs render as a disabled "soon" chip - no broken navigation.
+  if (!live) {
+    return (
+      <span
+        title="Coming online"
+        className="inline-flex cursor-default items-center gap-2 rounded border border-line/60 px-3 py-1.5 font-mono text-[11px] uppercase tracking-wider text-faint/55"
+      >
+        {mark}
+        {link.label}
+        <span className="text-[9px] tracking-[0.2em] text-faint/45">· Soon</span>
+      </span>
+    );
+  }
+
   return (
     <a
       href={link.href}
@@ -173,11 +191,7 @@ function LinkChip({ link }: { link: EntryLink }) {
       rel="noreferrer"
       className="inline-flex items-center gap-2 rounded border border-line px-3 py-1.5 font-mono text-[11px] uppercase tracking-wider text-muted transition-colors hover:border-accent/50 hover:text-accent"
     >
-      {link.kind === "repo" ? (
-        <GithubIcon className="h-3.5 w-3.5" />
-      ) : (
-        <Icon size={13} />
-      )}
+      {mark}
       {link.label}
     </a>
   );
