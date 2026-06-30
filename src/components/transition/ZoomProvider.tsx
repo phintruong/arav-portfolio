@@ -12,7 +12,6 @@ import {
 import { useRouter, usePathname } from "next/navigation";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import type { DisplayObject } from "@/lib/types";
-import { Turntable } from "@/components/three/Turntable";
 
 interface Rect {
   left: number;
@@ -62,10 +61,11 @@ export function ZoomProvider({ children }: { children: ReactNode }) {
     [router, reduce],
   );
 
-  // once the destination has loaded, hold briefly then dismiss
+  // once the destination has loaded, hold briefly then dismiss (the overlay
+  // exits with a blur so it hands off to the real model instead of popping)
   useEffect(() => {
     if (zoom && target.current && pathname === target.current) {
-      const t = setTimeout(() => setZoom(null), 520);
+      const t = setTimeout(() => setZoom(null), 380);
       return () => clearTimeout(t);
     }
   }, [pathname, zoom]);
@@ -115,17 +115,18 @@ function ZoomOverlay({ zoom }: { zoom: ZoomState }) {
       initial={{ opacity: 1 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      transition={{ duration: 0.45, ease: "easeInOut" }}
+      transition={{ duration: 0.4, ease: "easeInOut" }}
     >
-      {/* darkening field */}
+      {/* darkening field - hides the destination page popping in underneath */}
       <motion.div
         className="absolute inset-0 bg-bg/85 backdrop-blur-[2px]"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
         exit={{ opacity: 0 }}
-        transition={{ duration: 0.45 }}
+        transition={{ duration: 0.35 }}
       />
-      {/* the model, enlarging from the card toward the detail-page display */}
+      {/* the display, enlarging from the card toward the detail-page slot, then
+          blurring out so it hands off to the page's real (live) display */}
       <motion.div
         className="absolute"
         initial={{
@@ -133,40 +134,106 @@ function ZoomOverlay({ zoom }: { zoom: ZoomState }) {
           top: rect.top,
           width: rect.width,
           height: rect.height,
+          filter: "blur(0px)",
         }}
         animate={{
           left: targetLeft,
           top: targetTop,
           width: targetW,
           height: targetH,
+          filter: "blur(0px)",
         }}
-        transition={{ duration: 0.62, ease: [0.6, 0, 0.2, 1] }}
+        exit={{ filter: "blur(6px)", opacity: 0 }}
+        transition={{ duration: 0.5, ease: [0.6, 0, 0.2, 1] }}
       >
         {is3D ? (
-          // frameless: the projected hologram morphing into the detail model
-          <div className="relative h-full w-full">
-            <Turntable
-              display={display}
-              accent={zoom.accent}
-              eager
-              interactive={false}
-              className="absolute inset-0"
-            />
-          </div>
+          <HoloMaterialize accent={zoom.accent} />
         ) : (
-          <div className="carbide relative h-full w-full rounded-lg p-2.5">
-            <div className="panel-inset relative h-full w-full overflow-hidden rounded">
-              <Turntable
-                display={display}
-                accent={zoom.accent}
-                eager
-                interactive={false}
-                className="absolute inset-0"
-              />
-            </div>
-          </div>
+          <LogoMorph display={display} accent={zoom.accent} />
         )}
       </motion.div>
     </motion.div>
+  );
+}
+
+/**
+ * Holographic "materialize" stand-in for 3D entries during the zoom. Rather than
+ * spin up a third live R3F canvas mid-navigation (which blows the WebGL context
+ * for heavy models, leaving the zoom blank), this is a GPU-cheap projection that
+ * grows + flashes, reading as the hologram beaming up before the real model on
+ * the destination page fades in underneath.
+ */
+function HoloMaterialize({ accent }: { accent: string }) {
+  return (
+    <div className="relative h-full w-full">
+      <div
+        className="absolute inset-0"
+        style={{ background: `radial-gradient(ellipse at 50% 56%, ${accent}33, transparent 70%)` }}
+      />
+      <motion.svg
+        viewBox="0 0 100 100"
+        className="absolute inset-0 m-auto h-3/5 w-3/5"
+        initial={{ scale: 0.55, opacity: 0 }}
+        animate={{ scale: 1, opacity: 0.85 }}
+        transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+      >
+        <motion.g
+          style={{ transformOrigin: "50px 50px" }}
+          animate={{ rotate: 360 }}
+          transition={{ duration: 7, repeat: Infinity, ease: "linear" }}
+        >
+          <polygon points="50,8 88,30 88,70 50,92 12,70 12,30" fill="none" stroke={accent} strokeWidth={1.2} />
+          <polygon points="50,24 74,38 74,62 50,76 26,62 26,38" fill="none" stroke={accent} strokeWidth={0.8} opacity={0.6} />
+        </motion.g>
+      </motion.svg>
+      <div
+        className="holo-scan absolute inset-0"
+        style={{
+          WebkitMaskImage: "radial-gradient(ellipse 80% 90% at 50% 50%, #000 60%, transparent 100%)",
+          maskImage: "radial-gradient(ellipse 80% 90% at 50% 50%, #000 60%, transparent 100%)",
+        }}
+      />
+      {/* power-up flash near the end of the grow */}
+      <motion.div
+        className="absolute inset-0"
+        style={{ background: `radial-gradient(ellipse at center, ${accent}, transparent 65%)` }}
+        initial={{ opacity: 0 }}
+        animate={{ opacity: [0, 0.45, 0] }}
+        transition={{ duration: 0.6, times: [0, 0.55, 1], ease: "easeOut" }}
+      />
+    </div>
+  );
+}
+
+/** Framed mark stand-in for logo / emblem / image entries. Renders the mark
+ *  directly (cached image - no canvas remount) so it stays visible throughout. */
+function LogoMorph({ display, accent }: { display: DisplayObject; accent: string }) {
+  const glow = `drop-shadow(0 0 22px ${accent}80) drop-shadow(0 0 7px ${accent}a6)`;
+  const raster =
+    display.type === "logo" && !!display.src && /\.(png|jpe?g|webp)$/i.test(display.src);
+  return (
+    <div className="carbide relative h-full w-full rounded-lg p-2.5">
+      <div className="panel-inset holo-scan relative grid h-full w-full place-items-center overflow-hidden rounded px-8">
+        {display.type === "logo" && display.src ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={display.src}
+            alt={display.label}
+            className={`object-contain ${raster ? "max-h-[74%] max-w-[90%]" : "max-h-[44%] max-w-[70%]"}`}
+            style={raster ? { mixBlendMode: "screen" } : { filter: `brightness(0) invert(1) ${glow}` }}
+          />
+        ) : display.type === "image" ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={display.src} alt={display.alt} className="h-full w-full object-contain p-6" />
+        ) : (
+          <span
+            className="text-center font-display text-3xl font-bold uppercase tracking-tight text-fg/90"
+            style={{ textShadow: `0 0 26px ${accent}66` }}
+          >
+            {display.type === "emblem" || display.type === "logo" ? display.label : ""}
+          </span>
+        )}
+      </div>
+    </div>
   );
 }

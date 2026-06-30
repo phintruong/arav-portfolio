@@ -52,6 +52,7 @@ export const entries: Entry[] = [
       { label: "Methods", value: "DED/PBF · CNC · CMM" },
       { label: "Delivered", value: "NASA CSP locator · 3 days" },
     ],
+    accent: "#8b7bff",
     display: { type: "logo", label: "Rocket Lab", src: "/logos/rocketlab.svg" },
     video: {
       youtubeId: "HQVpxRZIBqA",
@@ -102,6 +103,7 @@ export const entries: Entry[] = [
       { label: "Obstacle Range", value: "2–20 m @ 10 Hz" },
       { label: "Status", value: "Ongoing" },
     ],
+    accent: "#34d6be",
     display: { type: "model", src: "/models/drone.glb" },
     links: [{ label: "Drone Files", href: "#", kind: "repo" }],
     featured: true,
@@ -129,6 +131,7 @@ export const entries: Entry[] = [
       { label: "Recovery", value: "<6 m/s · 76.2 cm chute" },
       { label: "Outcome", value: "Full recovery, no damage" },
     ],
+    accent: "#ff9152",
     display: { type: "model", src: "/models/rocket.glb" },
     links: [{ label: "Launch Video", href: "#", kind: "video" }],
     featured: true,

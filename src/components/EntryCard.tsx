@@ -81,11 +81,13 @@ export function EntryCard({ entry, flip = false }: { entry: Entry; flip?: boolea
             {entry.summary}
           </p>
 
-          <SpecSheet rows={entry.specs} className="mt-7 max-w-md" />
+          {/* Feed cards show a capped spec/tag set so blocks stay balanced in
+              height (Rocket Lab has the most); detail pages show the full list. */}
+          <SpecSheet rows={entry.specs.slice(0, 4)} className="mt-7 max-w-md" />
 
           {entry.tags.length > 0 && (
             <div className="mt-6 flex flex-wrap gap-2">
-              {entry.tags.map((t) => (
+              {entry.tags.slice(0, 5).map((t) => (
                 <span
                   key={t}
                   className="rounded-full border border-line px-3 py-1 font-mono text-[10px] uppercase tracking-wider text-muted"

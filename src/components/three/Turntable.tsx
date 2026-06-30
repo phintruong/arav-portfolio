@@ -148,8 +148,9 @@ function CompanyMark({
   accent: string;
 }) {
   const [failed, setFailed] = useState(!src);
-  const glow =
-    "drop-shadow(0 0 22px rgba(76,194,255,0.5)) drop-shadow(0 0 7px rgba(76,194,255,0.65))";
+  // glow tinted to the entry accent so each company mark carries its block's
+  // colour (helps SpaceX / Rocket Lab / projects read distinctly at a glance)
+  const glow = `drop-shadow(0 0 22px ${accent}80) drop-shadow(0 0 7px ${accent}a6)`;
   // Raster marks (e.g. the SpaceX wordmark) come white-on-dark - screen-blend
   // drops the black backing so they sit cleanly on the housing. SVG marks get
   // forced to theme white instead.
