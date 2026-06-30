@@ -23,14 +23,26 @@ export function DisplayBay({
   const is3D = display.type === "placeholder" || display.type === "model";
 
   if (is3D) {
+    // Frameless: the hologram + its scanline flicker are radially masked so the
+    // edges dissolve into the panel - no rectangular border, it just blends in.
     return (
       <div className="relative">
-        <Turntable
-          display={display}
-          accent={accent}
-          interactive={interactive}
-          className={`w-full ${heightClass}`}
-        />
+        <div
+          className="holo-scan relative"
+          style={{
+            WebkitMaskImage:
+              "radial-gradient(ellipse 82% 94% at 50% 50%, #000 60%, transparent 100%)",
+            maskImage:
+              "radial-gradient(ellipse 82% 94% at 50% 50%, #000 60%, transparent 100%)",
+          }}
+        >
+          <Turntable
+            display={display}
+            accent={accent}
+            interactive={interactive}
+            className={`w-full ${heightClass}`}
+          />
+        </div>
         {label && (
           <span className="pointer-events-none absolute left-1 top-1 z-10 font-mono text-[9px] uppercase tracking-[0.25em] text-faint">
             {label}
