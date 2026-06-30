@@ -27,7 +27,7 @@ export const entries: Entry[] = [
       { label: "Starts", value: "Aug 2026" },
       { label: "Status", value: "Incoming" },
     ],
-    display: { type: "logo", label: "SpaceX", src: "/logos/spacex.svg", wordmark: true },
+    display: { type: "logo", label: "SpaceX", src: "/logos/spacex.png" },
   },
   {
     id: "rocket-lab-archimedes",

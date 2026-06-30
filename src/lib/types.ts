@@ -46,7 +46,7 @@ export type DisplayObject =
   | { type: "model"; src: string; scale?: number; poster?: string }
   | { type: "placeholder"; shape: PlaceholderShape; poster?: string }
   | { type: "emblem"; label: string; poster?: string }
-  | { type: "logo"; label: string; src?: string; wordmark?: boolean }
+  | { type: "logo"; label: string; src?: string }
   | { type: "image"; src: string; alt: string };
 
 export interface BaseEntry {
