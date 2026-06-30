@@ -1,6 +1,7 @@
 import { railYear } from "@/lib/content";
 import type { Entry } from "@/lib/types";
 import { EntryCard } from "@/components/EntryCard";
+import { VideoScreen } from "@/components/VideoScreen";
 import { Reveal } from "@/components/ui/Reveal";
 import { TimelineRail, type RailNode } from "@/components/TimelineRail";
 
@@ -72,6 +73,13 @@ export function FeedSection({
             {entries.map((entry, i) => (
               <Reveal key={entry.id}>
                 <EntryCard entry={entry} flip={i % 2 === 1} />
+                {entry.video && (
+                  <VideoScreen
+                    youtubeId={entry.video.youtubeId}
+                    title={entry.video.title}
+                    label={`Transmission · ${entry.org ?? entry.title}`}
+                  />
+                )}
               </Reveal>
             ))}
           </div>

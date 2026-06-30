@@ -35,6 +35,8 @@ export function Footer() {
               <li key={item.href}>
                 <Link
                   href={item.href}
+                  target={"external" in item ? "_blank" : undefined}
+                  rel={"external" in item ? "noreferrer" : undefined}
                   className="text-sm text-muted transition-colors hover:text-accent"
                 >
                   {item.label}

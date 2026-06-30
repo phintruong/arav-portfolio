@@ -22,6 +22,11 @@ export function getAllEntries(): Entry[] {
   });
 }
 
+/** Home timeline: everything except education (which lives on About). */
+export function getTimelineEntries(): Entry[] {
+  return getAllEntries().filter((e) => e.kind !== "education");
+}
+
 export function getEntry(id: string): Entry | undefined {
   return entries.find((e) => e.id === id);
 }

@@ -48,6 +48,8 @@ export function Nav() {
             <Link
               key={item.href}
               href={item.href}
+              target={"external" in item ? "_blank" : undefined}
+              rel={"external" in item ? "noreferrer" : undefined}
               className={`group relative font-mono text-xs uppercase tracking-[0.2em] transition-colors ${
                 isActive(item.href) ? "text-accent" : "text-muted hover:text-fg"
               }`}
@@ -82,6 +84,8 @@ export function Nav() {
               key={item.href}
               href={item.href}
               onClick={() => setOpen(false)}
+              target={"external" in item ? "_blank" : undefined}
+              rel={"external" in item ? "noreferrer" : undefined}
               className={`block border-b border-line/60 py-3.5 font-mono text-sm uppercase tracking-[0.2em] last:border-b-0 ${
                 isActive(item.href) ? "text-accent" : "text-muted"
               }`}

@@ -53,6 +53,10 @@ export const entries: Entry[] = [
       { label: "Delivered", value: "NASA CSP locator · 3 days" },
     ],
     display: { type: "logo", label: "Rocket Lab", src: "/logos/rocketlab.svg" },
+    video: {
+      youtubeId: "HQVpxRZIBqA",
+      title: "Neutron | Archimedes Full Mission Duration Hot Fire",
+    },
   },
   {
     id: "lidar-drone",

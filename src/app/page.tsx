@@ -1,4 +1,4 @@
-import { getAllEntries } from "@/lib/content";
+import { getTimelineEntries } from "@/lib/content";
 import { Hero } from "@/components/Hero";
 import { FeedSection } from "@/components/FeedSection";
 
@@ -7,10 +7,10 @@ export default function Home() {
     <>
       <Hero />
       <FeedSection
-        entries={getAllEntries()}
+        entries={getTimelineEntries()}
         eyebrow="Career Log - Chronological"
         title="Everything, in order"
-        blurb="Projects, internships, and study - newest first. Each one is a vehicle: drag the model to look around, click to go aboard."
+        blurb="Projects and internships, newest first. Each one is a vehicle: drag the model to look around, click to go aboard."
       />
     </>
   );

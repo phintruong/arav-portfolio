@@ -74,6 +74,8 @@ export interface BaseEntry {
   /** Optional per-entry accent override (defaults to the global accent). */
   accent?: string;
   featured?: boolean;
+  /** Optional embedded video (e.g. a company hot-fire clip). */
+  video?: { youtubeId: string; title: string };
 }
 
 export interface ProjectEntry extends BaseEntry {
