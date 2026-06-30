@@ -41,17 +41,19 @@ export function EntryCard({ entry, flip = false }: { entry: Entry; flip?: boolea
   const href = entry.kind === "project" ? `/projects/${entry.id}` : undefined;
 
   const display = (
-    <div className="panel glint relative rounded-lg p-2.5">
+    <div className="carbide glint relative rounded-lg p-2.5">
       <span className="rivet absolute left-2.5 top-2.5 z-20" />
       <span className="rivet absolute right-2.5 top-2.5 z-20" />
       <span className="rivet absolute bottom-2.5 left-2.5 z-20" />
       <span className="rivet absolute right-2.5 bottom-2.5 z-20" />
-      <div className="panel-inset relative overflow-hidden rounded">
+      <div className="panel-inset holo-scan relative overflow-hidden rounded">
         <Turntable
           display={entry.display}
           accent={accent}
           className="h-[300px] w-full sm:h-[340px]"
         />
+        {/* projector emitter at the base */}
+        <span className="holo-emitter pointer-events-none absolute bottom-0 left-1/2 h-14 w-2/3 -translate-x-1/2" />
         <span className="pointer-events-none absolute left-3 top-3 z-10 font-mono text-[9px] uppercase tracking-[0.25em] text-faint">
           {KIND_LABEL[entry.kind]} · Unit
         </span>
