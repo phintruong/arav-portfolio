@@ -1,6 +1,7 @@
 "use client";
 
-import { Suspense } from "react";
+import { Suspense, useEffect, useMemo } from "react";
+import * as THREE from "three";
 import { Canvas } from "@react-three/fiber";
 import { OrbitControls, ContactShadows, Edges, useGLTF } from "@react-three/drei";
 import type { PlaceholderShape } from "@/lib/types";
@@ -14,11 +15,13 @@ import type { PlaceholderShape } from "@/lib/types";
 export default function TurntableScene({
   shape,
   src,
+  modelScale = 1,
   accent = "#4cc2ff",
   interactive = true,
 }: {
   shape?: PlaceholderShape;
   src?: string;
+  modelScale?: number;
   accent?: string;
   interactive?: boolean;
 }) {
@@ -35,7 +38,11 @@ export default function TurntableScene({
 
       <Suspense fallback={null}>
         <group position={[0, 0.26, 0]} rotation={[0.12, 0.4, 0]} scale={1.16}>
-          {src ? <GLB src={src} /> : <Shape shape={shape ?? "icosahedron"} accent={accent} />}
+          {src ? (
+            <GLB src={src} accent={accent} scale={modelScale} />
+          ) : (
+            <Shape shape={shape ?? "icosahedron"} accent={accent} />
+          )}
         </group>
         <Projector accent={accent} />
         <ContactShadows
@@ -230,7 +237,77 @@ function Turbine({ accent }: { accent: string }) {
   );
 }
 
-function GLB({ src }: { src: string }) {
+/**
+ * Real .glb model rendered to match the procedural shapes: raw CAD materials are
+ * swapped for the holographic look (translucent emissive + bright edge wireframe),
+ * and the model is auto-centered and auto-fit to a consistent display size so any
+ * export (mm or m, off-origin) frames the same. `scale` fine-tunes per entry.
+ */
+function GLB({
+  src,
+  accent,
+  scale = 1,
+}: {
+  src: string;
+  accent: string;
+  scale?: number;
+}) {
   const { scene } = useGLTF(src);
-  return <primitive object={scene} />;
+
+  const { root, offset, norm, disposables } = useMemo(() => {
+    // Clone so we never mutate drei's cached scene (HMR / multiple mounts).
+    // The clone shares the cached geometries, so we must NOT dispose those -
+    // only the materials and edge geometries we create here.
+    const root = scene.clone(true);
+    const disposables: { dispose: () => void }[] = [];
+
+    root.traverse((obj) => {
+      const mesh = obj as THREE.Mesh;
+      if (!mesh.isMesh || !mesh.geometry) return;
+      mesh.castShadow = false;
+      mesh.receiveShadow = false;
+      // holographic projection material (mirrors <HoloMaterial>)
+      const holo = new THREE.MeshStandardMaterial({
+        color: "#0e3a55",
+        emissive: new THREE.Color(accent),
+        emissiveIntensity: 0.9,
+        transparent: true,
+        opacity: 0.5,
+        metalness: 0,
+        roughness: 0.6,
+        depthWrite: false,
+      });
+      mesh.material = holo;
+      // bright edge wireframe; threshold keeps only sharp creases so dense CAD
+      // meshes stay readable rather than turning into solid line soup.
+      const edgeGeo = new THREE.EdgesGeometry(
+        mesh.geometry as THREE.BufferGeometry,
+        30,
+      );
+      const edgeMat = new THREE.LineBasicMaterial({
+        color: accent,
+        transparent: true,
+        opacity: 0.85,
+      });
+      mesh.add(new THREE.LineSegments(edgeGeo, edgeMat));
+      disposables.push(holo, edgeGeo, edgeMat);
+    });
+
+    // center at origin + normalize the largest dimension to a fixed size
+    const box = new THREE.Box3().setFromObject(root);
+    const size = box.getSize(new THREE.Vector3());
+    const center = box.getCenter(new THREE.Vector3());
+    const maxDim = Math.max(size.x, size.y, size.z) || 1;
+    return { root, offset: center, norm: 2.6 / maxDim, disposables };
+  }, [scene, accent]);
+
+  // Free the GPU resources we created when this mount goes away (the turntable
+  // unmounts on scroll-out / navigation), so contexts don't leak toward loss.
+  useEffect(() => () => disposables.forEach((d) => d.dispose()), [disposables]);
+
+  return (
+    <group scale={norm * scale}>
+      <primitive object={root} position={[-offset.x, -offset.y, -offset.z]} />
+    </group>
+  );
 }

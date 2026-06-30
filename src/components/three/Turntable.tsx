@@ -76,6 +76,7 @@ export function Turntable({
             <TurntableScene
               shape={display.type === "placeholder" ? display.shape : undefined}
               src={display.type === "model" ? display.src : undefined}
+              modelScale={display.type === "model" ? display.scale : undefined}
               accent={accent}
               interactive={interactive}
             />
