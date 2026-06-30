@@ -23,7 +23,7 @@ export function PageHero({
   variant: "projects" | "experience";
 }) {
   return (
-    <section className="relative flex min-h-[46vh] items-end overflow-hidden border-b border-[#04060a] pt-16">
+    <section className="relative flex min-h-[46vh] items-end overflow-hidden pt-16">
       {variant === "projects" ? <ProjectsMotif /> : <ExperienceMotif />}
       <div className="pointer-events-none absolute inset-x-0 bottom-0 h-24 bg-gradient-to-b from-transparent to-bg" />
 
