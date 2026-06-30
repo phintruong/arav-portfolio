@@ -158,7 +158,7 @@ function CompanyMark({
           className="max-h-[46%] max-w-[70%] object-contain opacity-90"
           style={{
             filter:
-              "brightness(0) invert(1) drop-shadow(0 0 18px rgba(76,194,255,0.45)) drop-shadow(0 0 5px rgba(76,194,255,0.6))",
+              "brightness(0) invert(1) drop-shadow(0 0 22px rgba(76,194,255,0.55)) drop-shadow(0 0 7px rgba(76,194,255,0.7))",
           }}
         />
       ) : (

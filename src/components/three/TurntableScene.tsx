@@ -67,13 +67,13 @@ export default function TurntableScene({
 function HoloMaterial({ accent }: { accent: string }) {
   return (
     <meshStandardMaterial
-      color="#0a2c40"
+      color="#0e3a55"
       emissive={accent}
-      emissiveIntensity={0.6}
+      emissiveIntensity={0.95}
       transparent
-      opacity={0.4}
+      opacity={0.52}
       metalness={0}
-      roughness={0.7}
+      roughness={0.6}
       depthWrite={false}
     />
   );
