@@ -23,7 +23,7 @@ const PROFILE = [
   { label: "Status", value: "SpaceX-Incoming · Aug 2026" },
   { label: "Based in", value: "Parsippany, NJ" },
   { label: "Citizenship", value: "Dual US / Canada · ITAR" },
-  { label: "Focus", value: "Propulsion · Build Eng" },
+  { label: "Focus", value: "Propulsion · Structures Eng" },
 ];
 
 export default function AboutPage() {
