@@ -120,32 +120,20 @@ export function ZoomProvider({ children }: { children: ReactNode }) {
   );
 }
 
-/** Fallback destination rect if the real element can't be measured in time. */
+/**
+ * Pre-measure placeholder: a gentle IN-PLACE transform of the source so the
+ * overlay never flings toward a guessed slot before the real destination is
+ * measured. "out" eases inward (shrinks), "in" eases outward (grows); both then
+ * glide onto the measured element. Symmetric, so the two directions mirror.
+ */
 function approxTarget(z: ZoomState): Rect {
-  const { vw, vh, mode, rect } = z;
-  if (mode === "out") {
-    return {
-      left: rect.left + rect.width * 0.25,
-      top: rect.top + rect.height * 0.25,
-      width: rect.width * 0.5,
-      height: rect.height * 0.5,
-    };
-  }
-  const md = vw >= 768;
-  const px = vw >= 640 ? 32 : 20;
-  const gap = 56;
-  const contentW = Math.min(vw - px * 2, 1152);
-  const contentLeft = (vw - contentW) / 2;
-  if (md) {
-    const colW = (contentW - gap) / 2;
-    return {
-      left: contentLeft + contentW - colW,
-      top: Math.min(168, vh * 0.24),
-      width: colW,
-      height: Math.min(440, vh * 0.6),
-    };
-  }
-  return { left: contentLeft, top: vh * 0.26, width: contentW, height: Math.min(360, vh * 0.5) };
+  const { mode, rect } = z;
+  const k = mode === "out" ? 0.6 : 1.5;
+  const cx = rect.left + rect.width / 2;
+  const cy = rect.top + rect.height / 2;
+  const w = rect.width * k;
+  const h = rect.height * k;
+  return { left: cx - w / 2, top: cy - h / 2, width: w, height: h };
 }
 
 function ZoomOverlay({ zoom }: { zoom: ZoomState }) {
