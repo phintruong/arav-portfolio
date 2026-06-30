@@ -28,6 +28,8 @@ import {
  *
  * Lives in the right gutter only where there is real blank space for it (2xl+),
  * sized to the gutter so it never overlaps the centred content column.
+ *
+ * Geometry below was dialled in against Arav's sketch with the live tuner.
  */
 
 const STEEL = "#8ea0bd";
@@ -38,19 +40,17 @@ const ACCENT = "#4cc2ff";
 const AW = 168; // assembly width (fits inside the 2xl gutter without clipping)
 const AH = 560; // assembly height (vertically centred in the viewport)
 
-const RACK_BAR_X = 12; // rack bar left edge
+const RACK_BAR_X = 2; // rack bar left edge
 const RACK_BAR_W = 12; // rack bar width
-const RACK_TOOTH_X = RACK_BAR_X + RACK_BAR_W; // rack tooth root line (x = 24)
 const RACK_TOOTH_D = 9; // how far rack teeth protrude toward the pinions
-const TEETH = 15; // denser teeth so the mesh reads at every rotation
+const TEETH = 11; // tooth count (sets the rack pitch via 2πR/TEETH)
 const R = 30; // pinion pitch radius  ->  rack pitch = 2πR/TEETH
 const RACK_PITCH = (2 * Math.PI * R) / TEETH; // keep rack + pinion in step
 const TOOTH = 7; // pinion tooth depth (long teeth read clearly at small size)
-// seat the pinion so its teeth bite well into the rack tooth band - the body
-// sits right at the band so the mesh reads as engaged with no visible gap.
-const PINION_X = RACK_TOOTH_X + R - 2;
-const PINION_TOP_Y = 78;
-const PINION_BOT_Y = AH - 78;
+
+const PINION_X = 54; // wheel centre x (depth of mesh into the rack)
+const PINION_TOP_Y = 74;
+const PINION_BOT_Y = 486;
 
 const CRANK = 12; // crank-pin radius on the pinion
 const ROD = 58; // connecting-rod length (long -> piston reaches outward)
@@ -59,7 +59,11 @@ const THETA_BOT = 34; // piston axis: down-and-out
 
 const TRAVEL = 820; // rack px travel across the whole page (== gear roll arc)
 
-const TURBO = { x: 122, y: AH / 2 }; // lateral volute, centred, clear of the rack
+const TURBO = { x: 125, y: 280 }; // lateral volute, clear of the rack
+
+// whole-assembly nudge to seat it in the gutter against the sketch
+const OFFSET_X = 19;
+const OFFSET_Y = 16;
 
 const rad = (d: number) => (d * Math.PI) / 180;
 
@@ -87,13 +91,17 @@ export function ScrollMechanism() {
       className="pointer-events-none fixed right-0 top-0 z-40 hidden h-screen overflow-hidden 2xl:block"
       style={{ width: "calc((100vw - 1184px) / 2)" }}
     >
-      <div className="relative mx-auto h-full" style={{ width: AW }}>
+      <div
+        className="relative mx-auto h-full"
+        style={{ width: AW, transform: `translateX(${OFFSET_X}px)` }}
+      >
         {/* toothed rack - full height, slides with scroll, sits behind the gears */}
         <Rack y={rackY} />
 
         {/* the gear + piston + turbopump assembly, vertically centred */}
         <svg
-          className="absolute left-0 top-1/2 -translate-y-1/2"
+          className="absolute left-0 -translate-y-1/2"
+          style={{ top: `calc(50% + ${OFFSET_Y}px)` }}
           width={AW}
           height={AH}
           viewBox={`0 0 ${AW} ${AH}`}
