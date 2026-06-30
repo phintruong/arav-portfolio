@@ -23,13 +23,21 @@ export function Reveal({
 
   if (reduce) return <div className={className}>{children}</div>;
 
+  // Mechanical "lock and settle": a fast, decisive slide that decelerates hard,
+  // then seats the last few px (the lock). No bounce/overshoot - it reads like a
+  // part driven into place, not a soft float.
   return (
     <motion.div
       className={className}
       initial={{ opacity: 0, y }}
-      whileInView={{ opacity: 1, y: 0 }}
+      whileInView={{ opacity: [0, 1, 1], y: [y, 4, 0] }}
       viewport={{ once: true, margin: "-80px" }}
-      transition={{ duration: 0.6, delay, ease: [0.22, 1, 0.36, 1] }}
+      transition={{
+        duration: 0.55,
+        delay,
+        times: [0, 0.74, 1],
+        ease: ["circOut", "easeInOut"],
+      }}
     >
       {children}
     </motion.div>

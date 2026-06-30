@@ -49,8 +49,8 @@ export function Decals() {
       <span className="absolute bottom-4 left-4 h-6 w-6 border-b border-l border-accent/30" />
       <span className="absolute bottom-4 right-4 h-6 w-6 border-b border-r border-accent/30" />
 
-      {/* right edge label */}
-      <span className="absolute right-3 top-1/2 hidden -translate-y-1/2 rotate-90 font-mono text-[9px] uppercase tracking-[0.5em] text-faint/70 lg:block">
+      {/* right edge label - hands off to the scroll mechanism at xl */}
+      <span className="absolute right-3 top-1/2 hidden -translate-y-1/2 rotate-90 font-mono text-[9px] uppercase tracking-[0.5em] text-faint/70 lg:block xl:hidden">
         SYS · ARAV-PATEL · AEROSPACE
       </span>
     </div>
