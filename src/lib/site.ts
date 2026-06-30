@@ -25,26 +25,26 @@ export const site = {
   intro:
     "Aerospace engineering student heading to SpaceX in 2026 to build Starship, fresh off a propulsion manufacturing internship at Rocket Lab.",
   bio: [
-    "I'm an aerospace engineering student on the Dean's List, joining SpaceX in 2026 to build Starship - straight off a propulsion manufacturing internship at Rocket Lab on the Archimedes engine.",
-    "I work across the whole stack: design and CAD (NX, SolidWorks, CATIA), analysis in ANSYS FEA/CFD, and hands-on manufacturing - CNC, metal 3D printing, GD&T, and shop-floor builds. I like turning analysis into hardware that actually flies.",
+    "I'm an Aerospace Engineering student, joining SpaceX in August 2026 to work on Starship - straight off a propulsion manufacturing internship at Rocket Lab on the Archimedes engine.",
+    "I work across the whole stack: design, analysis, manufacturing, and investigation. I like turning analysis into hardware that actually flies.",
     "US citizen and ITAR-eligible. Always chasing the next hard problem in propulsion and flight hardware.",
   ],
   skills: [
     {
       group: "Tools",
-      items: ["NX", "SolidWorks", "CATIA", "Onshape", "CREO", "ANSYS FEA/CFD"],
+      items: ["NX", "Teamcenter",  "SolidWorks", "CATIA", "Onshape", "CREO", "ANSYS FEA", "ANSYS CFD", "OpenRocket", "XFLR5"],
     },
     {
       group: "Programming",
-      items: ["MATLAB", "Maple", "C / C++", "Java", "Python", "Git"],
+      items: ["MATLAB", "Maple", "C / C++", "Java", "Python", "HTML", "CSS", "Java Script", "GitHub"],
     },
     {
-      group: "Design",
-      items: ["GD&T", "DFM/DFA", "XFLR5", "Electromechanical"],
+      group: "Technologies",
+      items: ["Rocket Engine Thrust Chamber", "UAV Propellers", "Solid Propellant", "Microcontrollers", "Sensors"],
     },
     {
       group: "Manufacturing",
-      items: ["CNC", "Metal 3D Printing", "CMM", "Soldering", "Microcontrollers"],
+      items: ["GD&T", "DFMA", "Tool Design", "CNC", "Water Jet", "3D Printing", "Laser Welding", "Soldering"],
     },
   ],
   email: "arav.patel344@gmail.com",
