@@ -14,7 +14,7 @@ import type { Entry, EntryKind, EntryLink, LinkKind } from "@/lib/types";
 import { KIND_LABEL } from "@/lib/types";
 import { formatRange } from "@/lib/content";
 import { SpecSheet } from "@/components/ui/SpecSheet";
-import { Turntable } from "@/components/three/Turntable";
+import { DisplayBay } from "@/components/DisplayBay";
 import { GithubIcon } from "@/components/ui/icons";
 import { ProjectLink } from "@/components/transition/ProjectLink";
 
@@ -46,24 +46,12 @@ export function EntryCard({ entry, flip = false }: { entry: Entry; flip?: boolea
         : undefined;
 
   const display = (
-    <div className="carbide glint relative rounded-lg p-2.5">
-      <span className="rivet absolute left-2.5 top-2.5 z-20" />
-      <span className="rivet absolute right-2.5 top-2.5 z-20" />
-      <span className="rivet absolute bottom-2.5 left-2.5 z-20" />
-      <span className="rivet absolute right-2.5 bottom-2.5 z-20" />
-      <div className="panel-inset holo-scan relative overflow-hidden rounded">
-        <Turntable
-          display={entry.display}
-          accent={accent}
-          className="h-[300px] w-full sm:h-[340px]"
-        />
-        {/* projector emitter at the base */}
-        <span className="holo-emitter pointer-events-none absolute bottom-0 left-1/2 h-14 w-2/3 -translate-x-1/2" />
-        <span className="pointer-events-none absolute left-3 top-3 z-10 font-mono text-[9px] uppercase tracking-[0.25em] text-faint">
-          {KIND_LABEL[entry.kind]} · Unit
-        </span>
-      </div>
-    </div>
+    <DisplayBay
+      display={entry.display}
+      accent={accent}
+      label={`${KIND_LABEL[entry.kind]} · Unit`}
+      heightClass="h-[300px] sm:h-[340px]"
+    />
   );
 
   return (

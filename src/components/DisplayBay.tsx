@@ -1,0 +1,65 @@
+import { Turntable } from "@/components/three/Turntable";
+import type { DisplayObject } from "@/lib/types";
+
+/**
+ * Display housing for an entry's turntable. 3D models render FRAMELESS - the
+ * hologram floats on the panel, projected up from its emitter device - while
+ * company logos, emblems and images keep the hard carbide housing. Hard metal
+ * frames the logos; the models are pure projected light.
+ */
+export function DisplayBay({
+  display,
+  accent,
+  label,
+  interactive = false,
+  heightClass = "h-[300px] sm:h-[340px]",
+}: {
+  display: DisplayObject;
+  accent: string;
+  label?: string;
+  interactive?: boolean;
+  heightClass?: string;
+}) {
+  const is3D = display.type === "placeholder" || display.type === "model";
+
+  if (is3D) {
+    return (
+      <div className="relative">
+        <Turntable
+          display={display}
+          accent={accent}
+          interactive={interactive}
+          className={`w-full ${heightClass}`}
+        />
+        {label && (
+          <span className="pointer-events-none absolute left-1 top-1 z-10 font-mono text-[9px] uppercase tracking-[0.25em] text-faint">
+            {label}
+          </span>
+        )}
+      </div>
+    );
+  }
+
+  return (
+    <div className="carbide glint relative rounded-lg p-2.5">
+      <span className="rivet absolute left-2.5 top-2.5 z-20" />
+      <span className="rivet absolute right-2.5 top-2.5 z-20" />
+      <span className="rivet absolute bottom-2.5 left-2.5 z-20" />
+      <span className="rivet absolute right-2.5 bottom-2.5 z-20" />
+      <div className="panel-inset holo-scan relative overflow-hidden rounded">
+        <Turntable
+          display={display}
+          accent={accent}
+          interactive={interactive}
+          className={`w-full ${heightClass}`}
+        />
+        <span className="holo-emitter pointer-events-none absolute bottom-0 left-1/2 h-14 w-2/3 -translate-x-1/2" />
+        {label && (
+          <span className="pointer-events-none absolute left-3 top-3 z-10 font-mono text-[9px] uppercase tracking-[0.25em] text-faint">
+            {label}
+          </span>
+        )}
+      </div>
+    </div>
+  );
+}

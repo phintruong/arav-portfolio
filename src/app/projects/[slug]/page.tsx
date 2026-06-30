@@ -20,7 +20,7 @@ import {
 } from "@/lib/content";
 import type { EntryLink, LinkKind } from "@/lib/types";
 import { SpecSheet } from "@/components/ui/SpecSheet";
-import { Turntable } from "@/components/three/Turntable";
+import { DisplayBay } from "@/components/DisplayBay";
 import { Reveal } from "@/components/ui/Reveal";
 import { GithubIcon } from "@/components/ui/icons";
 
@@ -116,25 +116,14 @@ export default async function ProjectPage({
           )}
         </div>
 
-        {/* display bay - carbide projector housing (matches the feed) */}
-        <div className="carbide glint relative rounded-lg p-3">
-          <span className="rivet absolute left-3 top-3 z-20" />
-          <span className="rivet absolute right-3 top-3 z-20" />
-          <span className="rivet absolute bottom-3 left-3 z-20" />
-          <span className="rivet absolute right-3 bottom-3 z-20" />
-          <div className="panel-inset holo-scan relative overflow-hidden rounded">
-            <Turntable
-              display={entry.display}
-              accent={accent}
-              interactive
-              className="h-[360px] w-full sm:h-[440px]"
-            />
-            <span className="holo-emitter pointer-events-none absolute bottom-0 left-1/2 h-16 w-2/3 -translate-x-1/2" />
-            <span className="pointer-events-none absolute left-4 top-4 z-10 font-mono text-[9px] uppercase tracking-[0.25em] text-faint">
-              Live Model
-            </span>
-          </div>
-        </div>
+        {/* display bay - frameless projector for 3D, framed for logos */}
+        <DisplayBay
+          display={entry.display}
+          accent={accent}
+          label="Live Model"
+          interactive
+          heightClass="h-[360px] sm:h-[440px]"
+        />
       </header>
 
       {/* overview + specs */}

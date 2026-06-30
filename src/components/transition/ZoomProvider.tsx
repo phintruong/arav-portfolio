@@ -81,11 +81,33 @@ export function ZoomProvider({ children }: { children: ReactNode }) {
 }
 
 function ZoomOverlay({ zoom }: { zoom: ZoomState }) {
-  const { rect, vw, vh } = zoom;
-  const targetW = Math.min(vw * 0.82, 880);
-  const targetH = Math.min(targetW * (rect.height / rect.width), vh * 0.82);
-  const targetLeft = (vw - targetW) / 2;
-  const targetTop = (vh - targetH) / 2;
+  const { rect, vw, vh, display } = zoom;
+  const is3D = display.type === "placeholder" || display.type === "model";
+
+  // Land where the detail page's display sits, so the model reads as morphing /
+  // handing off into the destination rather than crossfading from centre.
+  const md = vw >= 768;
+  const px = vw >= 640 ? 32 : 20;
+  const gap = 56;
+  const contentW = Math.min(vw - px * 2, 1152);
+  const contentLeft = (vw - contentW) / 2;
+
+  let targetW: number;
+  let targetH: number;
+  let targetLeft: number;
+  let targetTop: number;
+  if (md) {
+    const colW = (contentW - gap) / 2;
+    targetW = colW;
+    targetH = Math.min(440, vh * 0.6);
+    targetLeft = contentLeft + contentW - colW;
+    targetTop = Math.min(168, vh * 0.24);
+  } else {
+    targetW = contentW;
+    targetH = Math.min(360, vh * 0.5);
+    targetLeft = contentLeft;
+    targetTop = vh * 0.26;
+  }
 
   return (
     <motion.div
@@ -93,16 +115,17 @@ function ZoomOverlay({ zoom }: { zoom: ZoomState }) {
       initial={{ opacity: 1 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
-      transition={{ duration: 0.4, ease: "easeInOut" }}
+      transition={{ duration: 0.45, ease: "easeInOut" }}
     >
       {/* darkening field */}
       <motion.div
-        className="absolute inset-0 bg-bg/90 backdrop-blur-[2px]"
+        className="absolute inset-0 bg-bg/85 backdrop-blur-[2px]"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
+        exit={{ opacity: 0 }}
         transition={{ duration: 0.45 }}
       />
-      {/* the model, enlarging from the card to centre */}
+      {/* the model, enlarging from the card toward the detail-page display */}
       <motion.div
         className="absolute"
         initial={{
@@ -119,17 +142,30 @@ function ZoomOverlay({ zoom }: { zoom: ZoomState }) {
         }}
         transition={{ duration: 0.62, ease: [0.6, 0, 0.2, 1] }}
       >
-        <div className="panel relative h-full w-full rounded-lg p-2">
-          <div className="panel-inset relative h-full w-full overflow-hidden rounded">
+        {is3D ? (
+          // frameless: the projected hologram morphing into the detail model
+          <div className="relative h-full w-full">
             <Turntable
-              display={zoom.display}
+              display={display}
               accent={zoom.accent}
               eager
               interactive={false}
               className="absolute inset-0"
             />
           </div>
-        </div>
+        ) : (
+          <div className="carbide relative h-full w-full rounded-lg p-2.5">
+            <div className="panel-inset relative h-full w-full overflow-hidden rounded">
+              <Turntable
+                display={display}
+                accent={zoom.accent}
+                eager
+                interactive={false}
+                className="absolute inset-0"
+              />
+            </div>
+          </div>
+        )}
       </motion.div>
     </motion.div>
   );

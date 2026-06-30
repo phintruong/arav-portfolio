@@ -34,7 +34,7 @@ export default function TurntableScene({
       <pointLight position={[-4, 1.5, 3]} intensity={22} color={accent} distance={22} />
 
       <Suspense fallback={null}>
-        <group position={[0, 0.2, 0]} rotation={[0.12, 0.4, 0]}>
+        <group position={[0, 0.26, 0]} rotation={[0.12, 0.4, 0]} scale={1.16}>
           {src ? <GLB src={src} /> : <Shape shape={shape ?? "icosahedron"} accent={accent} />}
         </group>
         <Projector accent={accent} />
@@ -79,24 +79,36 @@ function HoloMaterial({ accent }: { accent: string }) {
   );
 }
 
-/** Projector base: emitter ring + disc + a faint light-cone beam. */
+/** Holographic projector: a machined emitter device with a glowing lens and the
+ *  light cone the hologram is projected up through. */
 function Projector({ accent }: { accent: string }) {
   return (
-    <group position={[0, -1.25, 0]}>
-      <mesh rotation={[-Math.PI / 2, 0, 0]}>
-        <ringGeometry args={[0.48, 0.6, 56]} />
-        <meshBasicMaterial color={accent} transparent opacity={0.75} side={2} />
+    <group position={[0, -1.32, 0]}>
+      {/* machined device housing */}
+      <mesh position={[0, -0.16, 0]}>
+        <cylinderGeometry args={[0.66, 0.82, 0.24, 56]} />
+        <meshStandardMaterial color="#0c1015" metalness={0.75} roughness={0.42} />
       </mesh>
-      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.005, 0]}>
-        <circleGeometry args={[0.48, 56]} />
-        <meshBasicMaterial color={accent} transparent opacity={0.18} side={2} />
+      <mesh position={[0, -0.02, 0]}>
+        <cylinderGeometry args={[0.52, 0.66, 0.08, 56]} />
+        <meshStandardMaterial color="#1b2433" metalness={0.85} roughness={0.35} />
       </mesh>
-      <mesh position={[0, 1.0, 0]} rotation={[Math.PI, 0, 0]}>
-        <coneGeometry args={[0.95, 2.0, 40, 1, true]} />
+      {/* glowing emitter lens */}
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.03, 0]}>
+        <ringGeometry args={[0.34, 0.5, 56]} />
+        <meshBasicMaterial color={accent} transparent opacity={0.95} side={2} />
+      </mesh>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.026, 0]}>
+        <circleGeometry args={[0.34, 56]} />
+        <meshBasicMaterial color={accent} transparent opacity={0.3} side={2} />
+      </mesh>
+      {/* projected light cone */}
+      <mesh position={[0, 1.15, 0]} rotation={[Math.PI, 0, 0]}>
+        <coneGeometry args={[0.92, 2.2, 56, 1, true]} />
         <meshBasicMaterial
           color={accent}
           transparent
-          opacity={0.05}
+          opacity={0.08}
           side={2}
           depthWrite={false}
         />
