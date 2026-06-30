@@ -103,7 +103,7 @@ function ProjectsMotif() {
   );
 }
 
-/** Experience: radar rings. */
+/** Experience: radar rings + a dashed career trajectory. */
 function ExperienceMotif() {
   return (
     <div aria-hidden className="pointer-events-none absolute inset-0">
@@ -117,6 +117,13 @@ function ExperienceMotif() {
         <line x1="100" y1="5" x2="100" y2="195" stroke="var(--color-accent)" strokeWidth="0.3" />
         <line x1="5" y1="100" x2="195" y2="100" stroke="var(--color-accent)" strokeWidth="0.3" />
       </svg>
+      <div
+        className="absolute inset-x-0 top-2/3 h-px opacity-25"
+        style={{
+          backgroundImage:
+            "repeating-linear-gradient(90deg, var(--color-accent) 0 8px, transparent 8px 16px)",
+        }}
+      />
     </div>
   );
 }
