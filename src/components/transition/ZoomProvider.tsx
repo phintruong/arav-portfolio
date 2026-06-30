@@ -80,12 +80,18 @@ export function ZoomProvider({ children }: { children: ReactNode }) {
 
     let raf = 0;
     let tries = 0;
+    let last: Rect | null = null;
+    let stable = 0;
+    const same = (a: Rect, b: Rect) =>
+      Math.abs(a.top - b.top) < 0.5 &&
+      Math.abs(a.left - b.left) < 0.5 &&
+      Math.abs(a.height - b.height) < 0.5;
+
     const measure = () => {
       const el = document.querySelector(sel) as HTMLElement | null;
       if (el) {
-        // Lock the destination scroll BEFORE measuring so the rect is stable and
-        // the overlay lands exactly where the page will sit (otherwise scroll
-        // carried over from the previous route makes the target jump).
+        // Lock the destination scroll BEFORE measuring (otherwise scroll carried
+        // over from the previous route makes the target jump).
         const html = document.documentElement;
         const prev = html.style.scrollBehavior;
         html.style.scrollBehavior = "auto";
@@ -95,14 +101,21 @@ export function ZoomProvider({ children }: { children: ReactNode }) {
           window.scrollTo(0, 0); // detail page is read from the top
         }
         html.style.scrollBehavior = prev;
+
         const r = el.getBoundingClientRect();
-        setZoom((z) =>
-          z ? { ...z, target: { left: r.left, top: r.top, width: r.width, height: r.height } } : z,
-        );
-        return;
+        const cur: Rect = { left: r.left, top: r.top, width: r.width, height: r.height };
+        // The destination keeps reflowing for a few frames as the page lays out
+        // (the title column grows and shifts the display). Only lock on once its
+        // position has held steady, so we land where it actually settles.
+        stable = last && same(cur, last) ? stable + 1 : 0;
+        last = cur;
+        if (stable >= 2) {
+          setZoom((z) => (z ? { ...z, target: cur } : z));
+          return;
+        }
       }
-      if (tries++ < 40) raf = requestAnimationFrame(measure);
-      else setZoom((z) => (z ? { ...z, target: approxTarget(z) } : z)); // fallback
+      if (tries++ < 180) raf = requestAnimationFrame(measure);
+      else setZoom((z) => (z ? { ...z, target: last ?? z.rect } : z)); // give up
     };
     raf = requestAnimationFrame(measure);
     return () => cancelAnimationFrame(raf);
@@ -124,26 +137,12 @@ export function ZoomProvider({ children }: { children: ReactNode }) {
   );
 }
 
-/**
- * Pre-measure placeholder: a gentle IN-PLACE transform of the source so the
- * overlay never flings toward a guessed slot before the real destination is
- * measured. "out" eases inward (shrinks), "in" eases outward (grows); both then
- * glide onto the measured element. Symmetric, so the two directions mirror.
- */
-function approxTarget(z: ZoomState): Rect {
-  const { mode, rect } = z;
-  const k = mode === "out" ? 0.6 : 1.5;
-  const cx = rect.left + rect.width / 2;
-  const cy = rect.top + rect.height / 2;
-  const w = rect.width * k;
-  const h = rect.height * k;
-  return { left: cx - w / 2, top: cy - h / 2, width: w, height: h };
-}
-
 function ZoomOverlay({ zoom }: { zoom: ZoomState }) {
   const { rect, display } = zoom;
   const is3D = display.type === "placeholder" || display.type === "model";
-  const target = zoom.target ?? approxTarget(zoom);
+  // Hold on the source until the real destination is measured, then do a single
+  // clean morph onto it. No guessed intermediate target (which caused the fling).
+  const target = zoom.target ?? rect;
 
   return (
     <motion.div
