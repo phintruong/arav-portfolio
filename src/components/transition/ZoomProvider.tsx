@@ -83,14 +83,18 @@ export function ZoomProvider({ children }: { children: ReactNode }) {
     const measure = () => {
       const el = document.querySelector(sel) as HTMLElement | null;
       if (el) {
+        // Lock the destination scroll BEFORE measuring so the rect is stable and
+        // the overlay lands exactly where the page will sit (otherwise scroll
+        // carried over from the previous route makes the target jump).
+        const html = document.documentElement;
+        const prev = html.style.scrollBehavior;
+        html.style.scrollBehavior = "auto";
         if (zoom.mode === "out") {
-          // force an instant scroll so the card is on-screen when we land on it
-          const html = document.documentElement;
-          const prev = html.style.scrollBehavior;
-          html.style.scrollBehavior = "auto";
-          el.scrollIntoView({ block: "center" });
-          html.style.scrollBehavior = prev;
+          el.scrollIntoView({ block: "center" }); // card may be anywhere in the list
+        } else {
+          window.scrollTo(0, 0); // detail page is read from the top
         }
+        html.style.scrollBehavior = prev;
         const r = el.getBoundingClientRect();
         setZoom((z) =>
           z ? { ...z, target: { left: r.left, top: r.top, width: r.width, height: r.height } } : z,
