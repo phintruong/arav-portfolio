@@ -1,5 +1,7 @@
 # Arav Patel — Portfolio
 
+Vercel: https://arav-portfolio-smoky.vercel.app/about
+
 Futuristic, high-tech portfolio for **Arav Patel** (Aerospace Engineering, Toronto Metropolitan University).
 
 Deep-black "mission console" aesthetic with electric-blue decals. Projects, internships, competitions, and education are presented on a scroll-driven timeline, each on a consistent showroom **turntable** — an interactive 3D model where it fits, a clean fallback visual where it doesn't. Clicking a turntable zooms *into* a detail page rather than a hard navigation.
