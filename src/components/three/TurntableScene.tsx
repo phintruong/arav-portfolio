@@ -7,7 +7,8 @@ import type { PlaceholderShape } from "@/lib/types";
 
 /**
  * The interactive turntable scene (code-split, mounted only when in view).
- * A showroom pedestal: object centered, camera auto-orbits slowly, drag to
+ * The object is rendered as a holographic projection - translucent + emissive
+ * with bright edges - rising from a projector base. Camera auto-orbits; drag to
  * spin. Procedural shapes stand in until real .glb models are dropped in.
  */
 export default function TurntableScene({
@@ -28,20 +29,20 @@ export default function TurntableScene({
       gl={{ antialias: true, alpha: true }}
       className="!absolute inset-0"
     >
-      <ambientLight intensity={0.7} />
-      <directionalLight position={[5, 8, 5]} intensity={2.4} />
-      <directionalLight position={[-6, 2, -4]} intensity={0.6} color={accent} />
-      <pointLight position={[-4, 1.5, 3]} intensity={28} color={accent} distance={22} />
+      <ambientLight intensity={0.35} />
+      <directionalLight position={[5, 8, 5]} intensity={0.9} />
+      <pointLight position={[-4, 1.5, 3]} intensity={22} color={accent} distance={22} />
 
       <Suspense fallback={null}>
-        <group position={[0, 0.15, 0]} rotation={[0.12, 0.4, 0]}>
+        <group position={[0, 0.2, 0]} rotation={[0.12, 0.4, 0]}>
           {src ? <GLB src={src} /> : <Shape shape={shape ?? "icosahedron"} accent={accent} />}
         </group>
+        <Projector accent={accent} />
         <ContactShadows
           position={[0, -1.35, 0]}
-          opacity={0.55}
+          opacity={0.28}
           scale={9}
-          blur={2.8}
+          blur={3}
           far={3.5}
           resolution={512}
           color={accent}
@@ -59,6 +60,48 @@ export default function TurntableScene({
         maxPolarAngle={Math.PI / 1.75}
       />
     </Canvas>
+  );
+}
+
+/** Holographic projection material: translucent, emissive, no depth write. */
+function HoloMaterial({ accent }: { accent: string }) {
+  return (
+    <meshStandardMaterial
+      color="#0a2c40"
+      emissive={accent}
+      emissiveIntensity={0.6}
+      transparent
+      opacity={0.4}
+      metalness={0}
+      roughness={0.7}
+      depthWrite={false}
+    />
+  );
+}
+
+/** Projector base: emitter ring + disc + a faint light-cone beam. */
+function Projector({ accent }: { accent: string }) {
+  return (
+    <group position={[0, -1.25, 0]}>
+      <mesh rotation={[-Math.PI / 2, 0, 0]}>
+        <ringGeometry args={[0.48, 0.6, 56]} />
+        <meshBasicMaterial color={accent} transparent opacity={0.75} side={2} />
+      </mesh>
+      <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.005, 0]}>
+        <circleGeometry args={[0.48, 56]} />
+        <meshBasicMaterial color={accent} transparent opacity={0.18} side={2} />
+      </mesh>
+      <mesh position={[0, 1.0, 0]} rotation={[Math.PI, 0, 0]}>
+        <coneGeometry args={[0.95, 2.0, 40, 1, true]} />
+        <meshBasicMaterial
+          color={accent}
+          transparent
+          opacity={0.05}
+          side={2}
+          depthWrite={false}
+        />
+      </mesh>
+    </group>
   );
 }
 
@@ -104,7 +147,6 @@ function Shape({ shape, accent }: { shape: PlaceholderShape; accent: string }) {
   }
 }
 
-/** Dark metal mesh with an accent edge wireframe - the house look. */
 function Solid({
   children,
   accent,
@@ -117,7 +159,7 @@ function Solid({
   return (
     <mesh scale={scale}>
       {children}
-      <meshStandardMaterial color="#10161f" metalness={0.6} roughness={0.3} />
+      <HoloMaterial accent={accent} />
       <Edges threshold={16} color={accent} />
     </mesh>
   );
@@ -126,39 +168,25 @@ function Solid({
 function Satellite({ accent }: { accent: string }) {
   return (
     <group scale={1.05}>
-      {/* bus */}
       <Solid accent={accent}>
         <boxGeometry args={[0.95, 0.95, 1.25]} />
       </Solid>
-      {/* solar arrays */}
       {[1, -1].map((dir) => (
         <group key={dir}>
           <mesh position={[dir * 0.85, 0, 0]}>
             <boxGeometry args={[0.45, 0.03, 0.18]} />
-            <meshStandardMaterial color="#10161f" metalness={0.6} roughness={0.3} />
+            <HoloMaterial accent={accent} />
           </mesh>
           <mesh position={[dir * 1.9, 0, 0]}>
             <boxGeometry args={[1.7, 0.04, 0.95]} />
-            <meshStandardMaterial
-              color="#0a2a44"
-              metalness={0.4}
-              roughness={0.45}
-              emissive={accent}
-              emissiveIntensity={0.12}
-            />
+            <HoloMaterial accent={accent} />
             <Edges threshold={1} color={accent} />
           </mesh>
         </group>
       ))}
-      {/* dish */}
       <mesh position={[0, 0.72, 0.2]} rotation={[-0.5, 0, 0]}>
         <coneGeometry args={[0.34, 0.18, 24, 1, true]} />
-        <meshStandardMaterial
-          color="#0d1620"
-          metalness={0.5}
-          roughness={0.4}
-          side={2}
-        />
+        <HoloMaterial accent={accent} />
         <Edges color={accent} />
       </mesh>
     </group>
@@ -169,7 +197,6 @@ function Turbine({ accent }: { accent: string }) {
   const blades = Array.from({ length: 7 });
   return (
     <group rotation={[0.5, 0, 0.2]} scale={1.05}>
-      {/* hub */}
       <Solid accent={accent}>
         <cylinderGeometry args={[0.34, 0.34, 0.55, 28]} />
       </Solid>
@@ -182,7 +209,7 @@ function Turbine({ accent }: { accent: string }) {
             rotation={[0, -a, 0.55]}
           >
             <boxGeometry args={[1.0, 0.05, 0.36]} />
-            <meshStandardMaterial color="#10161f" metalness={0.62} roughness={0.28} />
+            <HoloMaterial accent={accent} />
             <Edges threshold={1} color={accent} />
           </mesh>
         );
