@@ -46,7 +46,7 @@ export type DisplayObject =
   | { type: "model"; src: string; scale?: number; poster?: string }
   | { type: "placeholder"; shape: PlaceholderShape; poster?: string }
   | { type: "emblem"; label: string; poster?: string }
-  | { type: "logo"; label: string; src?: string }
+  | { type: "logo"; label: string; src?: string; wordmark?: boolean }
   | { type: "image"; src: string; alt: string };
 
 export interface BaseEntry {
@@ -76,6 +76,8 @@ export interface BaseEntry {
   featured?: boolean;
   /** Optional embedded video (e.g. a company hot-fire clip). */
   video?: { youtubeId: string; title: string };
+  /** Optional breakdown into multiple roles (e.g. two teams at one company). */
+  roles?: { title: string; summary?: string; body: string[] }[];
 }
 
 export interface ProjectEntry extends BaseEntry {

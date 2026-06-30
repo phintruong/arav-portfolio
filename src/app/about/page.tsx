@@ -3,7 +3,7 @@ import Image from "next/image";
 import { type ComponentType } from "react";
 import { ArrowUpRight, Download, MapPin } from "lucide-react";
 import { site, type SocialKind } from "@/lib/site";
-import { getByKind, formatRange } from "@/lib/content";
+import { getByKind } from "@/lib/content";
 import { SpecSheet } from "@/components/ui/SpecSheet";
 import { Reveal } from "@/components/ui/Reveal";
 import { GithubIcon, LinkedinIcon, MailIcon } from "@/components/ui/icons";
@@ -108,22 +108,27 @@ export default function AboutPage() {
           <Reveal>
             <SectionLabel>Education</SectionLabel>
             <div className="mt-5">
-              {education.map((e) => (
-                <div
-                  key={e.id}
-                  className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-t border-line py-4"
-                >
-                  <p>
-                    <span className="font-display text-base font-semibold uppercase tracking-tight">
-                      {e.title}
-                    </span>
-                    <span className="ml-3 text-sm text-muted">{e.org}</span>
-                  </p>
-                  <p className="font-mono text-[11px] uppercase tracking-wider text-faint">
-                    {formatRange(e.start, e.end)} · GPA 3.5 · Dean&apos;s List
-                  </p>
-                </div>
-              ))}
+              {education.map((e) => {
+                const expected = e.specs.find((s) =>
+                  /expected/i.test(s.label),
+                )?.value;
+                return (
+                  <div
+                    key={e.id}
+                    className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1 border-t border-line py-4"
+                  >
+                    <p>
+                      <span className="font-display text-base font-semibold uppercase tracking-tight">
+                        {e.title}
+                      </span>
+                    </p>
+                    <p className="font-mono text-[11px] uppercase tracking-wider text-faint">
+                      {expected ? `Expected ${expected}` : "In progress"} · GPA
+                      3.5 · Dean&apos;s List
+                    </p>
+                  </div>
+                );
+              })}
             </div>
           </Reveal>
         </section>

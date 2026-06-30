@@ -57,7 +57,12 @@ export function Turntable({
       )}
 
       {display.type === "logo" && (
-        <CompanyMark label={display.label} src={display.src} accent={accent} />
+        <CompanyMark
+          label={display.label}
+          src={display.src}
+          wordmark={display.wordmark}
+          accent={accent}
+        />
       )}
 
       {display.type === "image" && (
@@ -141,12 +146,43 @@ function CompanyMark({
   label,
   src,
   accent,
+  wordmark = false,
 }: {
   label: string;
   src?: string;
   accent: string;
+  wordmark?: boolean;
 }) {
   const [failed, setFailed] = useState(!src);
+  const glow =
+    "brightness(0) invert(1) drop-shadow(0 0 22px rgba(76,194,255,0.55)) drop-shadow(0 0 7px rgba(76,194,255,0.7))";
+
+  // Icon + wordmark lockup (e.g. SpaceX: the X mark above the SPACEX name) so an
+  // icon-only source logo still shows its name, like Rocket Lab's does.
+  if (wordmark && !failed && src) {
+    return (
+      <div className="absolute inset-0 grid place-items-center px-10">
+        <div className="flex flex-col items-center gap-3">
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img
+            src={src}
+            alt=""
+            aria-hidden
+            onError={() => setFailed(true)}
+            className="h-11 w-auto max-w-[55%] object-contain opacity-90 sm:h-12"
+            style={{ filter: glow }}
+          />
+          <span
+            className="font-display text-3xl font-bold uppercase tracking-tight text-fg/90 sm:text-4xl"
+            style={{ textShadow: `0 0 24px ${accent}55` }}
+          >
+            {label}
+          </span>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <div className="absolute inset-0 grid place-items-center px-10">
       {!failed && src ? (
@@ -156,10 +192,7 @@ function CompanyMark({
           alt={label}
           onError={() => setFailed(true)}
           className="max-h-[46%] max-w-[70%] object-contain opacity-90"
-          style={{
-            filter:
-              "brightness(0) invert(1) drop-shadow(0 0 22px rgba(76,194,255,0.55)) drop-shadow(0 0 7px rgba(76,194,255,0.7))",
-          }}
+          style={{ filter: glow }}
         />
       ) : (
         <span

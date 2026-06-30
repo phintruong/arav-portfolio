@@ -38,7 +38,12 @@ const ACCENT = "#4cc2ff";
 
 export function EntryCard({ entry, flip = false }: { entry: Entry; flip?: boolean }) {
   const accent = entry.accent ?? ACCENT;
-  const href = entry.kind === "project" ? `/projects/${entry.id}` : undefined;
+  const href =
+    entry.kind === "project"
+      ? `/projects/${entry.id}`
+      : entry.kind === "internship" || entry.kind === "competition"
+        ? `/experience/${entry.id}`
+        : undefined;
 
   const display = (
     <div className="carbide glint relative rounded-lg p-2.5">
@@ -118,7 +123,7 @@ export function EntryCard({ entry, flip = false }: { entry: Entry; flip?: boolea
               display={entry.display}
               className="group mt-8 inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.2em] text-accent"
             >
-              Explore project
+              {entry.kind === "project" ? "Explore project" : "Explore role"}
               <ArrowUpRight
                 size={14}
                 className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"

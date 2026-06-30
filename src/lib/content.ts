@@ -51,6 +51,20 @@ export function getProjectSlugs(): string[] {
   return entries.filter((e) => e.kind === "project").map((e) => e.id);
 }
 
+export function getExperienceSlugs(): string[] {
+  return getExperience().map((e) => e.id);
+}
+
+/** Total completed experience in whole months (internships + competitions). */
+export function experienceMonths(): number {
+  return getExperience().reduce((sum, e) => {
+    if (!e.end || e.end === "present") return sum; // skip incoming / ongoing
+    const [sy, sm = 1] = e.start.split("-").map(Number);
+    const [ey, em = 1] = e.end.split("-").map(Number);
+    return sum + Math.max(0, (ey * 12 + em) - (sy * 12 + sm) + 1);
+  }, 0);
+}
+
 /* ── formatting ─────────────────────────────────────────────── */
 
 export function year(d?: string): string {

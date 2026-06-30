@@ -27,7 +27,7 @@ export const entries: Entry[] = [
       { label: "Starts", value: "Aug 2026" },
       { label: "Status", value: "Incoming" },
     ],
-    display: { type: "logo", label: "SpaceX", src: "/logos/spacex.svg" },
+    display: { type: "logo", label: "SpaceX", src: "/logos/spacex.svg", wordmark: true },
   },
   {
     id: "rocket-lab-archimedes",
@@ -57,12 +57,32 @@ export const entries: Entry[] = [
       youtubeId: "HQVpxRZIBqA",
       title: "Neutron | Archimedes Full Mission Duration Hot Fire",
     },
+    roles: [
+      {
+        title: "Thrust Chamber Assembly",
+        summary: "Combustion Devices - Archimedes CH4/LOx engine",
+        body: [
+          "Selected manufacturing processes and materials, designed prototypes, CMM-verified tolerances, and validated DED/PBF metal-printed and CNC'd components for the Archimedes CH4-LOx rocket engine.",
+          "Reworked outdated and developed new manufacturing, assembly, and weld-setup processes for an Inconel/copper-alloy thrust chamber assembly - improving clarity, accuracy, and manufacturability, and cutting lead time by ~67%.",
+          "Analyzed components in ANSYS FEA and hand-calcs, validating performance under thermal, pressure, and mechanical stresses and iterating designs to improve load-bearing tooling.",
+        ],
+      },
+      {
+        title: "Tool Design",
+        summary: "Production & satellite fixtures - NX / Teamcenter",
+        body: [
+          "Designed, machined, and 3D-printed prototype and production engine and satellite fixtures in NX/Teamcenter, resolving recurring precision issues; multiple fixtures were adopted as standard hardware.",
+          "Executed urgent design-to-install support for thermally warped hardware: part design and revisions, CAD updates, drafting, machining, and shop-floor implementation under tight timelines.",
+          "Delivered a complex satellite CG-locator assembly with advanced GD&T drawings for a NASA CSP satellite in three business days, releasing to manufacturing on an accelerated schedule.",
+        ],
+      },
+    ],
   },
   {
     id: "lidar-drone",
     kind: "project",
     title: "Autonomous LiDAR Drone",
-    org: "Independent Build",
+    org: "2-Person Build",
     start: "2025-01",
     end: "present",
     summary:

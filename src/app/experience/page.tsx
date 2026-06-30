@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { getExperience } from "@/lib/content";
+import { getExperience, experienceMonths } from "@/lib/content";
 import { FeedSection } from "@/components/FeedSection";
 import { PageHero } from "@/components/PageHero";
 
@@ -20,7 +20,7 @@ export default function ExperiencePage() {
         blurb="Internships at SpaceX, Rocket Lab, and beyond - where the engineering met real hardware and tight timelines."
         stats={[
           { label: "Roles", value: String(experience.length).padStart(2, "0") },
-          { label: "Next", value: "SpaceX · 2026" },
+          { label: "Experience", value: `${experienceMonths()} Months` },
           { label: "Field", value: "Propulsion · Build" },
         ]}
       />
