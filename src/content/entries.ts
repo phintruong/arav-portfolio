@@ -153,6 +153,41 @@ export const entries: Entry[] = [
     featured: true,
   },
   {
+    id: "perseverance-rover",
+    kind: "project",
+    title: "Perseverance Mars Rover",
+    org: "Individual Project",
+    start: "2023-07",
+    end: "2023-08",
+    summary:
+      "A detailed 113-part CAD assembly of NASA's Perseverance Mars Rover, modeled in OnShape with realistic articulation and subsystem interfaces - recognized as a top project in UofT's Global Engineering Challenge.",
+    body: [
+      "Designed a detailed 113-part CAD assembly of the NASA Perseverance Mars Rover in OnShape, including the chassis, suspension, wheel assemblies, differential, and sensor mast.",
+      "Built multi-level assemblies using mates and constraints to model realistic motion, articulation, and subsystem interfaces across the rover.",
+      "Applied mechanical design principles (component clearances, tolerance awareness, and assembly order) to ensure functional integration and manufacturability, and maintained design intent across iterative updates to preserve assembly stability and kinematic behavior.",
+      "Recognized as one of the top projects in the University of Toronto Global Engineering Challenge program. This work established the foundation for subsequent advanced CAD in NX Siemens, SOLIDWORKS, and CATIA.",
+    ],
+    tags: ["OnShape", "CAD Assemblies", "Kinematics", "Tolerancing", "DFM"],
+    specs: [
+      { label: "Role", value: "Individual Project" },
+      { label: "Assembly", value: "113 parts" },
+      { label: "Tool", value: "OnShape" },
+      { label: "Modeled", value: "Chassis · Suspension · Mast" },
+      { label: "Focus", value: "Articulation & Kinematics" },
+      { label: "Recognition", value: "UofT GEC Top Project" },
+    ],
+    accent: "#e0714f",
+    // Martian-rust accent. Resting tilt is a first pass - tune live against the
+    // model so the mast reads upright and the wheels sit level.
+    display: {
+      type: "model",
+      src: "/models/rover.glb",
+      rotation: [0.2, 0.6, 0],
+    },
+    links: [{ label: "CAD Files", href: "#", kind: "repo" }],
+    featured: true,
+  },
+  {
     id: "f12-coop",
     kind: "internship",
     title: "Engineering Co-op",
