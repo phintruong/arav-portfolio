@@ -177,13 +177,13 @@ export const entries: Entry[] = [
       { label: "Focus", value: "Articulation & Kinematics" },
       { label: "Recognition", value: "UofT GEC Top Project" },
     ],
-    accent: "#e0714f",
-    // Martian-rust accent. Resting tilt is a first pass - tune live against the
-    // model so the mast reads upright and the wheels sit level.
+    accent: "#a86bff",
+    // Violet accent so it doesn't read like the orange rocket. Flipped 90deg on
+    // X (0.2 + PI/2) to stand it upright; tune live if the mast/wheels look off.
     display: {
       type: "model",
       src: "/models/rover.glb",
-      rotation: [0.2, 0.6, 0],
+      rotation: [1.7708, 0.6, 0],
     },
     links: [{ label: "CAD Files", href: "#", kind: "repo" }],
     featured: true,
