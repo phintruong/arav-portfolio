@@ -79,7 +79,14 @@ function StatCluster({ stats }: { stats: Stat[] }) {
 /** Projects: blueprint grid + a slow rotating wireframe + hazard tick. */
 function ProjectsMotif() {
   return (
-    <div aria-hidden className="pointer-events-none absolute inset-0">
+    <div
+      aria-hidden
+      className="pointer-events-none absolute inset-0"
+      style={{
+        maskImage: "linear-gradient(to bottom, #000 72%, transparent 96%)",
+        WebkitMaskImage: "linear-gradient(to bottom, #000 72%, transparent 96%)",
+      }}
+    >
       <div
         className="absolute inset-y-0 right-0 w-2/3 opacity-[0.13]"
         style={{
@@ -105,7 +112,14 @@ function ProjectsMotif() {
 /** Experience: radar rings + a dashed career trajectory. */
 function ExperienceMotif() {
   return (
-    <div aria-hidden className="pointer-events-none absolute inset-0">
+    <div
+      aria-hidden
+      className="pointer-events-none absolute inset-0"
+      style={{
+        maskImage: "linear-gradient(to bottom, #000 72%, transparent 96%)",
+        WebkitMaskImage: "linear-gradient(to bottom, #000 72%, transparent 96%)",
+      }}
+    >
       <svg
         viewBox="0 0 200 200"
         className="absolute -right-20 top-1/2 h-[165%] -translate-y-1/2 opacity-[0.16]"

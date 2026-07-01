@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { type ComponentType } from "react";
-import { ArrowUpRight, Download, MapPin } from "lucide-react";
+import { ArrowUpRight, Download, Info, MapPin } from "lucide-react";
 import { site, type SocialKind } from "@/lib/site";
 import { getByKind } from "@/lib/content";
 import { SpecSheet } from "@/components/ui/SpecSheet";
@@ -82,8 +82,26 @@ export default function AboutPage() {
           <div className="mt-8 grid grid-cols-2 gap-x-10 gap-y-8 lg:grid-cols-4">
             {site.skills.map((g) => (
               <div key={g.group}>
-                <h3 className="mb-4 font-mono text-[11px] uppercase tracking-[0.25em] text-faint">
+                <h3 className="mb-4 flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.25em] text-faint">
                   {g.group}
+                  {"desc" in g && g.desc && (
+                    <span className="group/info relative inline-flex">
+                      <button
+                        type="button"
+                        aria-label={`About ${g.group}`}
+                        className="grid h-3.5 w-3.5 place-items-center rounded-full text-faint/70 outline-none transition-colors hover:text-accent focus-visible:text-accent"
+                      >
+                        <Info size={12} strokeWidth={2} />
+                      </button>
+                      {/* hover / focus tooltip - normal-case, above the label */}
+                      <span
+                        role="tooltip"
+                        className="pointer-events-none absolute bottom-full left-1/2 z-30 mb-2 w-52 -translate-x-1/2 rounded-md border border-line bg-surface/95 px-3 py-2 text-[11px] normal-case leading-snug tracking-normal text-muted opacity-0 shadow-lg backdrop-blur-sm transition-opacity duration-150 group-hover/info:opacity-100 group-focus-within/info:opacity-100"
+                      >
+                        {g.desc}
+                      </span>
+                    </span>
+                  )}
                 </h3>
                 <ul className="space-y-2">
                   {g.items.map((item) => (

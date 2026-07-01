@@ -32,18 +32,22 @@ export const site = {
   skills: [
     {
       group: "Tools",
+      desc: "CAD, PLM, and simulation suites for modelling hardware and validating it under load before anything is cut.",
       items: ["NX", "Teamcenter",  "SolidWorks", "CATIA", "Onshape", "CREO", "ANSYS FEA", "ANSYS CFD", "OpenRocket", "XFLR5"],
     },
     {
       group: "Programming",
+      desc: "Languages and environments for analysis, controls, and automating engineering workflows.",
       items: ["MATLAB", "Maple", "C / C++", "Java", "Python", "HTML", "CSS", "Java Script", "GitHub"],
     },
     {
       group: "Technologies",
+      desc: "Flight-hardware domains I've designed and built in, from rocket propulsion to autonomous UAVs.",
       items: ["Rocket Engine Thrust Chamber", "UAV", "Propellers", "Solid Propellant", "Microcontrollers", "Sensors"],
     },
     {
       group: "Manufacturing",
+      desc: "Shop-floor processes for producing, joining, and measuring real flight hardware to spec.",
       items: ["GD&T", "DFMA", "Tool Design", "CNC", "Water Jet", "3D Printing", "Laser Welding", "Soldering"],
     },
   ],

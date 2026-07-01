@@ -16,15 +16,20 @@ export default function TurntableScene({
   shape,
   src,
   modelScale = 1,
+  modelRotation,
   accent = "#4cc2ff",
   interactive = true,
 }: {
   shape?: PlaceholderShape;
   src?: string;
   modelScale?: number;
+  modelRotation?: [number, number, number];
   accent?: string;
   interactive?: boolean;
 }) {
+  // Models can set their own resting tilt; shapes keep the default framing.
+  const groupRotation: [number, number, number] =
+    src && modelRotation ? modelRotation : [0.12, 0.4, 0];
   return (
     <Canvas
       dpr={[1, 2]}
@@ -37,7 +42,7 @@ export default function TurntableScene({
       <pointLight position={[-4, 1.5, 3]} intensity={22} color={accent} distance={22} />
 
       <Suspense fallback={null}>
-        <group position={[0, 0.26, 0]} rotation={[0.12, 0.4, 0]} scale={1.16}>
+        <group position={[0, 0.26, 0]} rotation={groupRotation} scale={1.16}>
           {src ? (
             <GLB src={src} accent={accent} scale={modelScale} />
           ) : (

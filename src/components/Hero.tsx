@@ -13,7 +13,7 @@ export function Hero() {
   }, []);
 
   return (
-    <section className="relative flex min-h-[92vh] items-center justify-center overflow-hidden">
+    <section id="hero" className="relative flex min-h-[92vh] items-center justify-center overflow-hidden">
       {/* 3D centerpiece (or static fallback) */}
       <div className="absolute inset-0">
         {reduced ? <StaticCore /> : <HeroScene />}

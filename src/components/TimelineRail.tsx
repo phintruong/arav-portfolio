@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { motion, useTransform } from "framer-motion";
 import type { EntryKind } from "@/lib/types";
+import { useHeroHandoff } from "@/lib/useHeroHandoff";
 
 export interface RailNode {
   id: string;
@@ -17,6 +19,13 @@ export interface RailNode {
  */
 export function TimelineRail({ nodes }: { nodes: RailNode[] }) {
   const [active, setActive] = useState(0);
+
+  // Home-page handoff: the rail is parked off-screen below the hero and slides
+  // + fades up into place as the actuators seat it. Off the home page (or under
+  // reduced motion) `progress` is pinned to 1, so it just renders in place.
+  const { progress, park } = useHeroHandoff();
+  const y = useTransform(progress, [0, 1], [park, 0]);
+  const opacity = useTransform(progress, [0, 0.7, 1], [0, 0, 1]);
 
   useEffect(() => {
     const sections = nodes
@@ -47,7 +56,11 @@ export function TimelineRail({ nodes }: { nodes: RailNode[] }) {
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
 
   return (
-    <aside className="fixed left-6 top-1/2 z-30 hidden h-[60vh] max-h-[560px] w-48 -translate-y-1/2 lg:block xl:left-10">
+    <motion.div
+      style={{ y, opacity }}
+      className="fixed left-6 top-1/2 z-30 hidden lg:block xl:left-10"
+    >
+    <aside className="relative h-[60vh] max-h-[560px] w-48 -translate-y-1/2">
       {/* header */}
       <p className="absolute -top-7 left-0 font-mono text-[9px] uppercase tracking-[0.35em] text-faint">
         ◦ Timeline
@@ -110,5 +123,6 @@ export function TimelineRail({ nodes }: { nodes: RailNode[] }) {
         );
       })}
     </aside>
+    </motion.div>
   );
 }

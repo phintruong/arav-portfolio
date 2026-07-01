@@ -57,7 +57,12 @@ export function Turntable({
       )}
 
       {display.type === "logo" && (
-        <CompanyMark label={display.label} src={display.src} accent={accent} />
+        <CompanyMark
+          label={display.label}
+          src={display.src}
+          tint={display.tint}
+          accent={accent}
+        />
       )}
 
       {display.type === "image" && (
@@ -77,6 +82,7 @@ export function Turntable({
               shape={display.type === "placeholder" ? display.shape : undefined}
               src={display.type === "model" ? display.src : undefined}
               modelScale={display.type === "model" ? display.scale : undefined}
+              modelRotation={display.type === "model" ? display.rotation : undefined}
               accent={accent}
               interactive={interactive}
             />
@@ -141,20 +147,49 @@ function ShapeGlyph({ accent }: { accent: string }) {
 function CompanyMark({
   label,
   src,
+  tint,
   accent,
 }: {
   label: string;
   src?: string;
+  tint?: string;
   accent: string;
 }) {
   const [failed, setFailed] = useState(!src);
-  // glow tinted to the entry accent so each company mark carries its block's
-  // colour (helps SpaceX / Rocket Lab / projects read distinctly at a glance)
-  const glow = `drop-shadow(0 0 22px ${accent}80) drop-shadow(0 0 7px ${accent}a6)`;
   // Raster marks (e.g. the SpaceX wordmark) come white-on-dark - screen-blend
   // drops the black backing so they sit cleanly on the housing. SVG marks get
-  // forced to theme white instead.
+  // forced to theme white, or filled with an explicit brand tint if one is set.
   const raster = !!src && /\.(png|jpe?g|webp)$/i.test(src);
+  // Glow follows the tint when present, else the entry accent.
+  const glowColor = tint ?? accent;
+  const glow = `drop-shadow(0 0 22px ${glowColor}80) drop-shadow(0 0 7px ${glowColor}a6)`;
+
+  // A tinted SVG is rendered as a solid silhouette via mask so multi-colour
+  // brand art collapses to one clean brand colour (green F12, red Rocket Lab)
+  // that reads on the dark housing where the raw art's dark text would vanish.
+  if (!failed && src && tint && !raster) {
+    return (
+      <div className="absolute inset-0 grid place-items-center px-10">
+        <div
+          role="img"
+          aria-label={label}
+          className="h-[46%] w-[72%]"
+          style={{
+            backgroundColor: tint,
+            filter: glow,
+            maskImage: `url(${src})`,
+            WebkitMaskImage: `url(${src})`,
+            maskRepeat: "no-repeat",
+            WebkitMaskRepeat: "no-repeat",
+            maskPosition: "center",
+            WebkitMaskPosition: "center",
+            maskSize: "contain",
+            WebkitMaskSize: "contain",
+          }}
+        />
+      </div>
+    );
+  }
 
   return (
     <div className="absolute inset-0 grid place-items-center px-10">
@@ -165,7 +200,7 @@ function CompanyMark({
           alt={label}
           onError={() => setFailed(true)}
           className={`object-contain ${
-            raster ? "max-h-[78%] max-w-[94%]" : "max-h-[46%] max-w-[72%] opacity-90"
+            raster ? "max-h-[90%] max-w-[100%]" : "max-h-[46%] max-w-[72%] opacity-90"
           }`}
           style={
             raster

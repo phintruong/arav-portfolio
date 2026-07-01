@@ -1,35 +1,46 @@
 "use client";
 
+import { useRef } from "react";
 import {
   motion,
   useScroll,
   useTransform,
+  useMotionValue,
+  useAnimationFrame,
   useReducedMotion,
   type MotionValue,
 } from "framer-motion";
+import { useHeroHandoff } from "@/lib/useHeroHandoff";
 
 /**
  * Scroll-driven rack-and-pinion assembly down the right gutter (per Arav's
  * sketch): a vertical toothed rack the page rides, two pinion gears meshing it,
- * each driving a big DIAGONAL connecting-rod piston, and a lateral
- * turbopump/volute in the middle that feeds the pistons through curved fuel
- * lines. Everything is tied to scrollYProgress, so the machine cranks as the
- * page moves - it never drives the scroll itself.
+ * each driving a big DIAGONAL connecting-rod piston, and a VERTICAL
+ * turbopump/volute in the middle whose discharge leaves the BOTTOM and splits
+ * up to the top piston + down to the bottom piston. Everything is tied to the
+ * scroll position, so the machine cranks as the page moves - it never drives
+ * the scroll itself.
  *
  * Correctness notes (this is the part Arav scrutinises):
  *  - The pinion PITCH circle (radius R) is placed tangent to the rack tooth
  *    line, and tooth pitch is matched: rack pitch === 2πR / TEETH. So the teeth
  *    actually interleave.
- *  - The pinion rotation is DERIVED from rack travel: angle = travel / R. The
- *    gear rolls on the rack with zero slip, which also makes the spin speed
- *    track the scroll speed exactly.
- *  - The turbopump is centred away from the rack and never meshes it; it is a
- *    volute pump with a spinning impeller, linked to the pistons by fuel lines.
+ *  - The rack now tracks scroll 1:1 (attached to the page): the toothed strip
+ *    scrolls a pixel for every pixel of scroll, and the pinion rotation is
+ *    DERIVED from that same travel (angle = travel / R) so the gear rolls on
+ *    the rack with zero slip - spin speed tracks scroll speed exactly.
+ *  - The turbopump is a vertical volute: inducer/inlet on top, ribbed body,
+ *    discharge manifold at the bottom feeding both pistons. Its impeller and the
+ *    propellant both idle-creep when still and speed up while you scroll (a
+ *    running pump keeps pumping), independent of the meshing gears.
+ *
+ * Home-page handoff (see useHeroHandoff): while the tall hero owns the screen
+ * the whole assembly is parked off-screen below and pushed up by the actuators;
+ * the gears only ENGAGE (start rolling) once the hero is ~1/4 left and the
+ * assembly is seated. Off the home page it behaves as an always-seated fixture.
  *
  * Lives in the right gutter only where there is real blank space for it (2xl+),
  * sized to the gutter so it never overlaps the centred content column.
- *
- * Geometry below was dialled in against Arav's sketch with the live tuner.
  */
 
 const STEEL = "#8ea0bd";
@@ -49,42 +60,68 @@ const RACK_PITCH = (2 * Math.PI * R) / TEETH; // keep rack + pinion in step
 const TOOTH = 7; // pinion tooth depth (long teeth read clearly at small size)
 
 const PINION_X = 54; // wheel centre x (depth of mesh into the rack)
-const PINION_TOP_Y = 74;
-const PINION_BOT_Y = 486;
+const PINION_TOP_Y = 54; // spaced further apart vertically per the sketch
+const PINION_BOT_Y = 506;
 
 const CRANK = 12; // crank-pin radius on the pinion
 const ROD = 58; // connecting-rod length (long -> piston reaches outward)
 const THETA_TOP = -34; // piston axis: up-and-out
 const THETA_BOT = 34; // piston axis: down-and-out
 
-const TRAVEL = 820; // rack px travel across the whole page (== gear roll arc)
+const TURBO = { x: 118, y: 280 }; // vertical volute, centred between the pistons
+const TURBO_HALF = 52; // half body height
+const MANIFOLD_Y = TURBO.y + TURBO_HALF + 12; // bottom discharge manifold
 
-const TURBO = { x: 125, y: 280 }; // lateral volute, clear of the rack
-
-// whole-assembly nudge to seat it in the gutter against the sketch
-const OFFSET_X = 19;
-const OFFSET_Y = 16;
+// idle-vs-scroll rates for the pump (A3 / B3): slow creep when still, faster
+// while scrolling. Spin is in degrees; flow is a stroke-dash offset in px.
+const IDLE_DPS = 38; // impeller idle spin (deg / second)
+const SCROLL_DPP = 1.8; // extra impeller spin (deg / px scrolled)
+const IDLE_FLOW = 9; // propellant idle march (px / second)
+const FLOW_PP = 0.55; // extra propellant march (px / px scrolled)
 
 const rad = (d: number) => (d * Math.PI) / 180;
 
 export function ScrollMechanism() {
   const reduce = useReducedMotion();
-  const { scrollYProgress } = useScroll();
+  const { scrollY } = useScroll();
+  const { gated, progress, seat, park } = useHeroHandoff();
 
-  // Under reduced motion freeze everything (no scroll-linked transforms).
-  const D = reduce ? 0 : TRAVEL;
+  // Rack travel in px. Reduced motion freezes it. On the home page the gears
+  // only start rolling once the hero is scrolled past the seat point (the
+  // actuators do the earlier work); elsewhere the rack tracks scroll from 0.
+  const travel = useTransform(scrollY, (v) => {
+    if (reduce) return 0;
+    return gated ? Math.max(0, v - seat) : v;
+  });
 
-  const rackY = useTransform(scrollYProgress, (v) => -v * D);
-  const gearDeg = useTransform(scrollYProgress, (v) => ((v * D) / R) * (180 / Math.PI));
-  const turbo = useTransform(scrollYProgress, (v) => (reduce ? 0 : v * 5.4 * 360));
-  const flow = useTransform(scrollYProgress, (v) => (reduce ? 0 : -v * 240));
+  // Rack scrolls 1:1 (teeth strip offset), pinion angle derived from it.
+  // backgroundPositionY needs an explicit unit, so emit a px string.
+  const teethOffset = useTransform(travel, (v) => `${-v}px`);
+  const gearDeg = useTransform(travel, (v) => (v / R) * (180 / Math.PI));
+  const aTop = useTransform(travel, (v) => v / R - rad(THETA_TOP));
+  const aBot = useTransform(travel, (v) => v / R - rad(THETA_BOT));
 
-  // crank angle for each drive (rolls with the gear, offset by the piston axis)
-  const aTop = useTransform(scrollYProgress, (v) => (v * D) / R - rad(THETA_TOP));
-  const aBot = useTransform(scrollYProgress, (v) => (v * D) / R - rad(THETA_BOT));
+  // Handoff lift: parked one viewport below at progress 0, seated at 1. When
+  // not gated, progress is pinned to 1 so this is a constant 0 (always seated).
+  const liftY = useTransform(progress, [0, 1], [park, 0]);
 
-  // When D === 0 (reduced motion) every transform above is constant, so the
-  // whole assembly renders as a single static frame - no scroll-linked motion.
+  // Pump impeller + propellant: idle creep plus a scroll-proportional burst,
+  // accumulated per frame so it never reverses and never fully stops (unless
+  // reduced motion, where it holds a static frame).
+  const spin = useMotionValue(0);
+  const flow = useMotionValue(0);
+  const lastScroll = useRef(0);
+  useAnimationFrame((_, delta) => {
+    if (reduce) return;
+    const sy = scrollY.get();
+    const dScroll = Math.abs(sy - lastScroll.current);
+    lastScroll.current = sy;
+    const dt = delta / 1000;
+    spin.set(spin.get() + IDLE_DPS * dt + dScroll * SCROLL_DPP);
+    // negative offset marches the dashes turbine -> piston (outward)
+    flow.set(flow.get() - (IDLE_FLOW * dt + dScroll * FLOW_PP));
+  });
+
   return (
     <div
       aria-hidden
@@ -93,49 +130,53 @@ export function ScrollMechanism() {
     >
       <div
         className="relative mx-auto h-full"
-        style={{ width: AW, transform: `translateX(${OFFSET_X}px)` }}
+        style={{ width: AW, transform: `translateX(19px)` }}
       >
-        {/* toothed rack - full height, slides with scroll, sits behind the gears */}
-        <Rack y={rackY} />
+        {/* lift wrapper - the whole assembly rides up on the actuators */}
+        <motion.div className="absolute inset-0" style={{ y: liftY }}>
+          {/* toothed rack - static guide rail; the teeth scroll 1:1 with the page */}
+          <Rack offset={teethOffset} />
 
-        {/* the gear + piston + turbopump assembly, vertically centred */}
-        <svg
-          className="absolute left-0 -translate-y-1/2"
-          style={{ top: `calc(50% + ${OFFSET_Y}px)` }}
-          width={AW}
-          height={AH}
-          viewBox={`0 0 ${AW} ${AH}`}
-          fill="none"
-        >
-          <FuelLines flow={flow} />
-          <Drive cx={PINION_X} cy={PINION_TOP_Y} theta={THETA_TOP} gearDeg={gearDeg} a={aTop} />
-          <Drive cx={PINION_X} cy={PINION_BOT_Y} theta={THETA_BOT} gearDeg={gearDeg} a={aBot} />
-          <Turbopump rot={turbo} />
-        </svg>
+          {/* the gear + piston + turbopump assembly, vertically centred */}
+          <svg
+            className="absolute left-0 -translate-y-1/2"
+            style={{ top: `calc(50% + 16px)` }}
+            width={AW}
+            height={AH}
+            viewBox={`0 0 ${AW} ${AH}`}
+            fill="none"
+          >
+            <FuelLines flow={flow} />
+            <Drive cx={PINION_X} cy={PINION_TOP_Y} theta={THETA_TOP} gearDeg={gearDeg} a={aTop} />
+            <Drive cx={PINION_X} cy={PINION_BOT_Y} theta={THETA_BOT} gearDeg={gearDeg} a={aBot} />
+            <Turbopump spin={spin} />
+          </svg>
+        </motion.div>
       </div>
     </div>
   );
 }
 
-/** The toothed rack the page rides. Teeth on the right edge face the pinions. */
-function Rack({ y }: { y: MotionValue<number> }) {
+/** The toothed rack the page rides. A static guide rail whose tooth strip
+ *  scrolls 1:1 with the page (via background offset) so it reads as bolted to
+ *  the content, while tiling infinitely so it never runs out on long pages. */
+function Rack({ offset }: { offset: MotionValue<string> }) {
   return (
-    <motion.div
+    <div
       className="absolute rounded-[2px] border border-[#03050a]"
       style={{
         left: RACK_BAR_X,
         width: RACK_BAR_W,
-        top: "-60%",
-        height: "260%",
-        y,
+        top: 0,
+        height: "100%",
         backgroundImage:
           "linear-gradient(180deg, var(--color-carbide), var(--color-carbide-deep))",
         boxShadow: "inset 0 0 0 1px rgba(140,168,215,0.10)",
       }}
     >
-      {/* gear-rack teeth: solid rectangular teeth protruding toward the pinions,
-          one per pitch so they interleave with the pinion teeth */}
-      <div
+      {/* gear-rack teeth: one solid tooth per pitch, protruding toward the
+          pinions; the pattern scrolls with the page so the rack "moves" */}
+      <motion.div
         className="absolute inset-y-0"
         style={{
           right: -RACK_TOOTH_D,
@@ -143,10 +184,11 @@ function Rack({ y }: { y: MotionValue<number> }) {
           backgroundImage: `repeating-linear-gradient(180deg, #5a6b85 0 ${
             RACK_PITCH / 2
           }px, transparent ${RACK_PITCH / 2}px ${RACK_PITCH}px)`,
+          backgroundPositionY: offset,
           boxShadow: "inset 1px 0 0 rgba(0,0,0,0.5)",
         }}
       />
-    </motion.div>
+    </div>
   );
 }
 
@@ -228,30 +270,40 @@ function Drive({
   );
 }
 
-/** Curved fuel lines from the turbopump volute out to each piston cylinder. */
-function FuelLines({ flow }: { flow?: MotionValue<number> }) {
-  // landing points near each cylinder head (theta-rotated, distance ~80 + head)
+/** Curved fuel lines from the turbopump's BOTTOM discharge manifold out to each
+ *  piston cylinder - splitting up to the top piston and down to the bottom one,
+ *  per the sketch. Propellant always marches turbine -> piston (outward),
+ *  independent of scroll direction; the march idles slowly and speeds up while
+ *  scrolling (driven by the shared `flow` value). */
+function FuelLines({ flow }: { flow: MotionValue<number> }) {
   const top = headPoint(PINION_TOP_Y, THETA_TOP);
   const bot = headPoint(PINION_BOT_Y, THETA_BOT);
-  const ox = TURBO.x - 16; // outlet throat
+  const outUp = { x: TURBO.x - 10, y: MANIFOLD_Y }; // bottom-left port -> up
+  const outDn = { x: TURBO.x + 10, y: MANIFOLD_Y }; // bottom-right port -> down
+
+  // both authored outlet -> head, so a decreasing dash offset marches outward.
+  const lines = [
+    // up to the top piston: leaves the bottom, hugs the left of the body, climbs
+    `M ${outUp.x} ${outUp.y} C ${TURBO.x - 42} ${TURBO.y + 20}, ${top.x - 34} ${top.y + 150}, ${top.x} ${top.y}`,
+    // down to the bottom piston
+    `M ${outDn.x} ${outDn.y} C ${TURBO.x + 30} ${TURBO.y + 150}, ${bot.x + 20} ${bot.y - 120}, ${bot.x} ${bot.y}`,
+  ];
+
   return (
     <g>
-      {[
-        { d: `M ${ox} ${TURBO.y - 10} C ${ox - 18} ${TURBO.y - 70}, ${top.x - 30} ${top.y + 46}, ${top.x} ${top.y}` },
-        { d: `M ${ox} ${TURBO.y + 10} C ${ox - 18} ${TURBO.y + 70}, ${bot.x - 30} ${bot.y - 46}, ${bot.x} ${bot.y}` },
-      ].map((l, i) => (
+      {lines.map((d, i) => (
         <g key={i}>
           {/* tube body */}
-          <path d={l.d} stroke="#172230" strokeWidth={5.5} strokeLinecap="round" />
-          {/* flowing propellant */}
+          <path d={d} stroke="#172230" strokeWidth={5.5} strokeLinecap="round" />
+          {/* flowing propellant (dash period 12 == "3 9") */}
           <motion.path
-            d={l.d}
+            d={d}
             stroke={ACCENT}
             strokeWidth={2}
             strokeLinecap="round"
             opacity={0.6}
             strokeDasharray="3 9"
-            style={flow ? { strokeDashoffset: flow } : undefined}
+            style={{ strokeDashoffset: flow }}
           />
         </g>
       ))}
@@ -267,38 +319,71 @@ function headPoint(cy: number, theta: number) {
   };
 }
 
-/** Lateral turbopump / volute - spins, fed independently of the rack. */
-function Turbopump({ rot }: { rot?: MotionValue<number> }) {
-  const blades = Array.from({ length: 9 });
+/** Vertical turbopump / volute: inducer + inlet eye on top, ribbed body,
+ *  bottom discharge manifold feeding the fuel lines. The inducer impeller spins
+ *  (idle creep + scroll burst), fed independently of the rack. */
+function Turbopump({ spin }: { spin: MotionValue<number> }) {
   const { x, y } = TURBO;
+  const bw = 34; // body width
+  const bx = x - bw / 2; // body left
+  const bodyTop = y - TURBO_HALF;
+  const bodyH = TURBO_HALF * 2;
+  const blades = Array.from({ length: 9 });
+  // horizontal ribs down the body
+  const ribs = Array.from({ length: 6 }, (_, i) => bodyTop + 16 + i * 15);
+
   return (
-    <g transform={`translate(${x} ${y})`}>
-      {/* volute casing (snail) - a circle that swells into a tangential throat */}
-      <path
-        d="M -2 -26 A 26 26 0 1 1 -22 14 L -34 8 L -16 -2"
+    <g>
+      {/* ── bottom discharge manifold + outlet nozzles ── */}
+      <rect
+        x={x - 22}
+        y={bodyTop + bodyH}
+        width={44}
+        height={16}
+        rx={4}
         fill="#0d1116"
         stroke="#3a4a60"
-        strokeWidth={1.3}
+        strokeWidth={1.2}
       />
-      <circle r={22} fill="#080b10" stroke="#1c2330" strokeWidth={0.8} />
-      {/* axial inlet eye (lateral view -> ellipse) */}
-      <ellipse cx={0} cy={-26} rx={5} ry={3} fill="#11161d" stroke="#2a3550" strokeWidth={0.8} />
+      {[-10, 10].map((dx) => (
+        <rect key={dx} x={x + dx - 3} y={bodyTop + bodyH + 12} width={6} height={7} rx={1.5} fill="#11161d" stroke={ACCENT} strokeWidth={0.7} opacity={0.85} />
+      ))}
 
-      {/* impeller (curved blades) - a pump wheel, NOT a toothed gear */}
-      <motion.g style={rot ? { rotate: rot, transformBox: "fill-box", transformOrigin: "center" } : undefined}>
-        {blades.map((_, i) => (
-          <path
-            key={i}
-            d="M0 0 Q 8 -3 18 -1 Q 11 2 0 0 Z"
-            fill="#202a38"
-            stroke={STEEL_DIM}
-            strokeWidth={0.5}
-            transform={`rotate(${(i * 360) / blades.length})`}
-          />
-        ))}
-        <circle r={5.5} fill="#1b2433" stroke={STEEL} strokeWidth={1.1} />
-        <circle r={1.6} fill={STEEL} />
-      </motion.g>
+      {/* ── ribbed body (vertical volute) ── */}
+      <rect x={bx} y={bodyTop} width={bw} height={bodyH} rx={7} fill="#080b10" stroke="#1c2330" strokeWidth={0.9} />
+      <rect x={bx} y={bodyTop} width={bw} height={bodyH} rx={7} fill="none" stroke="#3a4a60" strokeWidth={1.2} />
+      {ribs.map((ry) => (
+        <line key={ry} x1={bx + 3} y1={ry} x2={bx + bw - 3} y2={ry} stroke="#1c2330" strokeWidth={1.4} />
+      ))}
+      {/* body highlight seam */}
+      <line x1={x - 8} y1={bodyTop + 6} x2={x - 8} y2={bodyTop + bodyH - 6} stroke={STEEL_DIM} strokeWidth={1} opacity={0.5} />
+
+      {/* ── inducer: tapered throat up to the inlet ── */}
+      <path
+        d={`M ${bx + 4} ${bodyTop} L ${x - 9} ${bodyTop - 22} L ${x + 9} ${bodyTop - 22} L ${bx + bw - 4} ${bodyTop} Z`}
+        fill="#0d1116"
+        stroke="#3a4a60"
+        strokeWidth={1.1}
+      />
+
+      {/* ── inlet impeller (axial swirl) - spins idle + scroll ── */}
+      <g transform={`translate(${x} ${bodyTop - 22})`}>
+        <ellipse cx={0} cy={0} rx={11} ry={4.5} fill="#11161d" stroke="#2a3550" strokeWidth={0.9} />
+        <motion.g style={{ rotate: spin, transformBox: "fill-box", transformOrigin: "center" }}>
+          {blades.map((_, i) => (
+            <path
+              key={i}
+              d="M0 0 Q 7 -2.5 15 -0.8 Q 9 1.6 0 0 Z"
+              fill="#202a38"
+              stroke={STEEL_DIM}
+              strokeWidth={0.5}
+              transform={`rotate(${(i * 360) / blades.length}) scale(1 0.42)`}
+            />
+          ))}
+          <circle r={4.5} fill="#1b2433" stroke={STEEL} strokeWidth={1} />
+          <circle r={1.4} fill={STEEL} />
+        </motion.g>
+      </g>
     </g>
   );
 }

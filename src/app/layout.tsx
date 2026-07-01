@@ -3,6 +3,7 @@ import { Space_Grotesk, Inter, IBM_Plex_Mono } from "next/font/google";
 import "./globals.css";
 import { Decals } from "@/components/Decals";
 import { ScrollMechanism } from "@/components/ScrollMechanism";
+import { HeroHandoffActuators } from "@/components/HeroHandoffActuators";
 import { Nav } from "@/components/Nav";
 import { Footer } from "@/components/Footer";
 import { ZoomProvider } from "@/components/transition/ZoomProvider";
@@ -69,6 +70,7 @@ export default function RootLayout({
       <body className="min-h-screen bg-bg text-fg antialiased">
         <Decals />
         <ScrollMechanism />
+        <HeroHandoffActuators />
         <Nav />
         <ZoomProvider>
           <div className="relative z-10 flex min-h-screen flex-col">

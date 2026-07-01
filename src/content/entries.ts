@@ -53,7 +53,12 @@ export const entries: Entry[] = [
       { label: "Delivered", value: "NASA CSP locator · 3 days" },
     ],
     accent: "#8b7bff",
-    display: { type: "logo", label: "Rocket Lab", src: "/logos/rocketlab.svg" },
+    display: {
+      type: "logo",
+      label: "Rocket Lab",
+      src: "/logos/rocketlab.svg",
+      tint: "#ff4d4d",
+    },
     video: {
       youtubeId: "HQVpxRZIBqA",
       title: "Neutron | Archimedes Full Mission Duration Hot Fire",
@@ -104,7 +109,13 @@ export const entries: Entry[] = [
       { label: "Status", value: "Ongoing" },
     ],
     accent: "#34d6be",
-    display: { type: "model", src: "/models/drone.glb" },
+    // Tilt so the FRONT-right corner dips lowest (was back-right), pitched a
+    // touch steeper than before. Tuned live against the model.
+    display: {
+      type: "model",
+      src: "/models/drone.glb",
+      rotation: [0.62, 0.4, -0.32],
+    },
     links: [{ label: "Drone Files", href: "#", kind: "repo" }],
     featured: true,
   },
@@ -132,7 +143,12 @@ export const entries: Entry[] = [
       { label: "Outcome", value: "Full recovery, no damage" },
     ],
     accent: "#ff9152",
-    display: { type: "model", src: "/models/rocket.glb" },
+    // Lean the rocket ~45deg off vertical so it reads dynamic, not standing.
+    display: {
+      type: "model",
+      src: "/models/rocket.glb",
+      rotation: [0.12, 0.4, -0.79],
+    },
     links: [{ label: "Launch Video", href: "#", kind: "video" }],
     featured: true,
   },
@@ -157,7 +173,12 @@ export const entries: Entry[] = [
       { label: "Methods", value: "CAPA · RCCA" },
       { label: "Focus", value: "Systems Reliability" },
     ],
-    display: { type: "logo", label: "F12.net", src: "/logos/f12.svg" },
+    display: {
+      type: "logo",
+      label: "F12.net",
+      src: "/logos/f12.svg",
+      tint: "#57e08b",
+    },
   },
   {
     id: "tmu-aerospace",

@@ -43,10 +43,23 @@ export type PlaceholderShape =
 
 /** What sits on the pedestal for a given entry. */
 export type DisplayObject =
-  | { type: "model"; src: string; scale?: number; poster?: string }
+  | {
+      type: "model";
+      src: string;
+      scale?: number;
+      /** Per-model resting tilt in radians [x, y, z] (overrides the default). */
+      rotation?: [number, number, number];
+      poster?: string;
+    }
   | { type: "placeholder"; shape: PlaceholderShape; poster?: string }
   | { type: "emblem"; label: string; poster?: string }
-  | { type: "logo"; label: string; src?: string }
+  | {
+      type: "logo";
+      label: string;
+      src?: string;
+      /** Optional solid tint for the mark (e.g. green F12, red Rocket Lab). */
+      tint?: string;
+    }
   | { type: "image"; src: string; alt: string };
 
 export interface BaseEntry {
