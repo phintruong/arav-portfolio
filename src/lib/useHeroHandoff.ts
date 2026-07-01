@@ -15,9 +15,9 @@ import { useEffect, useState } from "react";
  * On `/`, the tall hero owns the first screen. The left timeline rail and the
  * right rack-and-pinion mechanism stay hidden while the hero is up (so they
  * never overlap it - Arav: "we dont want that") and then settle into place with
- * a short fade + rise the instant the hero scrolls past the top of the viewport,
- * so the sidebar + mechanism are present as soon as the feed begins (Arav: the
- * feed "theres no side bar"). Scroll-linked, so scrolling back up re-hides them.
+ * a short fade + rise as the hero scrolls off the top of the viewport, so the
+ * sidebar + mechanism are present as soon as the feed begins (Arav: the feed
+ * "theres no side bar"). Scroll-linked, so scrolling back up re-hides them.
  *
  * `progress` runs 0 (hidden, hero up) -> 1 (seated + faded in, gears engaged).
  * Consumers derive fade / small settle / gear-engage from it.
@@ -37,11 +37,11 @@ export function useHeroHandoff(): {
 
   const { scrollY } = useScroll();
 
-  // The handoff opens once the hero has fully scrolled past the top of the
-  // viewport (start = hero height) and completes quickly (~0.18 viewport) so the
-  // sidebar + mechanism are present as soon as the feed starts. `park` is a small
-  // settle distance (a subtle rise into place), NOT a full-viewport lift - the
-  // big lift is what made it overlap the hero.
+  // Scroll-linked (NOT time based): the fade begins a bit BEFORE the hero has
+  // fully scrolled off (start), so the sidebar + mechanism aren't late, and
+  // finishes just as the feed arrives (seat). `park` is a small settle distance
+  // (a subtle rise into place), NOT a full-viewport lift - the big lift is what
+  // made it overlap the hero.
   const [start, setStart] = useState(1);
   const [seat, setSeat] = useState(1);
   const [park, setPark] = useState(120);
@@ -52,8 +52,9 @@ export function useHeroHandoff(): {
       const hero = document.getElementById("hero");
       const h = hero ? hero.offsetHeight : window.innerHeight * 0.92;
       const heroGone = Math.max(1, h);
-      setStart(heroGone);
-      setSeat(heroGone + window.innerHeight * 0.18);
+      const vh = window.innerHeight;
+      setStart(Math.max(1, heroGone - vh * 0.2));
+      setSeat(heroGone + vh * 0.04);
       setPark(120);
     };
     measure();
