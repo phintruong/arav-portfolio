@@ -7,8 +7,8 @@ import { useHeroHandoff } from "@/lib/useHeroHandoff";
 
 export interface RailNode {
   id: string;
-  year: string;
-  title: string;
+  label: string;
+  detail: string;
   kind: EntryKind;
 }
 
@@ -106,18 +106,18 @@ export function TimelineRail({ nodes }: { nodes: RailNode[] }) {
             />
             <span className="flex flex-col leading-tight">
               <span
-                className={`font-mono text-[10px] tracking-[0.2em] transition-colors ${
+                className={`max-w-[150px] truncate font-mono text-[10px] tracking-[0.2em] transition-colors ${
                   isActive ? "text-accent" : "text-faint"
                 }`}
               >
-                {n.year}
+                {n.label}
               </span>
               <span
                 className={`max-w-[150px] truncate text-[10px] text-muted transition-opacity duration-300 ${
                   isActive ? "opacity-100" : "opacity-0 group-hover:opacity-70"
                 }`}
               >
-                {n.title}
+                {n.detail}
               </span>
             </span>
           </button>

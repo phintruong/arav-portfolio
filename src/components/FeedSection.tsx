@@ -1,4 +1,4 @@
-import { railYear } from "@/lib/content";
+import { railDetail, railLabel } from "@/lib/content";
 import type { Entry } from "@/lib/types";
 import { EntryCard } from "@/components/EntryCard";
 import { Chassis } from "@/components/Chassis";
@@ -30,8 +30,8 @@ export function FeedSection({
   const Heading = primary ? "h1" : "h2";
   const nodes: RailNode[] = entries.map((e) => ({
     id: e.id,
-    year: railYear(e),
-    title: e.title,
+    label: railLabel(e),
+    detail: railDetail(e),
     kind: e.kind,
   }));
 

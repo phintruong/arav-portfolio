@@ -93,7 +93,41 @@ export function formatRange(start: string, end?: string | "present"): string {
   return s === e ? s : `${s} - ${e}`;
 }
 
-/** Short label for the timeline rail node ("Now", "2025", ...). */
-export function railYear(e: Entry): string {
-  return e.end === "present" ? "Now" : year(e.end ?? e.start);
+/** Short label for the timeline rail node. */
+export function railLabel(e: Entry): string {
+  if (e.kind === "project") return oneWordProjectName(e.title);
+  if (e.kind === "internship" || e.kind === "competition") return e.org ?? e.title;
+  return e.end === "present" ? "Ongoing" : year(e.end ?? e.start);
+}
+
+/** Fade-in detail for the timeline rail node. */
+export function railDetail(e: Entry): string {
+  if ((e.kind === "internship" || e.kind === "competition") && e.org) {
+    return stripOrgFromTitle(e.title, e.org);
+  }
+
+  return e.title;
+}
+
+function oneWordProjectName(title: string): string {
+  const words = title.match(/[A-Za-z0-9]+(?:[.-][A-Za-z0-9]+)*/g);
+  return words?.at(-1) ?? title;
+}
+
+function stripOrgFromTitle(title: string, org: string): string {
+  const escapedOrg = escapeRegExp(org);
+  const withoutLeadingOrg = title.replace(
+    new RegExp(`^${escapedOrg}\\s*[-:|/]\\s*`, "i"),
+    "",
+  );
+  const withoutTrailingOrg = withoutLeadingOrg.replace(
+    new RegExp(`\\s*[-:|/]\\s*${escapedOrg}$`, "i"),
+    "",
+  );
+
+  return withoutTrailingOrg.trim() || title;
+}
+
+function escapeRegExp(value: string): string {
+  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 }
