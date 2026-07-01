@@ -177,9 +177,9 @@ export const entries: Entry[] = [
       { label: "Focus", value: "Articulation & Kinematics" },
       { label: "Recognition", value: "UofT GEC Top Project" },
     ],
-    accent: "#c2a6ff",
-    // Lighter violet accent (placeholder - color under review). Upright: -90deg on
-    // X lays the deck flat with wheels down and mast up, matching the CAD ref.
+    accent: "#6bb6ff",
+    // Sky-blue accent (Arav's pick). Upright: -90deg on X lays the deck flat with
+    // wheels down and mast up, matching the CAD ref.
     display: {
       type: "model",
       src: "/models/rover.glb",
