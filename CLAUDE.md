@@ -8,7 +8,7 @@ A futuristic, "spaceship control panel" portfolio for Arav Patel (aerospace engi
 
 ```bash
 npm run dev      # Dev server (Turbopack) -> http://localhost:3000
-npm run build    # Production build. THIS is the correctness gate (runs tsc).
+npm run build    # Production build (webpack). THIS is the correctness gate (runs tsc).
 npm run start    # Serve the production build
 npm run lint     # ESLint (flat config). NOT run by build.
 ```
@@ -20,7 +20,7 @@ npm run lint     # ESLint (flat config). NOT run by build.
 
 ## Stack & build specifics
 
-- **Next.js 16 (App Router) + React 19 + TypeScript**, bundled with **Turbopack**.
+- **Next.js 16 (App Router) + React 19 + TypeScript**. **Dev** uses **Turbopack** (`next dev`); the **production `build` uses webpack** (`next build --webpack`). Turbopack's build was OOM-crashing on Vercel's build container while processing `globals.css` (a Turbopack CSS-worker crash under the container RAM limit) even though it builds fine locally; webpack sidesteps that path. Do not switch `build` back to Turbopack unless that OOM is resolved.
 - **Tailwind CSS v4, CSS-first** - there is **no `tailwind.config.js`**. Design tokens live in the `@theme { ... }` block of `src/app/globals.css`; color/font utilities (`bg-bg`, `text-fg`, `text-accent`, `border-line`, `font-display/sans/mono`) are generated from those `--color-*` / `--font-*` vars. Reusable component classes also live in `globals.css` (see Design system).
 - **3D**: `three` + `@react-three/fiber` + `@react-three/drei`. **Motion**: `framer-motion`. **Icons**: `lucide-react`. **Fonts**: `next/font` (Space Grotesk / Inter / IBM Plex Mono) in `src/app/layout.tsx`.
 - Tailwind v4 gotcha: a keyframe is only emitted if its base utility is referenced. Use `animate-spin [animation-duration:20s]`, not `animate-[spin_20s_linear_infinite]` (the latter silently won't animate).
