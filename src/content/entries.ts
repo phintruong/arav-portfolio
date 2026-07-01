@@ -178,12 +178,12 @@ export const entries: Entry[] = [
       { label: "Recognition", value: "UofT GEC Top Project" },
     ],
     accent: "#a86bff",
-    // Violet accent so it doesn't read like the orange rocket. Flipped 90deg on
-    // X (0.2 + PI/2) to stand it upright; tune live if the mast/wheels look off.
+    // Violet accent so it doesn't read like the orange rocket. Flipped -90deg on
+    // X (0.2 - PI/2) to stand it upright, wheels down; tune live if it looks off.
     display: {
       type: "model",
       src: "/models/rover.glb",
-      rotation: [1.7708, 0.6, 0],
+      rotation: [-1.3708, 0.6, 0],
     },
     links: [{ label: "CAD Files", href: "#", kind: "repo" }],
     featured: true,
