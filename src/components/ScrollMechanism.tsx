@@ -319,22 +319,23 @@ function headPoint(cy: number, theta: number) {
   };
 }
 
-/** Vertical turbopump / volute: inducer + inlet eye on top, ribbed body,
- *  bottom discharge manifold feeding the fuel lines. The inducer impeller spins
- *  (idle creep + scroll burst), fed independently of the rack. */
+/** Vertical turbopump with an OPEN casing so the spinning compressor impeller is
+ *  exposed (Arav: "i dont want the case on the turbo, i wanna see the spinning
+ *  compressor blades on the inside"). Inlet eye on top, exposed centrifugal
+ *  impeller in the middle, bottom discharge manifold feeding the fuel lines. The
+ *  impeller spins (idle creep + scroll burst), fed independently of the rack. */
 function Turbopump({ spin }: { spin: MotionValue<number> }) {
   const { x, y } = TURBO;
-  const bw = 34; // body width
-  const bx = x - bw / 2; // body left
   const bodyTop = y - TURBO_HALF;
   const bodyH = TURBO_HALF * 2;
-  const blades = Array.from({ length: 9 });
-  // horizontal ribs down the body
-  const ribs = Array.from({ length: 6 }, (_, i) => bodyTop + 16 + i * 15);
+  const RIM = 33; // open casing / impeller radius
+  const blades = Array.from({ length: 11 });
+  // one back-swept centrifugal blade, hub -> rim; copies rotated around centre
+  const blade = "M 6 -1 Q 19 -10 31 -6 Q 31 -2.5 27 -1 Q 17 1.5 6 3 Z";
 
   return (
     <g>
-      {/* ── bottom discharge manifold + outlet nozzles ── */}
+      {/* ── bottom discharge manifold + outlet nozzles (fuel lines attach) ── */}
       <rect
         x={x - 22}
         y={bodyTop + bodyH}
@@ -349,39 +350,38 @@ function Turbopump({ spin }: { spin: MotionValue<number> }) {
         <rect key={dx} x={x + dx - 3} y={bodyTop + bodyH + 12} width={6} height={7} rx={1.5} fill="#11161d" stroke={ACCENT} strokeWidth={0.7} opacity={0.85} />
       ))}
 
-      {/* ── ribbed body (vertical volute) ── */}
-      <rect x={bx} y={bodyTop} width={bw} height={bodyH} rx={7} fill="#080b10" stroke="#1c2330" strokeWidth={0.9} />
-      <rect x={bx} y={bodyTop} width={bw} height={bodyH} rx={7} fill="none" stroke="#3a4a60" strokeWidth={1.2} />
-      {ribs.map((ry) => (
-        <line key={ry} x1={bx + 3} y1={ry} x2={bx + bw - 3} y2={ry} stroke="#1c2330" strokeWidth={1.4} />
-      ))}
-      {/* body highlight seam */}
-      <line x1={x - 8} y1={bodyTop + 6} x2={x - 8} y2={bodyTop + bodyH - 6} stroke={STEEL_DIM} strokeWidth={1} opacity={0.5} />
-
-      {/* ── inducer: tapered throat up to the inlet ── */}
+      {/* ── top inlet eye + throat down onto the impeller ── */}
       <path
-        d={`M ${bx + 4} ${bodyTop} L ${x - 9} ${bodyTop - 22} L ${x + 9} ${bodyTop - 22} L ${bx + bw - 4} ${bodyTop} Z`}
+        d={`M ${x - 8} ${y - RIM + 6} L ${x - 6} ${bodyTop - 18} L ${x + 6} ${bodyTop - 18} L ${x + 8} ${y - RIM + 6} Z`}
         fill="#0d1116"
-        stroke="#3a4a60"
-        strokeWidth={1.1}
+        stroke="#2a3550"
+        strokeWidth={1}
       />
+      <ellipse cx={x} cy={bodyTop - 18} rx={9} ry={3.4} fill="#11161d" stroke="#2a3550" strokeWidth={0.8} />
 
-      {/* ── inlet impeller (axial swirl) - spins idle + scroll ── */}
-      <g transform={`translate(${x} ${bodyTop - 22})`}>
-        <ellipse cx={0} cy={0} rx={11} ry={4.5} fill="#11161d" stroke="#2a3550" strokeWidth={0.9} />
+      {/* ── open volute casing: rim outline + scroll to the discharge, no solid
+             body, so the rotor is seen through it ── */}
+      <circle cx={x} cy={y} r={RIM + 4} fill="none" stroke="#1c2330" strokeWidth={3} opacity={0.4} />
+      <circle cx={x} cy={y} r={RIM} fill="#070a0e" fillOpacity={0.5} stroke="#3a4a60" strokeWidth={1.3} strokeDasharray="2 3.5" />
+      <path d={`M ${x + RIM} ${y} Q ${x + RIM + 11} ${y + RIM - 2}, ${x + 12} ${bodyTop + bodyH}`} fill="none" stroke="#2a3550" strokeWidth={1.3} />
+      <path d={`M ${x - RIM} ${y} Q ${x - RIM - 11} ${y + RIM - 2}, ${x - 12} ${bodyTop + bodyH}`} fill="none" stroke="#2a3550" strokeWidth={1.3} />
+
+      {/* ── exposed centrifugal impeller: hub + back-swept blades, spinning ── */}
+      <g transform={`translate(${x} ${y})`}>
         <motion.g style={{ rotate: spin, transformBox: "fill-box", transformOrigin: "center" }}>
           {blades.map((_, i) => (
             <path
               key={i}
-              d="M0 0 Q 7 -2.5 15 -0.8 Q 9 1.6 0 0 Z"
-              fill="#202a38"
-              stroke={STEEL_DIM}
-              strokeWidth={0.5}
-              transform={`rotate(${(i * 360) / blades.length}) scale(1 0.42)`}
+              d={blade}
+              fill="#16232f"
+              stroke={ACCENT}
+              strokeWidth={0.8}
+              opacity={0.9}
+              transform={`rotate(${(i * 360) / blades.length})`}
             />
           ))}
-          <circle r={4.5} fill="#1b2433" stroke={STEEL} strokeWidth={1} />
-          <circle r={1.4} fill={STEEL} />
+          <circle r={7} fill="#101722" stroke={STEEL} strokeWidth={1.2} />
+          <circle r={2} fill={STEEL} />
         </motion.g>
       </g>
     </g>
