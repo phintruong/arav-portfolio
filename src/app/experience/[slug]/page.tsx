@@ -71,6 +71,12 @@ export default async function ExperienceDetailPage({
   const older = all[idx + 1];
   const liveLinks = (entry.links ?? []).filter((l) => l.href && l.href !== "#");
   const Badge = entry.kind === "competition" ? Trophy : Briefcase;
+  // Badge follows the brand mark when the entry has a tinted logo (Rocket Lab
+  // red, F12 green), matching the feed card; else the entry accent.
+  const badgeColor =
+    entry.display.type === "logo" && entry.display.tint
+      ? entry.display.tint
+      : accent;
 
   return (
     <article className="pt-16">
@@ -89,7 +95,7 @@ export default async function ExperienceDetailPage({
         <div>
           <span
             className="inline-flex items-center gap-2 rounded border border-line bg-surface/60 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.25em]"
-            style={{ color: accent }}
+            style={{ color: badgeColor }}
           >
             <Badge size={12} />
             {KIND_LABEL[entry.kind]}

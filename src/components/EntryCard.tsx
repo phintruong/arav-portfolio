@@ -59,7 +59,7 @@ export function EntryCard({ entry, flip = false }: { entry: Entry; flip?: boolea
       <div className="grid items-center gap-8 md:grid-cols-2 md:gap-14">
         {/* ── text column ── */}
         <div className={flip ? "md:order-2" : "md:order-1"}>
-          <Badge kind={entry.kind} accent={accent} />
+          <Badge kind={entry.kind} color={badgeColor(entry)} />
 
           <h3 className="mt-4 font-display text-3xl font-bold uppercase leading-[1.05] tracking-tight sm:text-4xl">
             {entry.title}
@@ -147,12 +147,22 @@ export function EntryCard({ entry, flip = false }: { entry: Entry; flip?: boolea
   );
 }
 
-function Badge({ kind, accent }: { kind: EntryKind; accent: string }) {
+// The kind badge follows the entry's brand mark when it has one: a tinted logo
+// (Rocket Lab red, F12 green) colors the badge to match, so the icon reads as
+// that company. Everything else falls back to the entry accent.
+function badgeColor(entry: Entry): string {
+  if (entry.display.type === "logo" && entry.display.tint) {
+    return entry.display.tint;
+  }
+  return entry.accent ?? ACCENT;
+}
+
+function Badge({ kind, color }: { kind: EntryKind; color: string }) {
   const Icon = KIND_ICON[kind];
   return (
     <span
       className="inline-flex items-center gap-2 rounded border border-line bg-surface/60 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.25em]"
-      style={{ color: accent }}
+      style={{ color }}
     >
       <Icon size={12} />
       {KIND_LABEL[kind]}
