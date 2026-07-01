@@ -27,7 +27,15 @@ export const entries: Entry[] = [
       { label: "Starts", value: "Aug 2026" },
       { label: "Status", value: "Incoming" },
     ],
-    display: { type: "logo", label: "SpaceX", src: "/logos/spacex.png" },
+    // White tint drives the kind badge to white (matching the white SpaceX
+    // wordmark); the raster logo itself renders via screen-blend, unaffected.
+    display: {
+      type: "logo",
+      label: "SpaceX",
+      src: "/logos/spacex.png",
+      scale: 1.18,
+      tint: "#ffffff",
+    },
   },
   {
     id: "rocket-lab-archimedes",

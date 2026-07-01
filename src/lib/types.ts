@@ -59,6 +59,8 @@ export type DisplayObject =
       src?: string;
       /** Optional solid tint for the mark (e.g. green F12, red Rocket Lab). */
       tint?: string;
+      /** Optional size multiplier for the mark (1 = default). */
+      scale?: number;
     }
   | { type: "image"; src: string; alt: string };
 

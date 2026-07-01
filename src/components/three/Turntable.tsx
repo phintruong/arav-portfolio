@@ -62,6 +62,7 @@ export function Turntable({
           src={display.src}
           tint={display.tint}
           accent={accent}
+          scale={display.scale}
         />
       )}
 
@@ -149,11 +150,13 @@ function CompanyMark({
   src,
   tint,
   accent,
+  scale = 1,
 }: {
   label: string;
   src?: string;
   tint?: string;
   accent: string;
+  scale?: number;
 }) {
   const [failed, setFailed] = useState(!src);
   // Raster marks (e.g. the SpaceX wordmark) come white-on-dark - screen-blend
@@ -202,11 +205,12 @@ function CompanyMark({
           className={`object-contain ${
             raster ? "max-h-[90%] max-w-[100%]" : "max-h-[46%] max-w-[72%] opacity-90"
           }`}
-          style={
-            raster
+          style={{
+            transform: scale !== 1 ? `scale(${scale})` : undefined,
+            ...(raster
               ? { mixBlendMode: "screen" }
-              : { filter: `brightness(0) invert(1) ${glow}` }
-          }
+              : { filter: `brightness(0) invert(1) ${glow}` }),
+          }}
         />
       ) : (
         <span
