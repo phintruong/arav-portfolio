@@ -20,12 +20,13 @@ export interface RailNode {
 export function TimelineRail({ nodes }: { nodes: RailNode[] }) {
   const [active, setActive] = useState(0);
 
-  // Home-page handoff: the rail is parked off-screen below the hero and slides
-  // + fades up into place as the actuators seat it. Off the home page (or under
-  // reduced motion) `progress` is pinned to 1, so it just renders in place.
+  // Home-page handoff: the rail stays hidden while the hero is up, then fades +
+  // settles into place the moment the hero scrolls past, so it's present as soon
+  // as the feed begins. Off the home page (or under reduced motion) `progress`
+  // is pinned to 1, so it just renders in place.
   const { progress, park } = useHeroHandoff();
   const y = useTransform(progress, [0, 1], [park, 0]);
-  const opacity = useTransform(progress, [0, 0.7, 1], [0, 0, 1]);
+  const opacity = useTransform(progress, [0, 0.55], [0, 1]);
 
   useEffect(() => {
     const sections = nodes

@@ -101,9 +101,11 @@ export function ScrollMechanism() {
   const aTop = useTransform(travel, (v) => v / R - rad(THETA_TOP));
   const aBot = useTransform(travel, (v) => v / R - rad(THETA_BOT));
 
-  // Handoff lift: parked one viewport below at progress 0, seated at 1. When
-  // not gated, progress is pinned to 1 so this is a constant 0 (always seated).
+  // Handoff: a small settle-in (rise `park`px) + fade the instant the hero is
+  // gone, so it's present as the feed starts without ever overlapping the hero.
+  // When not gated, progress is pinned to 1 (always seated + visible).
   const liftY = useTransform(progress, [0, 1], [park, 0]);
+  const liftOpacity = useTransform(progress, [0, 0.55], [0, 1]);
 
   // Pump impeller + propellant: idle creep plus a scroll-proportional burst,
   // accumulated per frame so it never reverses and never fully stops (unless
@@ -132,8 +134,8 @@ export function ScrollMechanism() {
         className="relative mx-auto h-full"
         style={{ width: AW, transform: `translateX(19px)` }}
       >
-        {/* lift wrapper - the whole assembly rides up on the actuators */}
-        <motion.div className="absolute inset-0" style={{ y: liftY }}>
+        {/* settle-in wrapper - fades + rises into place once the hero is gone */}
+        <motion.div className="absolute inset-0" style={{ y: liftY, opacity: liftOpacity }}>
           {/* toothed rack - static guide rail; the teeth scroll 1:1 with the page */}
           <Rack offset={teethOffset} />
 

@@ -1,7 +1,6 @@
 "use client";
 
 import { motion, useTransform, type MotionValue } from "framer-motion";
-import { useHeroHandoff } from "@/lib/useHeroHandoff";
 
 /**
  * The linear-actuator pair for the home-page hero handoff (see useHeroHandoff).
@@ -16,27 +15,12 @@ import { useHeroHandoff } from "@/lib/useHeroHandoff";
  * mechanism gutter), so each only appears when the thing it pushes does.
  */
 export function HeroHandoffActuators() {
-  const { gated, progress } = useHeroHandoff();
-  if (!gated) return null;
-
-  return (
-    <div aria-hidden className="pointer-events-none fixed inset-0 z-20">
-      {/* left actuator - under the timeline rail */}
-      <div className="absolute bottom-0 left-6 hidden lg:block xl:left-10">
-        <Actuator progress={progress} />
-      </div>
-
-      {/* right actuator - centred in the 2xl gutter, under the mechanism */}
-      <div
-        className="absolute bottom-0 right-0 hidden 2xl:block"
-        style={{ width: "calc((100vw - 1184px) / 2)" }}
-      >
-        <div className="mx-auto w-fit">
-          <Actuator progress={progress} />
-        </div>
-      </div>
-    </div>
-  );
+  // Disabled for now. Arav is drawing a specific actuator arrangement; until
+  // then the hero handoff settles the timeline + mechanism into place with a
+  // short fade (see useHeroHandoff) rather than an actuator-driven lift, which
+  // is what was overlapping the hero. The Actuator component below is kept ready
+  // to re-wire once the new layout is finalised.
+  return null;
 }
 
 /** A single vertical hydraulic actuator: cylinder body anchored off the bottom

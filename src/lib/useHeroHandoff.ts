@@ -13,16 +13,14 @@ import { useEffect, useState } from "react";
  * Shared "hero handoff" state for the home page only.
  *
  * On `/`, the tall hero owns the first screen. The left timeline rail and the
- * right rack-and-pinion mechanism are parked off-screen below it; a pair of
- * linear actuators (left + right) extend and shove the assemblies up into their
- * seated position. The handoff only begins ONCE THE HERO HAS SCROLLED PAST the
- * top of the viewport (so the rack never overlaps the hero - Arav: "we dont
- * want that"); it then completes over the next ~0.6 viewport. The whole phase is
- * scroll-linked, so scrolling back up retracts the actuators and re-parks
- * everything.
+ * right rack-and-pinion mechanism stay hidden while the hero is up (so they
+ * never overlap it - Arav: "we dont want that") and then settle into place with
+ * a short fade + rise the instant the hero scrolls past the top of the viewport,
+ * so the sidebar + mechanism are present as soon as the feed begins (Arav: the
+ * feed "theres no side bar"). Scroll-linked, so scrolling back up re-hides them.
  *
- * `progress` runs 0 (fully parked, actuators retracted) -> 1 (seated, gears
- * engaged). Consumers derive lift / opacity / gear-engage from it.
+ * `progress` runs 0 (hidden, hero up) -> 1 (seated + faded in, gears engaged).
+ * Consumers derive fade / small settle / gear-engage from it.
  *
  * Off the home page, or under reduced motion, `gated` is false: the mechanism
  * and timeline behave as before (always seated, no actuators, no gating).
@@ -39,14 +37,14 @@ export function useHeroHandoff(): {
 
   const { scrollY } = useScroll();
 
-  // The handoff runs over a scroll window that only OPENS once the hero has
-  // fully scrolled past the top of the viewport (start = hero height), so
-  // nothing overlaps the hero. It completes ~0.6 viewport later (seat), where
-  // the assemblies are seated and the gears engage. Park distance = one
-  // viewport, so the assemblies sit fully below the fold at progress 0.
+  // The handoff opens once the hero has fully scrolled past the top of the
+  // viewport (start = hero height) and completes quickly (~0.18 viewport) so the
+  // sidebar + mechanism are present as soon as the feed starts. `park` is a small
+  // settle distance (a subtle rise into place), NOT a full-viewport lift - the
+  // big lift is what made it overlap the hero.
   const [start, setStart] = useState(1);
   const [seat, setSeat] = useState(1);
-  const [park, setPark] = useState(1000);
+  const [park, setPark] = useState(120);
 
   useEffect(() => {
     if (!gated) return;
@@ -55,8 +53,8 @@ export function useHeroHandoff(): {
       const h = hero ? hero.offsetHeight : window.innerHeight * 0.92;
       const heroGone = Math.max(1, h);
       setStart(heroGone);
-      setSeat(heroGone + window.innerHeight * 0.6);
-      setPark(window.innerHeight);
+      setSeat(heroGone + window.innerHeight * 0.18);
+      setPark(120);
     };
     measure();
     window.addEventListener("resize", measure);
