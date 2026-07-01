@@ -237,7 +237,28 @@ function LogoMorph({ display, accent }: { display: DisplayObject; accent: string
   return (
     <div className="carbide relative h-full w-full rounded-lg p-2.5">
       <div className="panel-inset holo-scan relative grid h-full w-full place-items-center overflow-hidden rounded px-8">
-        {display.type === "logo" && display.src ? (
+        {display.type === "logo" && display.src && display.tint && !raster ? (
+          // Tinted SVG mark: render as a solid brand-colour silhouette (matches
+          // the live CompanyMark) so the colour holds THROUGHOUT the zoom instead
+          // of flashing white before the destination page takes over.
+          <div
+            role="img"
+            aria-label={display.label}
+            className="h-[44%] w-[70%]"
+            style={{
+              backgroundColor: display.tint,
+              filter: `drop-shadow(0 0 22px ${display.tint}80) drop-shadow(0 0 7px ${display.tint}a6)`,
+              maskImage: `url(${display.src})`,
+              WebkitMaskImage: `url(${display.src})`,
+              maskRepeat: "no-repeat",
+              WebkitMaskRepeat: "no-repeat",
+              maskPosition: "center",
+              WebkitMaskPosition: "center",
+              maskSize: "contain",
+              WebkitMaskSize: "contain",
+            }}
+          />
+        ) : display.type === "logo" && display.src ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img
             src={display.src}

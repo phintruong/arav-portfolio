@@ -114,7 +114,8 @@ export const entries: Entry[] = [
     display: {
       type: "model",
       src: "/models/drone.glb",
-      rotation: [0.62, 0.4, -0.32],
+      // Balanced front (pitch) + side (roll) tilt - was over-banked sideways.
+      rotation: [0.45, 0.4, -0.2],
     },
     links: [{ label: "Drone Files", href: "#", kind: "repo" }],
     featured: true,
