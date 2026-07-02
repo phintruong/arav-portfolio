@@ -1,10 +1,38 @@
 "use client";
 
-import { Suspense, useEffect, useMemo } from "react";
+import { Suspense, useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
-import { Canvas } from "@react-three/fiber";
+import { Canvas, useFrame } from "@react-three/fiber";
 import { OrbitControls, ContactShadows, Edges, useGLTF } from "@react-three/drei";
 import type { PlaceholderShape } from "@/lib/types";
+
+type Disposable = { dispose: () => void };
+
+function scheduleIdleTask(
+  task: (deadline?: IdleDeadline) => void,
+  timeout = 700,
+) {
+  if (typeof window === "undefined") return () => {};
+  const win = window as Window & {
+    requestIdleCallback?: (
+      callback: IdleRequestCallback,
+      options?: IdleRequestOptions,
+    ) => number;
+    cancelIdleCallback?: (handle: number) => void;
+  };
+
+  if (win.requestIdleCallback) {
+    const handle = win.requestIdleCallback(task, { timeout });
+    return () => win.cancelIdleCallback?.(handle);
+  }
+
+  const handle = window.setTimeout(() => task(), 16);
+  return () => window.clearTimeout(handle);
+}
+
+export function preloadTurntableModel(src: string) {
+  useGLTF.preload(src);
+}
 
 /**
  * The interactive turntable scene (code-split, mounted only when in view).
@@ -248,14 +276,20 @@ function GLB({
 }) {
   const { scene } = useGLTF(src);
 
-  const { root, offset, norm, disposables } = useMemo(() => {
+  const { root, offset, norm, disposables, edgeMeshes, rotors } = useMemo(() => {
     // Clone so we never mutate drei's cached scene (HMR / multiple mounts).
     // The clone shares the cached geometries, so we must NOT dispose those -
     // only the materials and edge geometries we create here.
     const root = scene.clone(true);
-    const disposables: { dispose: () => void }[] = [];
+    const disposables: Disposable[] = [];
+    const edgeMeshes: THREE.Mesh[] = [];
+    const propellerBlades: THREE.Object3D[] = [];
 
     root.traverse((obj) => {
+      if (/^Propeller Blade-/i.test(obj.name)) {
+        propellerBlades.push(obj);
+      }
+
       const mesh = obj as THREE.Mesh;
       if (!mesh.isMesh || !mesh.geometry) return;
       mesh.castShadow = false;
@@ -272,36 +306,217 @@ function GLB({
         depthWrite: false,
       });
       mesh.material = holo;
-      // bright edge wireframe; threshold keeps only sharp creases so dense CAD
-      // meshes stay readable rather than turning into solid line soup.
-      const edgeGeo = new THREE.EdgesGeometry(
-        mesh.geometry as THREE.BufferGeometry,
-        30,
-      );
-      const edgeMat = new THREE.LineBasicMaterial({
-        color: accent,
-        transparent: true,
-        opacity: 0.85,
-      });
-      mesh.add(new THREE.LineSegments(edgeGeo, edgeMat));
-      disposables.push(holo, edgeGeo, edgeMat);
+      edgeMeshes.push(mesh);
+      disposables.push(holo);
     });
+
+    const rotors = buildRotorPivots(propellerBlades);
 
     // center at origin + normalize the largest dimension to a fixed size
     const box = new THREE.Box3().setFromObject(root);
     const size = box.getSize(new THREE.Vector3());
     const center = box.getCenter(new THREE.Vector3());
     const maxDim = Math.max(size.x, size.y, size.z) || 1;
-    return { root, offset: center, norm: 2.6 / maxDim, disposables };
+    return {
+      root,
+      offset: center,
+      norm: 2.6 / maxDim,
+      disposables,
+      edgeMeshes,
+      rotors,
+    };
   }, [scene, accent]);
+
+  useFrame((_, delta) => {
+    if (rotors.length === 0) return;
+    const spin = delta * 34;
+    rotors.forEach(({ pivot, direction }) => {
+      pivot.rotation.y += spin * direction;
+    });
+  });
 
   // Free the GPU resources we created when this mount goes away (the turntable
   // unmounts on scroll-out / navigation), so contexts don't leak toward loss.
   useEffect(() => () => disposables.forEach((d) => d.dispose()), [disposables]);
 
+  useEffect(() => {
+    let cancelled = false;
+    let cancelTask: (() => void) | null = null;
+    let index = 0;
+
+    const buildEdges = (deadline?: IdleDeadline) => {
+      if (cancelled) return;
+      const startedAt = performance.now();
+
+      while (index < edgeMeshes.length) {
+        const mesh = edgeMeshes[index];
+        index += 1;
+
+        if (mesh.geometry) {
+          // Build CAD edge overlays in short idle slices so a newly loaded
+          // hologram does not pause the scroll-driven gear animation.
+          const edgeGeo = new THREE.EdgesGeometry(
+            mesh.geometry as THREE.BufferGeometry,
+            30,
+          );
+          const edgeMat = new THREE.LineBasicMaterial({
+            color: accent,
+            transparent: true,
+            opacity: 0.85,
+          });
+          mesh.add(new THREE.LineSegments(edgeGeo, edgeMat));
+          disposables.push(edgeGeo, edgeMat);
+        }
+
+        const elapsed = performance.now() - startedAt;
+        const hasBudget = deadline
+          ? deadline.timeRemaining() > 4 || elapsed < 5
+          : elapsed < 6;
+        if (!hasBudget) break;
+      }
+
+      if (index < edgeMeshes.length) {
+        cancelTask = scheduleIdleTask(buildEdges, 700);
+      }
+    };
+
+    cancelTask = scheduleIdleTask(buildEdges, 700);
+
+    return () => {
+      cancelled = true;
+      cancelTask?.();
+    };
+  }, [accent, disposables, edgeMeshes]);
+
   return (
     <group scale={norm * scale}>
       <primitive object={root} position={[-offset.x, -offset.y, -offset.z]} />
+      <DroneRotorOverlays rotors={rotors} offset={offset} accent={accent} />
     </group>
   );
+}
+
+function DroneRotorOverlays({
+  rotors,
+  offset,
+  accent,
+}: {
+  rotors: { direction: number; center: THREE.Vector3 }[];
+  offset: THREE.Vector3;
+  accent: string;
+}) {
+  if (rotors.length === 0) return null;
+
+  return (
+    <>
+      {rotors.map((rotor, i) => (
+        <RotorOverlay
+          key={i}
+          center={rotor.center}
+          offset={offset}
+          direction={rotor.direction}
+          accent={accent}
+        />
+      ))}
+    </>
+  );
+}
+
+function RotorOverlay({
+  center,
+  offset,
+  direction,
+  accent,
+}: {
+  center: THREE.Vector3;
+  offset: THREE.Vector3;
+  direction: number;
+  accent: string;
+}) {
+  const ref = useRef<THREE.Group>(null);
+
+  useFrame((_, delta) => {
+    if (!ref.current) return;
+    ref.current.rotation.y += delta * 42 * direction;
+  });
+
+  return (
+    <group
+      ref={ref}
+      renderOrder={20}
+      position={[
+        center.x - offset.x,
+        center.y - offset.y + 0.006,
+        center.z - offset.z,
+      ]}
+    >
+      <mesh rotation={[Math.PI / 2, 0, 0]}>
+        <ringGeometry args={[0.105, 0.118, 48]} />
+        <meshBasicMaterial
+          color={accent}
+          transparent
+          opacity={0.2}
+          depthWrite={false}
+          depthTest={false}
+        />
+      </mesh>
+      {[
+        { angle: 0, length: 0.24, width: 0.019, opacity: 0.7 },
+        { angle: Math.PI * 0.86, length: 0.18, width: 0.014, opacity: 0.36 },
+        { angle: Math.PI * 1.52, length: 0.14, width: 0.011, opacity: 0.22 },
+      ].map(({ angle, length, width, opacity }) => (
+        <mesh key={angle} rotation={[0, angle, 0]}>
+          <boxGeometry args={[length, 0.004, width]} />
+          <meshBasicMaterial
+            color={accent}
+            transparent
+            opacity={opacity}
+            depthWrite={false}
+            depthTest={false}
+          />
+        </mesh>
+      ))}
+    </group>
+  );
+}
+
+function buildRotorPivots(blades: THREE.Object3D[]) {
+  const groups = new Map<string, THREE.Object3D[]>();
+
+  blades.forEach((blade) => {
+    // The drone model has two blade meshes per motor. Group by quadrant so each
+    // pair spins around a shared hub instead of each blade spinning in place.
+    const x = blade.position.x >= 0 ? "r" : "l";
+    const z = blade.position.z >= 0 ? "f" : "b";
+    const key = `${x}-${z}`;
+    groups.set(key, [...(groups.get(key) ?? []), blade]);
+  });
+
+  return [...groups.values()]
+    .map((rotorBlades) => {
+      const parent = rotorBlades[0]?.parent;
+      if (!parent) return null;
+
+      const center = rotorBlades.reduce(
+        (sum, blade) => sum.add(blade.position),
+        new THREE.Vector3(),
+      ).multiplyScalar(1 / rotorBlades.length);
+
+      const pivot = new THREE.Group();
+      pivot.name = "animated-propeller-pivot";
+      pivot.position.copy(center);
+      parent.add(pivot);
+
+      rotorBlades.forEach((blade) => {
+        blade.position.sub(center);
+        pivot.add(blade);
+      });
+
+      const direction = center.x * center.z >= 0 ? 1 : -1;
+      return { pivot, direction, center };
+    })
+    .filter(
+      (rotor): rotor is { pivot: THREE.Group; direction: number; center: THREE.Vector3 } =>
+        rotor !== null,
+    );
 }

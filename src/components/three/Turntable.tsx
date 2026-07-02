@@ -5,6 +5,45 @@ import { useEffect, useRef, useState } from "react";
 import type { DisplayObject } from "@/lib/types";
 
 const TurntableScene = dynamic(() => import("./TurntableScene"), { ssr: false });
+const prewarmedModels = new Set<string>();
+let scenePrewarmStarted = false;
+
+function scheduleIdle(task: () => void, timeout = 900) {
+  if (typeof window === "undefined") return () => {};
+  const win = window as Window & {
+    requestIdleCallback?: (
+      callback: IdleRequestCallback,
+      options?: IdleRequestOptions,
+    ) => number;
+    cancelIdleCallback?: (handle: number) => void;
+  };
+
+  if (win.requestIdleCallback) {
+    const handle = win.requestIdleCallback(() => task(), { timeout });
+    return () => win.cancelIdleCallback?.(handle);
+  }
+
+  const handle = window.setTimeout(task, Math.min(timeout, 250));
+  return () => window.clearTimeout(handle);
+}
+
+function prewarmTurntable(display: DisplayObject) {
+  const shouldPreloadModel =
+    display.type === "model" && !prewarmedModels.has(display.src);
+
+  if (scenePrewarmStarted && !shouldPreloadModel) return;
+
+  scenePrewarmStarted = true;
+  if (display.type === "model") {
+    prewarmedModels.add(display.src);
+  }
+
+  void import("./TurntableScene").then((module) => {
+    if (display.type === "model") {
+      module.preloadTurntableModel(display.src);
+    }
+  });
+}
 
 /**
  * Consistent showroom display for every entry. 3D shapes/models get the
@@ -25,8 +64,10 @@ export function Turntable({
   className?: string;
 }) {
   const ref = useRef<HTMLDivElement>(null);
+  const cancelDeferredMount = useRef<(() => void) | null>(null);
   const [inView, setInView] = useState(false);
   const [reduced, setReduced] = useState(false);
+  const is3D = display.type === "placeholder" || display.type === "model";
 
   useEffect(() => {
     setReduced(
@@ -35,14 +76,28 @@ export function Turntable({
     const el = ref.current;
     if (!el) return;
     const io = new IntersectionObserver(
-      ([entry]) => setInView(entry.isIntersecting),
-      { rootMargin: "250px" },
+      ([entry]) => {
+        cancelDeferredMount.current?.();
+        if (entry.isIntersecting) {
+          cancelDeferredMount.current = scheduleIdle(() => setInView(true), 500);
+        } else {
+          setInView(false);
+        }
+      },
+      { rootMargin: "1400px 0px" },
     );
     io.observe(el);
-    return () => io.disconnect();
+    return () => {
+      cancelDeferredMount.current?.();
+      io.disconnect();
+    };
   }, []);
 
-  const is3D = display.type === "placeholder" || display.type === "model";
+  useEffect(() => {
+    if (!is3D || reduced) return;
+    return scheduleIdle(() => prewarmTurntable(display), 1200);
+  }, [display, is3D, reduced]);
+
   const mountScene = is3D && (eager || inView) && !reduced;
 
   return (
