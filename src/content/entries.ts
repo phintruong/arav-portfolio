@@ -39,7 +39,7 @@ export const entries: Entry[] = [
   {
     id: "rocket-lab-archimedes",
     kind: "internship",
-    title: "Propulsion Manufacturing Eng. Intern",
+    title: "Propulsion Manufacturing Engineering Intern",
     org: "Rocket Lab",
     location: "Long Beach, CA",
     start: "2026-03",
