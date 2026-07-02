@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   motion,
   useScroll,
@@ -110,6 +110,29 @@ export function ScrollMechanism() {
   const spin = useMotionValue(0);
   const flow = useMotionValue(0);
   const lastScroll = useRef(0);
+  const [pageHeight, setPageHeight] = useState(0);
+  const [viewportHeight, setViewportHeight] = useState(0);
+
+  useEffect(() => {
+    const measure = () => {
+      setPageHeight(document.documentElement.scrollHeight);
+      setViewportHeight(window.innerHeight);
+    };
+    measure();
+    window.addEventListener("resize", measure);
+    const resizeObserver = new ResizeObserver(measure);
+    resizeObserver.observe(document.body);
+    return () => {
+      window.removeEventListener("resize", measure);
+      resizeObserver.disconnect();
+    };
+  }, []);
+
+  const bottomRackY = useTransform(scrollY, (v) => {
+    if (!pageHeight || !viewportHeight) return viewportHeight + 96;
+    return pageHeight - v - 48;
+  });
+
   useAnimationFrame((_, delta) => {
     if (reduce) return;
     const sy = scrollY.get();
@@ -147,7 +170,7 @@ export function ScrollMechanism() {
           </svg>
 
           {/* toothed rack - static guide rail; the teeth scroll 1:1 with the page */}
-          <Rack offset={teethOffset} />
+          <Rack offset={teethOffset} bottomClampY={bottomRackY} />
 
           {/* the gear + piston + turbopump assembly, vertically centred */}
           <svg
@@ -174,7 +197,13 @@ export function ScrollMechanism() {
 /** The toothed rack the page rides. A static guide rail whose tooth strip
  *  scrolls 1:1 with the page (via background offset) so it reads as bolted to
  *  the content, while tiling infinitely so it never runs out on long pages. */
-function Rack({ offset }: { offset: MotionValue<string> }) {
+function Rack({
+  offset,
+  bottomClampY,
+}: {
+  offset: MotionValue<string>;
+  bottomClampY: MotionValue<number>;
+}) {
   return (
     <div
       className="absolute rounded-[2px] border border-[#03050a]"
@@ -202,7 +231,104 @@ function Rack({ offset }: { offset: MotionValue<string> }) {
           boxShadow: "inset 1px 0 0 rgba(0,0,0,0.5)",
         }}
       />
+      <RackEndClamp position="top" />
+      <RackEndClamp position="bottom" y={bottomClampY} />
     </div>
+  );
+}
+
+function RackEndClamp({
+  position,
+  y,
+}: {
+  position: "top" | "bottom";
+  y?: MotionValue<number>;
+}) {
+  const anchorClass = position === "top" ? "top-0" : "top-0";
+  const content = <RackTruss position={position} />;
+
+  if (position === "bottom") {
+    return (
+      <motion.span
+        aria-hidden
+        className={`pointer-events-none absolute left-0 ${anchorClass} z-10 block h-14 w-[178px]`}
+        style={{ y: y ?? 0 }}
+      >
+        {content}
+      </motion.span>
+    );
+  }
+
+  return (
+    <span
+      aria-hidden
+      className={`pointer-events-none absolute left-0 ${anchorClass} z-10 block h-14 w-[178px]`}
+    >
+      {content}
+    </span>
+  );
+}
+
+function RackTruss({ position }: { position: "top" | "bottom" }) {
+  const isBottom = position === "bottom";
+  const topY = isBottom ? 26 : 10;
+  const bottomY = isBottom ? 44 : 28;
+  const capY = isBottom ? 14 : 0;
+  const endY = isBottom ? 20 : 4;
+  const posts = [18, 54, 90, 126, 166];
+  const diagonals = [
+    [18, topY, 54, bottomY],
+    [54, bottomY, 90, topY],
+    [90, topY, 126, bottomY],
+    [126, bottomY, 166, topY],
+  ];
+
+  return (
+    <svg className="h-full w-full overflow-visible" viewBox="-10 0 188 56" fill="none">
+      <rect
+        x={-8}
+        y={capY}
+        width={28}
+        height={38}
+        rx={3}
+        fill="#182235"
+        stroke="#03050a"
+        strokeWidth={1}
+      />
+      <rect
+        x={154}
+        y={endY}
+        width={22}
+        height={30}
+        rx={3}
+        fill="#101825"
+        stroke="#2b3950"
+        strokeWidth={1}
+      />
+
+      <path d={`M 18 ${topY} H 166 M 18 ${bottomY} H 166`} stroke="#40506a" strokeWidth={2.2} strokeLinecap="round" />
+      {posts.map((x) => (
+        <line key={x} x1={x} y1={topY} x2={x} y2={bottomY} stroke="#263247" strokeWidth={1.4} />
+      ))}
+      {diagonals.map(([x1, y1, x2, y2]) => (
+        <line
+          key={`${x1}-${x2}`}
+          x1={x1}
+          y1={y1}
+          x2={x2}
+          y2={y2}
+          stroke="#31415a"
+          strokeWidth={1.5}
+        />
+      ))}
+
+      {[4, 13].map((x) => (
+        <circle key={x} cx={x} cy={isBottom ? 34 : 18} r={1.7} fill="#71839d" stroke="#020409" strokeWidth={0.6} />
+      ))}
+      {[162, 170].map((x) => (
+        <circle key={x} cx={x} cy={isBottom ? 35 : 19} r={1.6} fill="#71839d" stroke="#020409" strokeWidth={0.6} />
+      ))}
+    </svg>
   );
 }
 
