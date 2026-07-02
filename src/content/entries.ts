@@ -118,11 +118,12 @@ export const entries: Entry[] = [
     ],
     accent: "#34d6be",
     // Dimetric-style CAD view: 2:1-ish pitch with a clean 45deg yaw and no roll.
-    // Negative pitch puts the opposite diagonal corner in the lower position.
+    // Yaw is flipped 180deg so the drone initially faces the viewer.
+    // Positive pitch puts the opposite diagonal corner in the lower position.
     display: {
       type: "model",
       src: "/models/drone.glb",
-      rotation: [-0.464, 0.785, 0],
+      rotation: [0.464, 3.927, 0],
     },
     links: [{ label: "Drone Files", href: "#", kind: "repo" }],
     featured: true,
