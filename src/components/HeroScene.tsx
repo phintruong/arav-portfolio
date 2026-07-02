@@ -13,15 +13,15 @@ import type { Group } from "three";
 export default function HeroScene({ accent = "#4cc2ff" }: { accent?: string }) {
   return (
     <Canvas
-      dpr={[1, 2]}
+      dpr={[1, 1.5]}
       camera={{ position: [0, 0, 6.5], fov: 45 }}
-      gl={{ alpha: true, antialias: true }}
+      gl={{ alpha: true, antialias: false, powerPreference: "high-performance" }}
       className="!absolute inset-0"
     >
       <ambientLight intensity={0.6} />
       <directionalLight position={[5, 5, 5]} intensity={2} />
       <pointLight position={[-5, -2, -3]} intensity={24} color={accent} distance={32} />
-      <Stars radius={60} depth={36} count={2600} factor={4.5} saturation={0} fade speed={0.6} />
+      <Stars radius={60} depth={36} count={1200} factor={4.5} saturation={0} fade speed={0.45} />
       <Core accent={accent} />
     </Canvas>
   );
@@ -51,15 +51,15 @@ function Core({ accent }: { accent: string }) {
 
       {/* orbital rings */}
       <mesh rotation={[Math.PI / 2.3, 0, 0]}>
-        <torusGeometry args={[2.75, 0.02, 10, 160]} />
+        <torusGeometry args={[2.75, 0.02, 8, 96]} />
         <meshBasicMaterial color={accent} />
       </mesh>
       <mesh rotation={[Math.PI / 2.75, 0.6, 0.3]}>
-        <torusGeometry args={[3.15, 0.016, 10, 160]} />
+        <torusGeometry args={[3.15, 0.016, 8, 96]} />
         <meshBasicMaterial color={accent} transparent opacity={0.6} />
       </mesh>
       <mesh rotation={[Math.PI / 2.1, -0.5, -0.4]}>
-        <torusGeometry args={[3.55, 0.01, 10, 160]} />
+        <torusGeometry args={[3.55, 0.01, 8, 96]} />
         <meshBasicMaterial color="#9bd9ff" transparent opacity={0.4} />
       </mesh>
     </group>

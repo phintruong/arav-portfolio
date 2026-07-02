@@ -5,7 +5,6 @@ import { useEffect, useRef, useState } from "react";
 import type { DisplayObject } from "@/lib/types";
 
 const TurntableScene = dynamic(() => import("./TurntableScene"), { ssr: false });
-const prewarmedModels = new Set<string>();
 let scenePrewarmStarted = false;
 
 function scheduleIdle(task: () => void, timeout = 900) {
@@ -27,22 +26,10 @@ function scheduleIdle(task: () => void, timeout = 900) {
   return () => window.clearTimeout(handle);
 }
 
-function prewarmTurntable(display: DisplayObject) {
-  const shouldPreloadModel =
-    display.type === "model" && !prewarmedModels.has(display.src);
-
-  if (scenePrewarmStarted && !shouldPreloadModel) return;
-
+function prewarmTurntable() {
+  if (scenePrewarmStarted) return;
   scenePrewarmStarted = true;
-  if (display.type === "model") {
-    prewarmedModels.add(display.src);
-  }
-
-  void import("./TurntableScene").then((module) => {
-    if (display.type === "model") {
-      module.preloadTurntableModel(display.src);
-    }
-  });
+  void import("./TurntableScene");
 }
 
 /**
@@ -79,12 +66,12 @@ export function Turntable({
       ([entry]) => {
         cancelDeferredMount.current?.();
         if (entry.isIntersecting) {
-          cancelDeferredMount.current = scheduleIdle(() => setInView(true), 500);
+          cancelDeferredMount.current = scheduleIdle(() => setInView(true), 280);
         } else {
           setInView(false);
         }
       },
-      { rootMargin: "1400px 0px" },
+      { rootMargin: "480px 0px" },
     );
     io.observe(el);
     return () => {
@@ -95,8 +82,8 @@ export function Turntable({
 
   useEffect(() => {
     if (!is3D || reduced) return;
-    return scheduleIdle(() => prewarmTurntable(display), 1200);
-  }, [display, is3D, reduced]);
+    return scheduleIdle(prewarmTurntable, 2200);
+  }, [is3D, reduced]);
 
   const mountScene = is3D && (eager || inView) && !reduced;
 

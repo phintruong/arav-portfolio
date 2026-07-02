@@ -30,10 +30,6 @@ function scheduleIdleTask(
   return () => window.clearTimeout(handle);
 }
 
-export function preloadTurntableModel(src: string) {
-  useGLTF.preload(src);
-}
-
 /**
  * The interactive turntable scene (code-split, mounted only when in view).
  * The object is rendered as a holographic projection - translucent + emissive
@@ -60,9 +56,9 @@ export default function TurntableScene({
     src && modelRotation ? modelRotation : [0.12, 0.4, 0];
   return (
     <Canvas
-      dpr={[1, 2]}
+      dpr={[1, 1.5]}
       camera={{ position: [0.4, 0.7, 4.4], fov: 42 }}
-      gl={{ antialias: true, alpha: true }}
+      gl={{ antialias: false, alpha: true, powerPreference: "high-performance" }}
       className="!absolute inset-0"
     >
       <ambientLight intensity={0.35} />
@@ -84,7 +80,7 @@ export default function TurntableScene({
           scale={9}
           blur={3}
           far={3.5}
-          resolution={512}
+          resolution={256}
           color={accent}
         />
       </Suspense>
@@ -342,6 +338,7 @@ function GLB({
   useEffect(() => {
     let cancelled = false;
     let cancelTask: (() => void) | null = null;
+    let delayHandle: number | null = null;
     let index = 0;
 
     const buildEdges = (deadline?: IdleDeadline) => {
@@ -380,10 +377,15 @@ function GLB({
       }
     };
 
-    cancelTask = scheduleIdleTask(buildEdges, 700);
+    delayHandle = window.setTimeout(() => {
+      if (!cancelled) {
+        cancelTask = scheduleIdleTask(buildEdges, 1600);
+      }
+    }, 900);
 
     return () => {
       cancelled = true;
+      if (delayHandle !== null) window.clearTimeout(delayHandle);
       cancelTask?.();
     };
   }, [accent, disposables, edgeMeshes]);

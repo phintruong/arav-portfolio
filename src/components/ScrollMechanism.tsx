@@ -95,6 +95,21 @@ const turboPoint = (dx: number, dy: number) => ({
 });
 
 export function ScrollMechanism() {
+  const [enabled, setEnabled] = useState(false);
+
+  useEffect(() => {
+    const media = window.matchMedia("(min-width: 1536px)");
+    const update = () => setEnabled(media.matches);
+    update();
+    media.addEventListener("change", update);
+    return () => media.removeEventListener("change", update);
+  }, []);
+
+  if (!enabled) return null;
+  return <ScrollMechanismAssembly />;
+}
+
+function ScrollMechanismAssembly() {
   const reduce = useReducedMotion();
   const { scrollY } = useScroll();
   const { gated, seat, entryY } = useHeroHandoff();

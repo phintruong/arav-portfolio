@@ -8,15 +8,38 @@ const HeroScene = dynamic(() => import("./HeroScene"), { ssr: false });
 
 export function Hero() {
   const [reduced, setReduced] = useState(false);
+  const [sceneReady, setSceneReady] = useState(false);
+
   useEffect(() => {
-    setReduced(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+    setReduced(media.matches);
+
+    if (media.matches) return;
+
+    const win = window as Window & {
+      requestIdleCallback?: (
+        callback: IdleRequestCallback,
+        options?: IdleRequestOptions,
+      ) => number;
+      cancelIdleCallback?: (handle: number) => void;
+    };
+
+    if (win.requestIdleCallback) {
+      const handle = win.requestIdleCallback(() => setSceneReady(true), {
+        timeout: 900,
+      });
+      return () => win.cancelIdleCallback?.(handle);
+    }
+
+    const handle = window.setTimeout(() => setSceneReady(true), 350);
+    return () => window.clearTimeout(handle);
   }, []);
 
   return (
     <section id="hero" className="relative flex min-h-[92vh] items-center justify-center overflow-hidden">
       {/* 3D centerpiece (or static fallback) */}
       <div className="absolute inset-0">
-        {reduced ? <StaticCore /> : <HeroScene />}
+        {sceneReady && !reduced ? <HeroScene /> : <StaticCore />}
       </div>
 
       {/* legibility vignette */}

@@ -10,6 +10,7 @@ import {
   ArrowUpRight,
   type LucideIcon,
 } from "lucide-react";
+import type { CSSProperties } from "react";
 import type { Entry, EntryKind, EntryLink, LinkKind } from "@/lib/types";
 import { KIND_LABEL } from "@/lib/types";
 import { formatRange } from "@/lib/content";
@@ -55,7 +56,18 @@ export function EntryCard({ entry, flip = false }: { entry: Entry; flip?: boolea
   );
 
   return (
-    <article id={entry.id} data-entry data-entry-id={entry.id} className="scroll-mt-28">
+    <article
+      id={entry.id}
+      data-entry
+      data-entry-id={entry.id}
+      className="scroll-mt-28"
+      style={
+        {
+          contentVisibility: "auto",
+          containIntrinsicSize: "760px",
+        } as CSSProperties
+      }
+    >
       <div className="grid items-center gap-8 md:grid-cols-2 md:gap-14">
         {/* ── text column ── */}
         <div className={flip ? "md:order-2" : "md:order-1"}>
