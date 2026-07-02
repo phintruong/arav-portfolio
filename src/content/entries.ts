@@ -22,10 +22,9 @@ export const entries: Entry[] = [
     ],
     tags: ["Build Engineering", "Manufacturing", "Starship"],
     specs: [
-      { label: "Team", value: "Starship Subassembly Build" },
-      { label: "Location", value: "Starbase, TX" },
-      { label: "Starts", value: "Aug 2026" },
-      { label: "Status", value: "Incoming" },
+      { label: "Team", value: "Starship Subassembly" },
+      { label: "Focus", value: "TBD" },
+      { label: "Major Projects", value: "TBD" },
     ],
     // White tint drives the kind badge to white (matching the white SpaceX
     // wordmark); the raster logo itself renders via screen-blend, unaffected.
