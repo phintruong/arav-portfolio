@@ -128,8 +128,8 @@ export function ScrollMechanism() {
       style={{ width: "calc((100vw - 1184px) / 2)" }}
     >
       <div
-        className="relative mx-auto h-full"
-        style={{ width: AW, transform: `translateX(19px)` }}
+        className="absolute right-0 top-0 h-full"
+        style={{ width: AW }}
       >
         {/* home handoff wrapper - mounted below the hero, then scrolled into view */}
         <motion.div className="absolute inset-0" style={{ y: entryY }}>
@@ -159,6 +159,7 @@ export function ScrollMechanism() {
             fill="none"
             overflow="visible"
           >
+            <SupplyLines flow={flow} />
             <FuelLines flow={flow} />
             <Drive cx={PINION_X} cy={PINION_TOP_Y} theta={THETA_TOP} gearDeg={gearDeg} a={aTop} />
             <Drive cx={PINION_X} cy={PINION_BOT_Y} theta={THETA_BOT} gearDeg={gearDeg} a={aBot} />
@@ -213,25 +214,36 @@ function FixedMounts() {
 
   return (
     <g>
+      <RightEdgeAnchor />
+
       {/* background datum rails: faint, fixed structure behind the machine */}
       <rect
-        x={28}
+        x={74}
         y={8}
-        width={119}
+        width={122}
         height={544}
         rx={7}
         fill="#05080d"
         stroke="#182235"
         strokeWidth={0.8}
-        opacity={0.42}
+        opacity={0.34}
       />
-      <line x1={38} y1={18} x2={38} y2={542} stroke="#263247" strokeWidth={1.2} />
-      <line x1={136} y1={18} x2={136} y2={542} stroke="#263247" strokeWidth={1.2} />
+      <line x1={136} y1={18} x2={136} y2={542} stroke="#263247" strokeWidth={1.1} />
+      <line x1={154} y1={18} x2={154} y2={542} stroke="#263247" strokeWidth={1.1} />
       {[34, 124, 214, 346, 436, 526].map((y) => (
         <g key={y}>
-          <line x1={31} y1={y} x2={144} y2={y} stroke="#141d2b" strokeWidth={3} />
-          <Bolt x={38} y={y} r={1.7} />
-          <Bolt x={136} y={y} r={1.7} />
+          <line x1={96} y1={y} x2={194} y2={y} stroke="#141d2b" strokeWidth={2.4} />
+          <Bolt x={150} y={y} r={1.6} />
+          <Bolt x={166} y={y} r={1.6} />
+        </g>
+      ))}
+
+      {[PINION_TOP_Y, TURBO.y, PINION_BOT_Y].map((y) => (
+        <g key={y}>
+          <rect x={138} y={y - 5} width={70} height={10} rx={2} fill="#101825" stroke="#2b3950" strokeWidth={0.8} />
+          <line x1={142} y1={y} x2={208} y2={y} stroke="#42526a" strokeWidth={1.1} />
+          <Bolt x={150} y={y} r={1.5} />
+          <Bolt x={166} y={y} r={1.5} />
         </g>
       ))}
 
@@ -273,27 +285,68 @@ function FixedMounts() {
   );
 }
 
+function RightEdgeAnchor() {
+  return (
+    <g>
+      <rect
+        x={150}
+        y={-36}
+        width={74}
+        height={AH + 72}
+        rx={4}
+        fill="#070b11"
+        stroke="#25344b"
+        strokeWidth={1.1}
+      />
+      <rect
+        x={158}
+        y={-28}
+        width={17}
+        height={AH + 56}
+        rx={2}
+        fill="#111827"
+        stroke="#40506a"
+        strokeWidth={0.8}
+      />
+      {[-10, 70, 150, 230, 330, 410, 490, 570].map((y) => (
+        <g key={y}>
+          <line x1={150} y1={y} x2={224} y2={y} stroke="#151f2f" strokeWidth={3} />
+          <Bolt x={162} y={y} r={1.6} />
+        </g>
+      ))}
+      <text
+        x={181}
+        y={22}
+        fill="#56627a"
+        fontSize={6}
+        letterSpacing={1.5}
+        transform="rotate(90 181 22)"
+      >
+        BULKHEAD
+      </text>
+    </g>
+  );
+}
+
 function DriveMount({ cy, theta }: { cy: number; theta: number }) {
   return (
     <g transform={`translate(${PINION_X} ${cy})`}>
-      {/* pinion bearing block, bolted to the background plate */}
+      {/* pinion bearing block, kept quiet so the rack mesh stays readable */}
       <rect
-        x={-34}
-        y={-40}
-        width={76}
-        height={80}
+        x={-25}
+        y={-37}
+        width={68}
+        height={74}
         rx={8}
         fill={MOUNT}
         stroke={MOUNT_EDGE}
         strokeWidth={1.1}
+        opacity={0.72}
       />
-      <circle r={R + 10} fill="#070b11" stroke="#1f2a3b" strokeWidth={1.4} />
-      <circle r={R + 3} fill="none" stroke="#34445c" strokeWidth={0.8} strokeDasharray="2 4" />
+      <circle r={R + 8} fill="#070b11" stroke="#1f2a3b" strokeWidth={1} opacity={0.72} />
       {[
-        [-24, -29],
-        [31, -29],
-        [-24, 29],
-        [31, 29],
+        [34, -27],
+        [34, 27],
       ].map(([x, y]) => (
         <Bolt key={`${x}-${y}`} x={x} y={y} />
       ))}
@@ -411,6 +464,36 @@ function Drive({
 
       {/* crank pin (sits on the gear, anchors the rod) */}
       <motion.circle cx={crankX} cy={crankY} r={3.6} fill="#2b3647" stroke={STEEL} strokeWidth={1.2} />
+    </g>
+  );
+}
+
+/** Supply plumbing enters from the right-side bulkhead and feeds the turbine. */
+function SupplyLines({ flow }: { flow: MotionValue<number> }) {
+  const inletY = TURBO.y - TURBO_HALF - 18;
+  const sideY = TURBO.y - 18;
+  const inlet = `M ${AW + 48} ${inletY - 13} H ${TURBO.x + 28} C ${TURBO.x + 15} ${inletY - 13}, ${TURBO.x + 13} ${inletY}, ${TURBO.x} ${inletY}`;
+  const side = `M ${AW + 42} ${sideY + 2} H ${TURBO.x + 52} C ${TURBO.x + 39} ${sideY + 2}, ${TURBO.x + 39} ${sideY + 16}, ${TURBO.x + 30} ${sideY + 22}`;
+
+  return (
+    <g>
+      {[inlet, side].map((d, i) => (
+        <g key={i}>
+          <path d={d} stroke="#172230" strokeWidth={6.5} strokeLinecap="round" />
+          <path d={d} stroke="#2a3650" strokeWidth={4} strokeLinecap="round" />
+          <motion.path
+            d={d}
+            stroke={ACCENT}
+            strokeWidth={1.8}
+            strokeLinecap="round"
+            opacity={0.72}
+            strokeDasharray="3 8"
+            style={{ strokeDashoffset: flow }}
+          />
+        </g>
+      ))}
+      <circle cx={TURBO.x} cy={inletY} r={3.4} fill="#11161d" stroke={ACCENT} strokeWidth={0.8} />
+      <circle cx={TURBO.x + 30} cy={sideY + 22} r={3} fill="#11161d" stroke={ACCENT} strokeWidth={0.75} />
     </g>
   );
 }
