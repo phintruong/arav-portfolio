@@ -54,7 +54,7 @@ export const entries: Entry[] = [
     ],
     tags: ["Propulsion", "NX", "ANSYS FEA", "DED/PBF", "CNC", "GD&T"],
     specs: [
-      { label: "Teams", value: "Thrust Chamber Assembly · Tool Design" },
+      { label: "Teams", value: "Archimedes Thrust Chamber Assembly · Tool Design" },
       { label: "Engine", value: "Archimedes CH4-LOx" },
       { label: "Lead Time", value: "−67%" },
       { label: "Methods", value: "DED/PBF · CNC · CMM" },
