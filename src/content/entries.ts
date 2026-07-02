@@ -117,13 +117,12 @@ export const entries: Entry[] = [
       { label: "Status", value: "Ongoing" },
     ],
     accent: "#34d6be",
-    // Tilt so the FRONT-right corner dips lowest (was back-right), pitched a
-    // touch steeper than before. Tuned live against the model.
+    // Dimetric-style CAD view: 2:1-ish pitch with a clean 45deg yaw and no roll.
+    // Negative pitch puts the opposite diagonal corner in the lower position.
     display: {
       type: "model",
       src: "/models/drone.glb",
-      // Balanced front (pitch) + side (roll) tilt - was over-banked sideways.
-      rotation: [0.45, 0.4, -0.2],
+      rotation: [-0.464, 0.785, 0],
     },
     links: [{ label: "Drone Files", href: "#", kind: "repo" }],
     featured: true,
