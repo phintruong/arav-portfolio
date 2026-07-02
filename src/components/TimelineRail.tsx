@@ -58,16 +58,18 @@ export function TimelineRail({ nodes }: { nodes: RailNode[] }) {
       className="fixed left-6 top-1/2 z-30 hidden lg:block xl:left-10"
     >
     <aside className="relative h-[60vh] max-h-[560px] w-48 -translate-y-1/2">
+      <TimelineProjectors />
+
       {/* header */}
-      <p className="absolute -top-7 left-0 font-mono text-[9px] uppercase tracking-[0.35em] text-faint">
+      <p className="absolute -top-8 left-12 font-mono text-[9px] uppercase tracking-[0.35em] text-faint">
         ◦ Timeline
       </p>
 
       {/* track */}
       <div className="absolute left-0 top-0 h-full w-px bg-line" />
       <div
-        className="absolute left-0 top-0 w-px bg-accent transition-[height] duration-500 ease-out"
-        style={{ height: `${fill}%`, boxShadow: "0 0 8px var(--color-accent)" }}
+        className="absolute bottom-0 left-0 w-px bg-accent transition-[height] duration-500 ease-out"
+        style={{ height: `${100 - fill}%`, boxShadow: "0 0 8px var(--color-accent)" }}
       />
       {/* progress marker (delta) */}
       <div
@@ -75,7 +77,7 @@ export function TimelineRail({ nodes }: { nodes: RailNode[] }) {
         style={{ top: `${fill}%` }}
       >
         <svg width="11" height="11" viewBox="0 0 11 11" className="-translate-y-1/2">
-          <path d="M5.5 0 L11 9 L5.5 6.5 L0 9 Z" fill="var(--color-accent)" />
+          <path d="M5.5 11 L11 2 L5.5 4.5 L0 2 Z" fill="var(--color-accent)" />
         </svg>
       </div>
 
@@ -83,7 +85,7 @@ export function TimelineRail({ nodes }: { nodes: RailNode[] }) {
       {nodes.map((n, i) => {
         const top = nodes.length > 1 ? (i / (nodes.length - 1)) * 100 : 0;
         const isActive = i === active;
-        const isPast = i <= active;
+        const isLit = i >= active;
         return (
           <button
             key={n.id}
@@ -95,7 +97,7 @@ export function TimelineRail({ nodes }: { nodes: RailNode[] }) {
             <span
               className="-ml-[3.5px] block h-2 w-2 rotate-45 border transition-all duration-300"
               style={{
-                borderColor: isPast ? "var(--color-accent)" : "var(--color-faint)",
+                borderColor: isLit ? "var(--color-accent)" : "var(--color-faint)",
                 background: isActive ? "var(--color-accent)" : "transparent",
                 boxShadow: isActive ? "0 0 10px var(--color-accent)" : "none",
               }}
@@ -121,5 +123,55 @@ export function TimelineRail({ nodes }: { nodes: RailNode[] }) {
       })}
     </aside>
     </motion.div>
+  );
+}
+
+function TimelineProjectors() {
+  return (
+    <div
+      aria-hidden
+      className="pointer-events-none absolute -bottom-32 -left-[72px] -top-32 z-0 w-36"
+    >
+      <div className="absolute bottom-28 left-[71px] top-28 w-[38px] bg-accent/10 blur-xl" />
+      <div className="absolute bottom-28 left-[71px] top-28 w-px bg-accent/25 shadow-[0_0_18px_rgba(76,194,255,0.4)]" />
+      <ProjectorPad side="top" />
+      <ProjectorPad side="bottom" />
+    </div>
+  );
+}
+
+function ProjectorPad({ side }: { side: "top" | "bottom" }) {
+  return (
+    <div
+      className={`absolute left-4 h-28 w-28 ${side === "top" ? "top-0 rotate-180" : "bottom-0"}`}
+    >
+      <svg viewBox="0 0 96 96" className="h-full w-full overflow-visible">
+        <path d="M48 18 L9 70 L87 70 Z" fill="var(--color-accent)" opacity="0.08" />
+        <path d="M48 18 L25 69 L71 69 Z" fill="var(--color-accent)" opacity="0.12" />
+        <path d="M48 18 L42 69 L54 69 Z" fill="var(--color-accent)" opacity="0.2" />
+        {[20, 32, 48, 64, 76].map((x) => (
+          <line
+            key={x}
+            x1="48"
+            y1="24"
+            x2={x}
+            y2="67"
+            stroke="var(--color-accent)"
+            strokeWidth="0.7"
+            opacity={x === 48 ? 0.55 : 0.22}
+          />
+        ))}
+        <ellipse cx="48" cy="73" rx="42" ry="11" fill="#05080d" opacity="0.92" />
+        <ellipse cx="48" cy="69" rx="38" ry="12" fill="#0b121b" stroke="#223047" strokeWidth="1.2" />
+        <ellipse cx="48" cy="65" rx="29" ry="8" fill="#101825" stroke="var(--color-accent)" strokeWidth="0.9" opacity="0.9" />
+        <ellipse cx="48" cy="63" rx="18" ry="4.6" fill="var(--color-accent)" opacity="0.3" />
+        <ellipse cx="48" cy="62" rx="9" ry="2.8" fill="var(--color-accent)" opacity="0.8" />
+        {[24, 36, 60, 72].map((x) => (
+          <circle key={x} cx={x} cy="68" r="2" fill="var(--color-accent)" opacity="0.75" />
+        ))}
+        <path d="M15 75 H81 L74 83 H22 Z" fill="#111827" stroke="#2d3b53" strokeWidth="1" />
+        <path d="M26 83 H70 L64 89 H32 Z" fill="#080d15" stroke="#223047" strokeWidth="0.9" />
+      </svg>
+    </div>
   );
 }

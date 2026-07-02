@@ -577,11 +577,11 @@ function Drive({
         {teeth.map((_, i) => (
           <rect
             key={i}
-            x={-1.7}
+            x={-2.8}
             y={-(R + TOOTH)}
-            width={3.4}
+            width={5.6}
             height={TOOTH * 2}
-            rx={0.9}
+            rx={1.2}
             fill={STEEL_DIM}
             transform={`rotate(${(i * 360) / TEETH})`}
           />
@@ -602,7 +602,7 @@ function Drive({
 
 /** Supply plumbing enters from the right-side bulkhead and feeds the turbine. */
 function SupplyLines({ flow }: { flow: MotionValue<number> }) {
-  const inletPort = turboPoint(0, -TURBO_BASE_HALF - 18);
+  const inletPort = turboPoint(0, -TURBO_BASE_HALF + 4);
   const sidePort = turboPoint(30, 4);
   const inlet = `M ${AW + 48} ${inletPort.y - 13} H ${inletPort.x + 42} C ${inletPort.x + 20} ${inletPort.y - 13}, ${inletPort.x + 18} ${inletPort.y}, ${inletPort.x} ${inletPort.y}`;
   const side = `M ${AW + 42} ${sidePort.y - 20} H ${sidePort.x + 34} C ${sidePort.x + 18} ${sidePort.y - 20}, ${sidePort.x + 16} ${sidePort.y - 6}, ${sidePort.x} ${sidePort.y}`;
@@ -611,14 +611,14 @@ function SupplyLines({ flow }: { flow: MotionValue<number> }) {
     <g>
       {[inlet, side].map((d, i) => (
         <g key={i}>
-          <path d={d} stroke="#172230" strokeWidth={6.5} strokeLinecap="round" />
-          <path d={d} stroke="#2a3650" strokeWidth={4} strokeLinecap="round" />
+          <path d={d} stroke="#172230" strokeWidth={i === 0 ? 19.5 : 6.5} strokeLinecap="round" />
+          <path d={d} stroke="#2a3650" strokeWidth={i === 0 ? 12 : 4} strokeLinecap="round" />
           <motion.path
             d={d}
             stroke={ACCENT}
-            strokeWidth={1.8}
+            strokeWidth={i === 0 ? 5.4 : 1.8}
             strokeLinecap="round"
-            opacity={0.72}
+            opacity={i === 0 ? 0.58 : 0.72}
             strokeDasharray="3 8"
             style={{ strokeDashoffset: flow }}
           />
@@ -735,15 +735,23 @@ function Turbopump({ spin }: { spin: MotionValue<number> }) {
 
       {/* nose cone and intake fan */}
       <path
-        d={`M ${x} ${top - 35}
-            C ${x - 16} ${top - 10}, ${x - 18} ${top + 12}, ${x} ${top + 22}
-            C ${x + 18} ${top + 12}, ${x + 16} ${top - 10}, ${x} ${top - 35}
+        d={`M ${x} ${top - 14}
+            C ${x - 8} ${top + 1}, ${x - 9} ${top + 21}, ${x - 4.8} ${fanY + 0.8}
+            C ${x - 2.4} ${fanY + 3}, ${x + 2.4} ${fanY + 3}, ${x + 4.8} ${fanY + 0.8}
+            C ${x + 9} ${top + 21}, ${x + 8} ${top + 1}, ${x} ${top - 14}
             Z`}
         fill="#1b2433"
         stroke={STEEL}
         strokeWidth={1}
       />
-      <path d={`M ${x} ${top - 30} C ${x + 8} ${top - 8}, ${x + 6} ${top + 9}, ${x} ${top + 18}`} stroke={ACCENT} strokeWidth={0.7} opacity={0.38} />
+      <path
+        d={`M ${x} ${top - 10}
+            C ${x + 4} ${top + 6}, ${x + 3} ${top + 20}, ${x} ${top + 26}
+            C ${x - 2.4} ${top + 32}, ${x - 2.2} ${fanY - 1}, ${x} ${fanY + 1.8}`}
+        stroke={ACCENT}
+        strokeWidth={0.7}
+        opacity={0.38}
+      />
       <g transform={`translate(${x} ${fanY})`}>
         <ellipse rx={38} ry={10} fill="#0b121b" stroke={MOUNT_EDGE} strokeWidth={1.1} />
         <HorizontalRotor spin={spin} count={13} rx={31} ry={5.4} length={8.5} strokeWidth={1.35} />
