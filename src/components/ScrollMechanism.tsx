@@ -72,7 +72,7 @@ const THETA_TOP = -34; // piston axis: up-and-out
 const THETA_BOT = 34; // piston axis: down-and-out
 
 const TURBO = { x: 88, y: AH / 2 }; // vertical volute, centred between the pistons
-const TURBO_SCALE = 1.35;
+const TURBO_SCALE = 1.25;
 const TURBO_BASE_HALF = 88; // unscaled half body height
 const BULKHEAD_X = 162; // right structure continues mostly offscreen
 
@@ -189,10 +189,10 @@ export function ScrollMechanism() {
             overflow="visible"
           >
             <SupplyLines flow={flow} />
-            <FuelLines flow={flow} />
             <Drive cx={PINION_X} cy={PINION_TOP_Y} theta={THETA_TOP} gearDeg={gearDeg} a={aTop} />
             <Drive cx={PINION_X} cy={PINION_BOT_Y} theta={THETA_BOT} gearDeg={gearDeg} a={aBot} />
             <Turbopump spin={spin} />
+            <FuelLines flow={flow} />
           </svg>
         </motion.div>
       </div>
@@ -640,11 +640,14 @@ function FuelLines({ flow }: { flow: MotionValue<number> }) {
   const bot = headPoint(PINION_BOT_Y, THETA_BOT);
   const outUp = turboPoint(-10, TURBO_BASE_HALF + 12); // bottom-left port -> up
   const outDn = turboPoint(10, TURBO_BASE_HALF + 12); // bottom-right port -> down
+  const topLineX = TURBO.x - 70;
 
   // both authored outlet -> head, so a decreasing dash offset marches outward.
   const lines = [
-    // up to the top piston: leaves the bottom, hugs the left of the body, climbs
-    `M ${outUp.x} ${outUp.y} C ${TURBO.x - 48} ${TURBO.y + 72}, ${top.x - 34} ${top.y + 150}, ${top.x} ${top.y}`,
+    // up to the top piston: leaves the bottom, loops outside the pump body, climbs
+    `M ${outUp.x} ${outUp.y}
+      C ${TURBO.x - 44} ${outUp.y - 8}, ${topLineX} ${TURBO.y + 116}, ${topLineX} ${TURBO.y + 34}
+      C ${topLineX} ${TURBO.y - 78}, ${top.x - 62} ${top.y + 84}, ${top.x} ${top.y}`,
     // down to the bottom piston
     `M ${outDn.x} ${outDn.y} C ${TURBO.x + 34} ${TURBO.y + 168}, ${bot.x + 20} ${bot.y - 120}, ${bot.x} ${bot.y}`,
   ];
@@ -751,12 +754,17 @@ function Turbopump({ spin }: { spin: MotionValue<number> }) {
       {compressorRows.map((_, i) => {
         const yy = top + 61 + i * 8.2;
         const rx = 25 - i * 0.9;
+        const rotor = i % 2 === 0;
         return (
-          <g key={i}>
-            <ellipse cx={x} cy={yy} rx={rx} ry={3.8} fill="#101825" stroke={STEEL_DIM} strokeWidth={0.8} />
-            <path d={`M ${x - rx + 3} ${yy + 1.8} L ${x + rx - 3} ${yy - 2}`} stroke={STEEL} strokeWidth={0.75} opacity={0.42} />
-            <path d={`M ${x - rx + 8} ${yy - 2.2} L ${x + rx - 8} ${yy + 1.5}`} stroke={ACCENT} strokeWidth={0.55} opacity={0.58} />
-          </g>
+          <CompressorStage
+            key={i}
+            spin={spin}
+            x={x}
+            y={yy}
+            rx={rx}
+            rotor={rotor}
+            index={i}
+          />
         );
       })}
 
@@ -787,11 +795,17 @@ function Turbopump({ spin }: { spin: MotionValue<number> }) {
       {turbineRows.map((_, i) => {
         const yy = bottom - 70 + i * 9.2;
         const rx = 21 - i * 1.15;
+        const rotor = i % 2 === 0;
         return (
-          <g key={i}>
-            <ellipse cx={x} cy={yy} rx={rx} ry={3.6} fill="#111722" stroke={STEEL_DIM} strokeWidth={0.75} />
-            <path d={`M ${x - rx + 3} ${yy - 2} L ${x + rx - 3} ${yy + 2}`} stroke={ACCENT} strokeWidth={0.65} opacity={0.54} />
-          </g>
+          <CompressorStage
+            key={i}
+            spin={spin}
+            x={x}
+            y={yy}
+            rx={rx}
+            rotor={rotor}
+            index={i + 16}
+          />
         );
       })}
       <g transform={`translate(${x} ${bottom - 32})`}>
@@ -799,19 +813,24 @@ function Turbopump({ spin }: { spin: MotionValue<number> }) {
         <ellipse rx={7} ry={3.4} fill="#172236" stroke={STEEL} strokeWidth={0.7} />
       </g>
 
-      {/* exhaust cone */}
+      {/* pump discharge collector */}
       <path
-        d={`M ${x - 19} ${bottom - 12}
-            L ${x + 19} ${bottom - 12}
-            L ${x + 13} ${bottom + 25}
-            L ${x} ${bottom + 46}
-            L ${x - 13} ${bottom + 25}
+        d={`M ${x - 20} ${bottom - 10}
+            L ${x + 20} ${bottom - 10}
+            L ${x + 16} ${baseManifoldY - 9}
+            L ${x - 16} ${baseManifoldY - 9}
             Z`}
-        fill="#1b2433"
-        stroke={STEEL}
-        strokeWidth={1}
+        fill="#111722"
+        stroke={STEEL_DIM}
+        strokeWidth={0.9}
       />
-      <path d={`M ${x} ${bottom - 8} L ${x} ${bottom + 39}`} stroke={ACCENT} strokeWidth={0.6} opacity={0.36} />
+      <path
+        d={`M ${x - 9} ${bottom - 2} C ${x - 9} ${bottom + 10}, ${x - 11} ${baseManifoldY - 13}, ${x - 10} ${baseManifoldY - 8}
+            M ${x + 9} ${bottom - 2} C ${x + 9} ${bottom + 10}, ${x + 11} ${baseManifoldY - 13}, ${x + 10} ${baseManifoldY - 8}`}
+        stroke={ACCENT}
+        strokeWidth={0.8}
+        opacity={0.42}
+      />
 
       {/* bottom discharge manifold + outlet nozzles (fuel lines attach) */}
       <rect
@@ -838,6 +857,7 @@ function HorizontalRotor({
   ry,
   length,
   strokeWidth,
+  pitch = -1,
 }: {
   spin: MotionValue<number>;
   count: number;
@@ -845,6 +865,7 @@ function HorizontalRotor({
   ry: number;
   length: number;
   strokeWidth: number;
+  pitch?: 1 | -1;
 }) {
   return (
     <g>
@@ -858,6 +879,7 @@ function HorizontalRotor({
           ry={ry}
           length={length}
           strokeWidth={strokeWidth}
+          pitch={pitch}
         />
       ))}
     </g>
@@ -872,6 +894,7 @@ function HorizontalRotorBlade({
   ry,
   length,
   strokeWidth,
+  pitch,
 }: {
   spin: MotionValue<number>;
   index: number;
@@ -880,6 +903,7 @@ function HorizontalRotorBlade({
   ry: number;
   length: number;
   strokeWidth: number;
+  pitch: 1 | -1;
 }) {
   const phase = (index * 360) / count;
   const x = useTransform(spin, (s) => Math.cos(rad(s + phase)) * rx);
@@ -892,6 +916,9 @@ function HorizontalRotorBlade({
     spin,
     (s) => 0.55 + Math.abs(Math.cos(rad(s + phase))) * 0.5,
   );
+  const skewX = useTransform(spin, (s) => Math.sin(rad(s + phase)) * -18 * pitch);
+  const bladeHeight = strokeWidth * 4.2;
+  const bladeInset = length * 0.34;
 
   return (
     <motion.g
@@ -900,28 +927,143 @@ function HorizontalRotorBlade({
         y,
         opacity,
         scaleX,
+        skewX,
         transformBox: "fill-box",
         transformOrigin: "center",
       }}
     >
-      <line
-        x1={-length}
-        y1={0}
-        x2={length}
-        y2={0}
-        stroke="#1c2a3d"
-        strokeWidth={strokeWidth * 2.8}
-        strokeLinecap="round"
+      <path
+        d={`M ${-length} ${-bladeHeight * 0.38}
+            C ${-bladeInset} ${-bladeHeight * (pitch > 0 ? 0.3 : 0.72)}, ${bladeInset * 0.55} ${-bladeHeight * (pitch > 0 ? 0.2 : 0.58)}, ${length} ${-bladeHeight * 0.18}
+            L ${length - bladeInset * 0.22} ${bladeHeight * 0.46}
+            C ${bladeInset * 0.25} ${bladeHeight * (pitch > 0 ? 0.25 : 0.68)}, ${-bladeInset} ${bladeHeight * (pitch > 0 ? 0.78 : 0.42)}, ${-length} ${bladeHeight * 0.2}
+            Z`}
+        fill="#1c2a3d"
+        stroke={STEEL_DIM}
+        strokeWidth={strokeWidth * 0.42}
+        strokeLinejoin="round"
       />
-      <line
-        x1={-length}
-        y1={0}
-        x2={length}
-        y2={0}
+      <path
+        d={`M ${-length + bladeInset * 0.18} ${-bladeHeight * 0.1}
+            C ${-bladeInset * 0.3} ${bladeHeight * pitch * 0.34}, ${bladeInset * 0.6} ${bladeHeight * pitch * 0.24}, ${length - bladeInset * 0.2} ${-bladeHeight * pitch * 0.08}`}
+        fill="none"
         stroke={ACCENT}
         strokeWidth={strokeWidth}
         strokeLinecap="round"
       />
     </motion.g>
+  );
+}
+
+function CompressorStage({
+  spin,
+  x,
+  y,
+  rx,
+  rotor,
+  index,
+}: {
+  spin: MotionValue<number>;
+  x: number;
+  y: number;
+  rx: number;
+  rotor: boolean;
+  index: number;
+}) {
+  return (
+    <g>
+      <ellipse
+        cx={x}
+        cy={y}
+        rx={rx}
+        ry={3.8}
+        fill={rotor ? "#101825" : "#0d1420"}
+        stroke={rotor ? ACCENT : STEEL_DIM}
+        strokeWidth={rotor ? 0.75 : 0.65}
+        opacity={rotor ? 0.74 : 0.62}
+      />
+      <g transform={`translate(${x} ${y})`}>
+        {rotor ? (
+          <HorizontalRotor
+            spin={spin}
+            count={8}
+            rx={rx - 4}
+            ry={2.45}
+            length={2.9}
+            strokeWidth={0.72}
+            pitch={-1}
+          />
+        ) : (
+          <StaticStatorVanes
+            count={7}
+            rx={rx - 4}
+            ry={2.35}
+            length={3.4}
+            height={2.3}
+            pitch={1}
+            offset={index * 11}
+          />
+        )}
+      </g>
+    </g>
+  );
+}
+
+function StaticStatorVanes({
+  count,
+  rx,
+  ry,
+  length,
+  height,
+  pitch,
+  offset = 0,
+}: {
+  count: number;
+  rx: number;
+  ry: number;
+  length: number;
+  height: number;
+  pitch: 1 | -1;
+  offset?: number;
+}) {
+  return (
+    <g>
+      {Array.from({ length: count }).map((_, i) => {
+        const angle = rad((i * 360) / count + offset);
+        const px = Math.cos(angle) * rx;
+        const py = Math.sin(angle) * ry;
+        const scaleX = 0.55 + Math.abs(Math.cos(angle)) * 0.5;
+        const opacity = 0.34 + ((Math.sin(angle) + 1) / 2) * 0.32;
+
+        return (
+          <g
+            key={i}
+            transform={`translate(${px} ${py}) skewX(${22 * pitch}) scale(${scaleX} 1)`}
+            opacity={opacity}
+          >
+            <path
+              d={`M ${-length} ${-height * 0.34}
+                  C ${-length * 0.32} ${-height * 0.6 * pitch}, ${length * 0.46} ${-height * 0.42 * pitch}, ${length} ${-height * 0.1}
+                  L ${length - 0.7} ${height * 0.48}
+                  C ${length * 0.28} ${height * 0.28 * pitch}, ${-length * 0.5} ${height * 0.58 * pitch}, ${-length} ${height * 0.22}
+                  Z`}
+              fill="#233044"
+              stroke={STEEL_DIM}
+              strokeWidth={0.42}
+              strokeLinejoin="round"
+            />
+            <path
+              d={`M ${-length + 0.8} ${height * pitch * 0.16}
+                  C ${-length * 0.12} ${-height * pitch * 0.26}, ${length * 0.5} ${-height * pitch * 0.18}, ${length - 0.6} ${height * pitch * 0.08}`}
+              fill="none"
+              stroke={STEEL}
+              strokeWidth={0.62}
+              strokeLinecap="round"
+              opacity={0.72}
+            />
+          </g>
+        );
+      })}
+    </g>
   );
 }
