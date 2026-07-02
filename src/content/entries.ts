@@ -55,10 +55,9 @@ export const entries: Entry[] = [
     tags: ["Propulsion", "NX", "ANSYS FEA", "DED/PBF", "CNC", "GD&T"],
     specs: [
       { label: "Teams", value: "Archimedes TCA · Tool Design" },
-      { label: "Engine", value: "Archimedes CH4-LOx" },
-      { label: "Lead Time", value: "−67%" },
-      { label: "Methods", value: "DED/PBF · CNC · CMM" },
-      { label: "Delivered", value: "NASA CSP locator · 3 days" },
+      { label: "Focus", value: "Fuel Manifold - Nozzle Assembly" },
+      { label: "Major Projects", value: "11" },
+      { label: "Energy Drinks Consumed", value: "84" },
     ],
     accent: "#8b7bff",
     display: {
