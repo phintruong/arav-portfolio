@@ -59,12 +59,17 @@ const RACK_TOOTH_D = 9; // how far rack teeth protrude toward the pinions
 const TEETH = 11; // tooth count (sets the rack pitch via 2πR/TEETH)
 const R = 34; // pinion pitch radius  ->  rack pitch = 2πR/TEETH
 const RACK_PITCH = (2 * Math.PI * R) / TEETH; // keep rack + pinion in step
+const RACK_TOOTH_H = RACK_PITCH * 0.62;
 const TOOTH = 8; // pinion tooth depth (long teeth read clearly at small size)
 const PINION_CLEARANCE = R + TOOTH;
 
 const PINION_X = RACK_BAR_X + RACK_BAR_W + RACK_TOOTH_D + R + 1; // wheel centre x (depth of mesh into the rack)
 const PINION_TOP_Y = PINION_CLEARANCE; // spaced further apart vertically per the sketch
 const PINION_BOT_Y = AH - PINION_CLEARANCE;
+const RACK_TOOTH_Y_OFFSET =
+  PINION_TOP_Y - Math.round(PINION_TOP_Y / RACK_PITCH) * RACK_PITCH - RACK_TOOTH_H / 2;
+const PINION_BOT_PHASE = (PINION_BOT_Y - PINION_TOP_Y) / R;
+const PINION_BOT_PHASE_DEG = PINION_BOT_PHASE * (180 / Math.PI);
 
 const CRANK = 12; // crank-pin radius on the pinion
 const ROD = 58; // connecting-rod length (long -> piston reaches outward)
@@ -103,12 +108,13 @@ export function ScrollMechanism() {
     return gated ? Math.max(0, v - seat) : v;
   });
 
-  // Rack scrolls 1:1 (teeth strip offset), pinion angle derived from it.
-  // backgroundPositionY needs an explicit unit, so emit a px string.
-  const teethOffset = useTransform(travel, (v) => `${-v}px`);
+  // Rack scrolls 1:1. We only need the repeating tooth phase for the visible
+  // strip, while the pinion angle still derives from the full travel.
+  const rackPhase = useTransform(travel, (v) => -(((v % RACK_PITCH) + RACK_PITCH) % RACK_PITCH));
   const gearDeg = useTransform(travel, (v) => (v / R) * (180 / Math.PI));
+  const gearDegBot = useTransform(gearDeg, (g) => g + PINION_BOT_PHASE_DEG);
   const aTop = useTransform(travel, (v) => v / R - rad(THETA_TOP));
-  const aBot = useTransform(travel, (v) => v / R - rad(THETA_BOT));
+  const aBot = useTransform(travel, (v) => v / R + PINION_BOT_PHASE - rad(THETA_BOT));
 
   // Pump impeller + propellant: idle creep plus a scroll-proportional burst,
   // accumulated per frame so it never reverses and never fully stops (unless
@@ -176,7 +182,7 @@ export function ScrollMechanism() {
           </svg>
 
           {/* toothed rack - static guide rail; the teeth scroll 1:1 with the page */}
-          <Rack offset={teethOffset} bottomClampY={bottomRackY} />
+          <Rack phase={rackPhase} bottomClampY={bottomRackY} />
 
           {/* the gear + piston + turbopump assembly, vertically centred */}
           <svg
@@ -190,7 +196,7 @@ export function ScrollMechanism() {
           >
             <SupplyLines flow={flow} />
             <Drive cx={PINION_X} cy={PINION_TOP_Y} theta={THETA_TOP} gearDeg={gearDeg} a={aTop} />
-            <Drive cx={PINION_X} cy={PINION_BOT_Y} theta={THETA_BOT} gearDeg={gearDeg} a={aBot} />
+            <Drive cx={PINION_X} cy={PINION_BOT_Y} theta={THETA_BOT} gearDeg={gearDegBot} a={aBot} />
             <Turbopump spin={spin} />
             <FuelLines flow={flow} />
           </svg>
@@ -204,37 +210,88 @@ export function ScrollMechanism() {
  *  scrolls 1:1 with the page (via background offset) so it reads as bolted to
  *  the content, while tiling infinitely so it never runs out on long pages. */
 function Rack({
-  offset,
+  phase,
   bottomClampY,
 }: {
-  offset: MotionValue<string>;
+  phase: MotionValue<number>;
   bottomClampY: MotionValue<number>;
 }) {
+  const rackTeeth = Array.from({ length: 90 });
+  const toothHeight = RACK_TOOTH_H;
+  const toothWidth = RACK_TOOTH_D + 2;
+
   return (
     <div
-      className="absolute rounded-[2px] border border-[#03050a]"
+      className="absolute rounded-[3px] border border-[#03050a]"
       style={{
         left: RACK_BAR_X,
         width: RACK_BAR_W,
         top: 0,
         height: "100%",
         backgroundImage:
-          "linear-gradient(180deg, var(--color-carbide), var(--color-carbide-deep))",
-        boxShadow: "inset 0 0 0 1px rgba(140,168,215,0.10)",
+          "linear-gradient(90deg, #05080d 0%, #111827 32%, #192235 58%, #080d14 100%)",
+        boxShadow:
+          "inset 1px 0 0 rgba(142,160,189,0.20), inset -1px 0 0 rgba(0,0,0,0.82), 4px 0 18px rgba(0,0,0,0.32)",
       }}
     >
-      {/* gear-rack teeth: one solid tooth per pitch, protruding toward the
-          pinions; the pattern scrolls with the page so the rack "moves" */}
+      <div
+        className="absolute inset-y-0 left-[3px] w-px bg-[#33435b]/70"
+        style={{ boxShadow: "5px 0 0 rgba(4,7,12,0.66), 7px 0 0 rgba(142,160,189,0.08)" }}
+      />
+      <div className="absolute inset-y-0 left-[6px] w-px bg-black/45" />
+      <svg
+        className="absolute inset-y-0 overflow-hidden"
+        width={RACK_TOOTH_D + 7}
+        height="100%"
+        style={{ left: RACK_BAR_W - 1 }}
+      >
+        <motion.g style={{ y: phase }}>
+          {rackTeeth.map((_, i) => {
+            const y = RACK_TOOTH_Y_OFFSET + i * RACK_PITCH - RACK_PITCH;
+            return (
+              <g key={i}>
+                <path
+                  d={`M 0 ${y + 2.4} L 3.6 ${y + 0.4} L ${toothWidth} ${y + 2.9} L ${toothWidth} ${
+                    y + toothHeight - 2.9
+                  } L 3.6 ${y + toothHeight - 0.4} L 0 ${y + toothHeight - 2.4} Z`}
+                  fill="#5f708a"
+                  stroke="#1a2433"
+                  strokeWidth="0.7"
+                  vectorEffect="non-scaling-stroke"
+                />
+                <path
+                  d={`M 2.8 ${y + 2.1} L ${toothWidth - 1.5} ${y + 3.4} L ${
+                    toothWidth - 1.5
+                  } ${y + toothHeight / 2}`}
+                  stroke="#9aabc7"
+                  strokeWidth="0.65"
+                  strokeLinecap="round"
+                  opacity="0.5"
+                  vectorEffect="non-scaling-stroke"
+                />
+                <path
+                  d={`M 0.8 ${y + toothHeight - 2.4} L ${toothWidth - 1.2} ${
+                    y + toothHeight - 4
+                  }`}
+                  stroke="#2d3a4f"
+                  strokeWidth="0.8"
+                  strokeLinecap="round"
+                  opacity="0.75"
+                  vectorEffect="non-scaling-stroke"
+                />
+              </g>
+            );
+          })}
+        </motion.g>
+      </svg>
       <motion.div
         className="absolute inset-y-0"
         style={{
-          right: -RACK_TOOTH_D,
-          width: RACK_TOOTH_D,
-          backgroundImage: `repeating-linear-gradient(180deg, #5a6b85 0 ${
-            RACK_PITCH / 2
-          }px, transparent ${RACK_PITCH / 2}px ${RACK_PITCH}px)`,
-          backgroundPositionY: offset,
-          boxShadow: "inset 1px 0 0 rgba(0,0,0,0.5)",
+          left: RACK_BAR_W - 1,
+          width: 1,
+          y: phase,
+          backgroundImage: `repeating-linear-gradient(180deg, rgba(154,171,199,0.54) 0 1px, transparent 1px ${RACK_PITCH}px)`,
+          boxShadow: "1px 0 0 rgba(0,0,0,0.65)",
         }}
       />
       <RackEndClamp position="top" />
@@ -548,8 +605,6 @@ function Drive({
   const crankX = useTransform(gearDeg, (g) => CRANK * Math.cos(rad(g)));
   const crankY = useTransform(gearDeg, (g) => CRANK * Math.sin(rad(g)));
 
-  const teeth = Array.from({ length: TEETH });
-
   return (
     <g transform={`translate(${cx} ${cy})`}>
       {/* ── piston train, laid out along the diagonal piston axis ── */}
@@ -574,28 +629,92 @@ function Drive({
 
       {/* ── pinion gear (rotation derived from rack travel -> true rolling) ── */}
       <motion.g style={{ rotate: gearDeg, transformBox: "fill-box", transformOrigin: "center" }}>
-        {teeth.map((_, i) => (
-          <rect
-            key={i}
-            x={-2.8}
-            y={-(R + TOOTH)}
-            width={5.6}
-            height={TOOTH * 2}
-            rx={1.2}
-            fill={STEEL_DIM}
-            transform={`rotate(${(i * 360) / TEETH})`}
-          />
-        ))}
-        <circle r={R - 2.5} fill="#161d28" stroke={STEEL_DIM} strokeWidth={1.5} />
-        {[0, 60, 120].map((d) => (
-          <rect key={d} x={-1.4} y={-(R - 6)} width={2.8} height={(R - 6) * 2} rx={1} fill="#202a38" transform={`rotate(${d})`} />
-        ))}
-        <circle r={6} fill="#1b2433" stroke={STEEL} strokeWidth={1.2} />
-        <circle r={1.7} fill={STEEL} />
+        <PinionGear />
       </motion.g>
 
       {/* crank pin (sits on the gear, anchors the rod) */}
       <motion.circle cx={crankX} cy={crankY} r={3.6} fill="#2b3647" stroke={STEEL} strokeWidth={1.2} />
+    </g>
+  );
+}
+
+function PinionGear() {
+  const teeth = Array.from({ length: TEETH });
+  const spokes = [0, 60, 120];
+  const bolts = Array.from({ length: 6 });
+  const outer = R + TOOTH;
+  const root = R - 4.5;
+  const tipHalf = 3.4;
+  const rootHalf = 6.2;
+
+  return (
+    <g>
+      {teeth.map((_, i) => (
+        <g key={i} transform={`rotate(${(i * 360) / TEETH})`}>
+          <path
+            d={`M ${-rootHalf} ${-root} L ${-tipHalf} ${-(outer - 1.8)} Q 0 ${-(outer + 0.8)} ${tipHalf} ${
+              -(outer - 1.8)
+            } L ${rootHalf} ${-root} Z`}
+            fill="#5f708a"
+            stroke="#192333"
+            strokeWidth={0.75}
+          />
+          <path
+            d={`M ${-tipHalf + 1.2} ${-(outer - 1.2)} Q 0 ${-(outer + 0.1)} ${tipHalf - 1.2} ${
+              -(outer - 1.2)
+            }`}
+            stroke="#a4b5cf"
+            strokeWidth={0.7}
+            strokeLinecap="round"
+            opacity={0.48}
+          />
+          <path
+            d={`M ${-rootHalf + 0.9} ${-(root - 1.8)} L ${rootHalf - 1.1} ${-(root - 3.1)}`}
+            stroke="#2a374b"
+            strokeWidth={0.8}
+            strokeLinecap="round"
+            opacity={0.8}
+          />
+        </g>
+      ))}
+
+      <circle r={R - 1.2} fill="#121a27" stroke="#71829c" strokeWidth={1.5} />
+      <circle r={R - 6.5} fill="#0b111a" stroke="#2c3a50" strokeWidth={1.1} />
+      <circle r={R - 14} fill="#151e2d" stroke="#42516a" strokeWidth={0.9} opacity={0.95} />
+
+      {spokes.map((d) => (
+        <g key={d} transform={`rotate(${d})`}>
+          <rect
+            x={-2.1}
+            y={-(R - 7.5)}
+            width={4.2}
+            height={(R - 7.5) * 2}
+            rx={1.6}
+            fill="#223047"
+            stroke="#101824"
+            strokeWidth={0.55}
+          />
+          <line
+            x1={1.9}
+            y1={-(R - 10)}
+            x2={1.9}
+            y2={R - 10}
+            stroke="#4f5f78"
+            strokeWidth={0.45}
+            opacity={0.55}
+          />
+        </g>
+      ))}
+
+      <circle r={13.2} fill="#0d141f" stroke="#566680" strokeWidth={1.1} />
+      {bolts.map((_, i) => (
+        <g key={i} transform={`rotate(${i * 60}) translate(0 -17.2)`}>
+          <circle r={1.6} fill="#72839d" stroke="#060a10" strokeWidth={0.45} />
+          <line x1={-0.9} y1={0} x2={0.9} y2={0} stroke="#0b1018" strokeWidth={0.35} />
+        </g>
+      ))}
+      <circle r={6.4} fill="#1b2433" stroke={STEEL} strokeWidth={1.15} />
+      <circle r={1.8} fill={STEEL} />
     </g>
   );
 }

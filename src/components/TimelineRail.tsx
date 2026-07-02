@@ -77,7 +77,7 @@ export function TimelineRail({ nodes }: { nodes: RailNode[] }) {
         style={{ top: `${fill}%` }}
       >
         <svg width="11" height="11" viewBox="0 0 11 11" className="-translate-y-1/2">
-          <path d="M5.5 11 L11 2 L5.5 4.5 L0 2 Z" fill="var(--color-accent)" />
+          <path d="M5.5 0 L11 9 L5.5 6.5 L0 9 Z" fill="var(--color-accent)" />
         </svg>
       </div>
 
