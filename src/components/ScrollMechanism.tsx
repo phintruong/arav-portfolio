@@ -46,6 +46,8 @@ import { useHeroHandoff } from "@/lib/useHeroHandoff";
 const STEEL = "#8ea0bd";
 const STEEL_DIM = "#5c6a83";
 const ACCENT = "#4cc2ff";
+const MOUNT = "#0a0f16";
+const MOUNT_EDGE = "#2f3d52";
 
 // ── unified SVG geometry (user units) ──────────────────────────────
 const AW = 168; // assembly width (fits inside the 2xl gutter without clipping)
@@ -131,17 +133,31 @@ export function ScrollMechanism() {
       >
         {/* home handoff wrapper - mounted below the hero, then scrolled into view */}
         <motion.div className="absolute inset-0" style={{ y: entryY }}>
-          {/* toothed rack - static guide rail; the teeth scroll 1:1 with the page */}
-          <Rack offset={teethOffset} />
-
-          {/* the gear + piston + turbopump assembly, vertically centred */}
+          {/* fixed structure behind the rack and moving gear train */}
           <svg
-            className="absolute left-0 -translate-y-1/2"
+            className="absolute left-0 -translate-y-1/2 overflow-visible"
             style={{ top: `calc(50% + 16px)` }}
             width={AW}
             height={AH}
             viewBox={`0 0 ${AW} ${AH}`}
             fill="none"
+            overflow="visible"
+          >
+            <FixedMounts />
+          </svg>
+
+          {/* toothed rack - static guide rail; the teeth scroll 1:1 with the page */}
+          <Rack offset={teethOffset} />
+
+          {/* the gear + piston + turbopump assembly, vertically centred */}
+          <svg
+            className="absolute left-0 -translate-y-1/2 overflow-visible"
+            style={{ top: `calc(50% + 16px)` }}
+            width={AW}
+            height={AH}
+            viewBox={`0 0 ${AW} ${AH}`}
+            fill="none"
+            overflow="visible"
           >
             <FuelLines flow={flow} />
             <Drive cx={PINION_X} cy={PINION_TOP_Y} theta={THETA_TOP} gearDeg={gearDeg} a={aTop} />
@@ -186,6 +202,138 @@ function Rack({ offset }: { offset: MotionValue<string> }) {
         }}
       />
     </div>
+  );
+}
+
+function FixedMounts() {
+  const drives = [
+    { cy: PINION_TOP_Y, theta: THETA_TOP },
+    { cy: PINION_BOT_Y, theta: THETA_BOT },
+  ];
+
+  return (
+    <g>
+      {/* background datum rails: faint, fixed structure behind the machine */}
+      <rect
+        x={28}
+        y={8}
+        width={119}
+        height={544}
+        rx={7}
+        fill="#05080d"
+        stroke="#182235"
+        strokeWidth={0.8}
+        opacity={0.42}
+      />
+      <line x1={38} y1={18} x2={38} y2={542} stroke="#263247" strokeWidth={1.2} />
+      <line x1={136} y1={18} x2={136} y2={542} stroke="#263247" strokeWidth={1.2} />
+      {[34, 124, 214, 346, 436, 526].map((y) => (
+        <g key={y}>
+          <line x1={31} y1={y} x2={144} y2={y} stroke="#141d2b" strokeWidth={3} />
+          <Bolt x={38} y={y} r={1.7} />
+          <Bolt x={136} y={y} r={1.7} />
+        </g>
+      ))}
+
+      {drives.map((drive) => (
+        <DriveMount key={drive.cy} cy={drive.cy} theta={drive.theta} />
+      ))}
+
+      {/* pump backplate */}
+      <rect
+        x={TURBO.x - 35}
+        y={TURBO.y - TURBO_HALF - 29}
+        width={70}
+        height={TURBO_HALF * 2 + 61}
+        rx={7}
+        fill={MOUNT}
+        stroke={MOUNT_EDGE}
+        strokeWidth={1}
+        opacity={0.9}
+      />
+      <rect
+        x={TURBO.x - 27}
+        y={TURBO.y - TURBO_HALF - 20}
+        width={54}
+        height={TURBO_HALF * 2 + 43}
+        rx={5}
+        fill="#060a10"
+        stroke="#172234"
+        strokeWidth={0.8}
+      />
+      {[
+        [TURBO.x - 25, TURBO.y - TURBO_HALF - 18],
+        [TURBO.x + 25, TURBO.y - TURBO_HALF - 18],
+        [TURBO.x - 25, TURBO.y + TURBO_HALF + 20],
+        [TURBO.x + 25, TURBO.y + TURBO_HALF + 20],
+      ].map(([x, y]) => (
+        <Bolt key={`${x}-${y}`} x={x} y={y} r={2} />
+      ))}
+    </g>
+  );
+}
+
+function DriveMount({ cy, theta }: { cy: number; theta: number }) {
+  return (
+    <g transform={`translate(${PINION_X} ${cy})`}>
+      {/* pinion bearing block, bolted to the background plate */}
+      <rect
+        x={-34}
+        y={-40}
+        width={76}
+        height={80}
+        rx={8}
+        fill={MOUNT}
+        stroke={MOUNT_EDGE}
+        strokeWidth={1.1}
+      />
+      <circle r={R + 10} fill="#070b11" stroke="#1f2a3b" strokeWidth={1.4} />
+      <circle r={R + 3} fill="none" stroke="#34445c" strokeWidth={0.8} strokeDasharray="2 4" />
+      {[
+        [-24, -29],
+        [31, -29],
+        [-24, 29],
+        [31, 29],
+      ].map(([x, y]) => (
+        <Bolt key={`${x}-${y}`} x={x} y={y} />
+      ))}
+
+      {/* cylinder saddle and clamp rails, aligned with the piston axis */}
+      <g transform={`rotate(${theta})`}>
+        <rect x={20} y={-5} width={20} height={10} rx={2} fill="#101825" stroke="#263247" strokeWidth={0.8} />
+        <rect
+          x={31}
+          y={-24}
+          width={58}
+          height={48}
+          rx={6}
+          fill={MOUNT}
+          stroke={MOUNT_EDGE}
+          strokeWidth={1}
+        />
+        <rect x={34} y={-29} width={52} height={8} rx={1.5} fill="#162033" stroke="#3a4a60" strokeWidth={0.8} />
+        <rect x={34} y={21} width={52} height={8} rx={1.5} fill="#162033" stroke="#3a4a60" strokeWidth={0.8} />
+        <line x1={33} y1={-18} x2={88} y2={-18} stroke="#25334a" strokeWidth={1} />
+        <line x1={33} y1={18} x2={88} y2={18} stroke="#25334a" strokeWidth={1} />
+        {[
+          [42, -25],
+          [78, -25],
+          [42, 25],
+          [78, 25],
+        ].map(([x, y]) => (
+          <Bolt key={`${x}-${y}`} x={x} y={y} r={1.6} />
+        ))}
+      </g>
+    </g>
+  );
+}
+
+function Bolt({ x, y, r = 2 }: { x: number; y: number; r?: number }) {
+  return (
+    <g transform={`translate(${x} ${y})`}>
+      <circle r={r} fill="#71839d" stroke="#020409" strokeWidth={0.6} />
+      <line x1={-r * 0.55} y1={0} x2={r * 0.55} y2={0} stroke="#0b1018" strokeWidth={0.45} />
+    </g>
   );
 }
 
