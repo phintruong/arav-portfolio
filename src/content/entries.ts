@@ -55,7 +55,7 @@ export const entries: Entry[] = [
     tags: ["Propulsion", "NX", "ANSYS FEA", "DED/PBF", "CNC", "GD&T"],
     specs: [
       { label: "Teams", value: "Archimedes TCA · Tool Design" },
-      { label: "Focus", value: "Fuel Manifold - Nozzle Assembly" },
+      { label: "Focus", value: "Nozzle - Fuel Manifold Assembly" },
       { label: "Major Projects", value: "11" },
       { label: "Energy Drinks Consumed", value: "84" },
     ],
