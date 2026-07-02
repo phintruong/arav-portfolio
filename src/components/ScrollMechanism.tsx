@@ -34,10 +34,10 @@ import { useHeroHandoff } from "@/lib/useHeroHandoff";
  *    propellant both idle-creep when still and speed up while you scroll (a
  *    running pump keeps pumping), independent of the meshing gears.
  *
- * Home-page handoff (see useHeroHandoff): while the tall hero owns the screen
- * the whole assembly is parked off-screen below and pushed up by the actuators;
- * the gears only ENGAGE (start rolling) once the hero is ~1/4 left and the
- * assembly is seated. Off the home page it behaves as an always-seated fixture.
+ * Home-page handoff (see useHeroHandoff): the whole assembly is mounted below
+ * the hero and scrolls up into its fixed gutter position as the viewport reaches
+ * the feed. The gears only engage once the assembly is seated. Off the home
+ * page it behaves as an always-seated fixture.
  *
  * Lives in the right gutter only where there is real blank space for it (2xl+),
  * sized to the gutter so it never overlaps the centred content column.
@@ -84,11 +84,12 @@ const rad = (d: number) => (d * Math.PI) / 180;
 export function ScrollMechanism() {
   const reduce = useReducedMotion();
   const { scrollY } = useScroll();
-  const { gated, progress, seat, park } = useHeroHandoff();
+  const { gated, seat, entryY } = useHeroHandoff();
 
   // Rack travel in px. Reduced motion freezes it. On the home page the gears
-  // only start rolling once the hero is scrolled past the seat point (the
-  // actuators do the earlier work); elsewhere the rack tracks scroll from 0.
+  // only start rolling once the hero is scrolled past the seat point; before
+  // that, the whole assembly is still traveling up from below the hero.
+  // Elsewhere, the rack tracks scroll from 0.
   const travel = useTransform(scrollY, (v) => {
     if (reduce) return 0;
     return gated ? Math.max(0, v - seat) : v;
@@ -100,12 +101,6 @@ export function ScrollMechanism() {
   const gearDeg = useTransform(travel, (v) => (v / R) * (180 / Math.PI));
   const aTop = useTransform(travel, (v) => v / R - rad(THETA_TOP));
   const aBot = useTransform(travel, (v) => v / R - rad(THETA_BOT));
-
-  // Handoff: a small settle-in (rise `park`px) + fade the instant the hero is
-  // gone, so it's present as the feed starts without ever overlapping the hero.
-  // When not gated, progress is pinned to 1 (always seated + visible).
-  const liftY = useTransform(progress, [0, 1], [park, 0]);
-  const liftOpacity = useTransform(progress, [0, 0.55], [0, 1]);
 
   // Pump impeller + propellant: idle creep plus a scroll-proportional burst,
   // accumulated per frame so it never reverses and never fully stops (unless
@@ -134,8 +129,8 @@ export function ScrollMechanism() {
         className="relative mx-auto h-full"
         style={{ width: AW, transform: `translateX(19px)` }}
       >
-        {/* settle-in wrapper - fades + rises into place once the hero is gone */}
-        <motion.div className="absolute inset-0" style={{ y: liftY, opacity: liftOpacity }}>
+        {/* home handoff wrapper - mounted below the hero, then scrolled into view */}
+        <motion.div className="absolute inset-0" style={{ y: entryY }}>
           {/* toothed rack - static guide rail; the teeth scroll 1:1 with the page */}
           <Rack offset={teethOffset} />
 

@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { motion, useTransform } from "framer-motion";
+import { motion } from "framer-motion";
 import type { EntryKind } from "@/lib/types";
 import { useHeroHandoff } from "@/lib/useHeroHandoff";
 
@@ -20,13 +20,9 @@ export interface RailNode {
 export function TimelineRail({ nodes }: { nodes: RailNode[] }) {
   const [active, setActive] = useState(0);
 
-  // Home-page handoff: the rail stays hidden while the hero is up, then fades +
-  // settles into place the moment the hero scrolls past, so it's present as soon
-  // as the feed begins. Off the home page (or under reduced motion) `progress`
-  // is pinned to 1, so it just renders in place.
-  const { progress, park } = useHeroHandoff();
-  const y = useTransform(progress, [0, 1], [park, 0]);
-  const opacity = useTransform(progress, [0, 0.55], [0, 1]);
+  // Home-page handoff: the rail sits below the hero and scrolls up into its
+  // fixed resting position, so the viewport arrives at it instead of fading it in.
+  const { entryY } = useHeroHandoff();
 
   useEffect(() => {
     const sections = nodes
@@ -58,7 +54,7 @@ export function TimelineRail({ nodes }: { nodes: RailNode[] }) {
 
   return (
     <motion.div
-      style={{ y, opacity }}
+      style={{ y: entryY }}
       className="fixed left-6 top-1/2 z-30 hidden lg:block xl:left-10"
     >
     <aside className="relative h-[60vh] max-h-[560px] w-48 -translate-y-1/2">
