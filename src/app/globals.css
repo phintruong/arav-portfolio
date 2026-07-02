@@ -236,7 +236,7 @@ button {
 .holo-emitter {
   background: radial-gradient(
     ellipse at center,
-    rgba(76, 194, 255, 0.35),
+    color-mix(in srgb, var(--holo-color, #4cc2ff) 35%, transparent),
     transparent 70%
   );
 }

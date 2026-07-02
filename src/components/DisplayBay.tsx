@@ -1,4 +1,5 @@
 import { Turntable } from "@/components/three/Turntable";
+import type { CSSProperties } from "react";
 import type { DisplayObject } from "@/lib/types";
 
 /**
@@ -21,6 +22,7 @@ export function DisplayBay({
   heightClass?: string;
 }) {
   const is3D = display.type === "placeholder" || display.type === "model";
+  const displayAccent = display.type === "logo" && display.tint ? display.tint : accent;
 
   if (is3D) {
     // Frameless: the hologram + its scanline flicker are radially masked so the
@@ -38,7 +40,7 @@ export function DisplayBay({
         >
           <Turntable
             display={display}
-            accent={accent}
+            accent={displayAccent}
             interactive={interactive}
             className={`w-full ${heightClass}`}
           />
@@ -61,11 +63,18 @@ export function DisplayBay({
       <div className="panel-inset holo-scan relative overflow-hidden rounded">
         <Turntable
           display={display}
-          accent={accent}
+          accent={displayAccent}
           interactive={interactive}
           className={`w-full ${heightClass}`}
         />
-        <span className="holo-emitter pointer-events-none absolute bottom-0 left-1/2 h-14 w-2/3 -translate-x-1/2" />
+        <span
+          className="holo-emitter pointer-events-none absolute bottom-0 left-1/2 h-14 w-2/3 -translate-x-1/2"
+          style={
+            {
+              "--holo-color": displayAccent,
+            } as CSSProperties
+          }
+        />
         {label && (
           <span className="pointer-events-none absolute left-3 top-3 z-10 font-mono text-[9px] uppercase tracking-[0.25em] text-faint">
             {label}
