@@ -53,7 +53,7 @@ const MOUNT_EDGE = "#2f3d52";
 const AW = 168; // assembly width (fits inside the 2xl gutter without clipping)
 const AH = 700; // assembly height (vertically centred in the viewport)
 
-const RACK_BAR_X = 2; // rack bar left edge
+const RACK_BAR_X = -8; // rack bar left edge
 const RACK_BAR_W = 12; // rack bar width
 const RACK_TOOTH_D = 9; // how far rack teeth protrude toward the pinions
 const TEETH = 11; // tooth count (sets the rack pitch via 2πR/TEETH)
@@ -62,7 +62,7 @@ const RACK_PITCH = (2 * Math.PI * R) / TEETH; // keep rack + pinion in step
 const TOOTH = 8; // pinion tooth depth (long teeth read clearly at small size)
 const PINION_CLEARANCE = R + TOOTH;
 
-const PINION_X = 58; // wheel centre x (depth of mesh into the rack)
+const PINION_X = RACK_BAR_X + RACK_BAR_W + RACK_TOOTH_D + R + 1; // wheel centre x (depth of mesh into the rack)
 const PINION_TOP_Y = PINION_CLEARANCE; // spaced further apart vertically per the sketch
 const PINION_BOT_Y = AH - PINION_CLEARANCE;
 
@@ -71,9 +71,10 @@ const ROD = 58; // connecting-rod length (long -> piston reaches outward)
 const THETA_TOP = -34; // piston axis: up-and-out
 const THETA_BOT = 34; // piston axis: down-and-out
 
-const TURBO = { x: 118, y: AH / 2 }; // vertical volute, centred between the pistons
-const TURBO_HALF = 52; // half body height
-const MANIFOLD_Y = TURBO.y + TURBO_HALF + 12; // bottom discharge manifold
+const TURBO = { x: 88, y: AH / 2 }; // vertical volute, centred between the pistons
+const TURBO_SCALE = 1.35;
+const TURBO_BASE_HALF = 88; // unscaled half body height
+const BULKHEAD_X = 162; // right structure continues mostly offscreen
 
 // idle-vs-scroll rates for the pump (A3 / B3): slow creep when still, faster
 // while scrolling. Spin is in degrees; flow is a stroke-dash offset in px.
@@ -83,6 +84,10 @@ const IDLE_FLOW = 9; // propellant idle march (px / second)
 const FLOW_PP = 0.55; // extra propellant march (px / px scrolled)
 
 const rad = (d: number) => (d * Math.PI) / 180;
+const turboPoint = (dx: number, dy: number) => ({
+  x: TURBO.x + dx * TURBO_SCALE,
+  y: TURBO.y + dy * TURBO_SCALE,
+});
 
 export function ScrollMechanism() {
   const reduce = useReducedMotion();
@@ -345,9 +350,9 @@ function FixedMounts() {
 
       {/* background datum rails: faint, fixed structure behind the machine */}
       <rect
-        x={74}
+        x={82}
         y={8}
-        width={122}
+        width={112}
         height={AH - 16}
         rx={7}
         fill="#05080d"
@@ -355,22 +360,22 @@ function FixedMounts() {
         strokeWidth={0.8}
         opacity={0.34}
       />
-      <line x1={136} y1={18} x2={136} y2={AH - 18} stroke="#263247" strokeWidth={1.1} />
-      <line x1={154} y1={18} x2={154} y2={AH - 18} stroke="#263247" strokeWidth={1.1} />
+      <line x1={140} y1={18} x2={140} y2={AH - 18} stroke="#263247" strokeWidth={1.1} />
+      <line x1={158} y1={18} x2={158} y2={AH - 18} stroke="#263247" strokeWidth={1.1} />
       {[40, 140, 240, AH - 240, AH - 140, AH - 40].map((y) => (
         <g key={y}>
-          <line x1={96} y1={y} x2={194} y2={y} stroke="#141d2b" strokeWidth={2.4} />
-          <Bolt x={150} y={y} r={1.6} />
-          <Bolt x={166} y={y} r={1.6} />
+          <line x1={106} y1={y} x2={194} y2={y} stroke="#141d2b" strokeWidth={2.4} />
+          <Bolt x={152} y={y} r={1.6} />
+          <Bolt x={168} y={y} r={1.6} />
         </g>
       ))}
 
       {[PINION_TOP_Y, TURBO.y, PINION_BOT_Y].map((y) => (
         <g key={y}>
-          <rect x={138} y={y - 5} width={70} height={10} rx={2} fill="#101825" stroke="#2b3950" strokeWidth={0.8} />
-          <line x1={142} y1={y} x2={208} y2={y} stroke="#42526a" strokeWidth={1.1} />
-          <Bolt x={150} y={y} r={1.5} />
-          <Bolt x={166} y={y} r={1.5} />
+          <rect x={BULKHEAD_X - 12} y={y - 5} width={70} height={10} rx={2} fill="#101825" stroke="#2b3950" strokeWidth={0.8} />
+          <line x1={BULKHEAD_X - 8} y1={y} x2={BULKHEAD_X + 58} y2={y} stroke="#42526a" strokeWidth={1.1} />
+          <Bolt x={BULKHEAD_X} y={y} r={1.5} />
+          <Bolt x={BULKHEAD_X + 16} y={y} r={1.5} />
         </g>
       ))}
 
@@ -380,10 +385,10 @@ function FixedMounts() {
 
       {/* pump backplate */}
       <rect
-        x={TURBO.x - 35}
-        y={TURBO.y - TURBO_HALF - 29}
-        width={70}
-        height={TURBO_HALF * 2 + 61}
+        x={TURBO.x - 41 * TURBO_SCALE}
+        y={TURBO.y - (TURBO_BASE_HALF + 43) * TURBO_SCALE}
+        width={82 * TURBO_SCALE}
+        height={(TURBO_BASE_HALF * 2 + 103) * TURBO_SCALE}
         rx={7}
         fill={MOUNT}
         stroke={MOUNT_EDGE}
@@ -391,20 +396,20 @@ function FixedMounts() {
         opacity={0.9}
       />
       <rect
-        x={TURBO.x - 27}
-        y={TURBO.y - TURBO_HALF - 20}
-        width={54}
-        height={TURBO_HALF * 2 + 43}
+        x={TURBO.x - 33 * TURBO_SCALE}
+        y={TURBO.y - (TURBO_BASE_HALF + 32) * TURBO_SCALE}
+        width={66 * TURBO_SCALE}
+        height={(TURBO_BASE_HALF * 2 + 79) * TURBO_SCALE}
         rx={5}
         fill="#060a10"
         stroke="#172234"
         strokeWidth={0.8}
       />
       {[
-        [TURBO.x - 25, TURBO.y - TURBO_HALF - 18],
-        [TURBO.x + 25, TURBO.y - TURBO_HALF - 18],
-        [TURBO.x - 25, TURBO.y + TURBO_HALF + 20],
-        [TURBO.x + 25, TURBO.y + TURBO_HALF + 20],
+        [TURBO.x - 31 * TURBO_SCALE, TURBO.y - (TURBO_BASE_HALF + 29) * TURBO_SCALE],
+        [TURBO.x + 31 * TURBO_SCALE, TURBO.y - (TURBO_BASE_HALF + 29) * TURBO_SCALE],
+        [TURBO.x - 31 * TURBO_SCALE, TURBO.y + (TURBO_BASE_HALF + 39) * TURBO_SCALE],
+        [TURBO.x + 31 * TURBO_SCALE, TURBO.y + (TURBO_BASE_HALF + 39) * TURBO_SCALE],
       ].map(([x, y]) => (
         <Bolt key={`${x}-${y}`} x={x} y={y} r={2} />
       ))}
@@ -416,7 +421,7 @@ function RightEdgeAnchor() {
   return (
     <g>
       <rect
-        x={150}
+        x={BULKHEAD_X}
         y={-36}
         width={74}
         height={AH + 72}
@@ -426,7 +431,7 @@ function RightEdgeAnchor() {
         strokeWidth={1.1}
       />
       <rect
-        x={158}
+        x={BULKHEAD_X + 8}
         y={-28}
         width={17}
         height={AH + 56}
@@ -435,14 +440,14 @@ function RightEdgeAnchor() {
         stroke="#40506a"
         strokeWidth={0.8}
       />
-      {[-10, 70, 150, 230, 330, 410, 490, 570].map((y) => (
+      {[-10, 80, 170, 260, 350, 440, 530, 620, 710].map((y) => (
         <g key={y}>
-          <line x1={150} y1={y} x2={224} y2={y} stroke="#151f2f" strokeWidth={3} />
-          <Bolt x={162} y={y} r={1.6} />
+          <line x1={BULKHEAD_X} y1={y} x2={BULKHEAD_X + 74} y2={y} stroke="#151f2f" strokeWidth={3} />
+          <Bolt x={BULKHEAD_X + 12} y={y} r={1.6} />
         </g>
       ))}
       <text
-        x={181}
+        x={BULKHEAD_X + 31}
         y={22}
         fill="#56627a"
         fontSize={6}
@@ -597,10 +602,10 @@ function Drive({
 
 /** Supply plumbing enters from the right-side bulkhead and feeds the turbine. */
 function SupplyLines({ flow }: { flow: MotionValue<number> }) {
-  const inletY = TURBO.y - TURBO_HALF - 18;
-  const sideY = TURBO.y - 18;
-  const inlet = `M ${AW + 48} ${inletY - 13} H ${TURBO.x + 28} C ${TURBO.x + 15} ${inletY - 13}, ${TURBO.x + 13} ${inletY}, ${TURBO.x} ${inletY}`;
-  const side = `M ${AW + 42} ${sideY + 2} H ${TURBO.x + 52} C ${TURBO.x + 39} ${sideY + 2}, ${TURBO.x + 39} ${sideY + 16}, ${TURBO.x + 30} ${sideY + 22}`;
+  const inletPort = turboPoint(0, -TURBO_BASE_HALF - 18);
+  const sidePort = turboPoint(30, 4);
+  const inlet = `M ${AW + 48} ${inletPort.y - 13} H ${inletPort.x + 42} C ${inletPort.x + 20} ${inletPort.y - 13}, ${inletPort.x + 18} ${inletPort.y}, ${inletPort.x} ${inletPort.y}`;
+  const side = `M ${AW + 42} ${sidePort.y - 20} H ${sidePort.x + 34} C ${sidePort.x + 18} ${sidePort.y - 20}, ${sidePort.x + 16} ${sidePort.y - 6}, ${sidePort.x} ${sidePort.y}`;
 
   return (
     <g>
@@ -619,8 +624,8 @@ function SupplyLines({ flow }: { flow: MotionValue<number> }) {
           />
         </g>
       ))}
-      <circle cx={TURBO.x} cy={inletY} r={3.4} fill="#11161d" stroke={ACCENT} strokeWidth={0.8} />
-      <circle cx={TURBO.x + 30} cy={sideY + 22} r={3} fill="#11161d" stroke={ACCENT} strokeWidth={0.75} />
+      <circle cx={inletPort.x} cy={inletPort.y} r={3.4} fill="#11161d" stroke={ACCENT} strokeWidth={0.8} />
+      <circle cx={sidePort.x} cy={sidePort.y} r={3} fill="#11161d" stroke={ACCENT} strokeWidth={0.75} />
     </g>
   );
 }
@@ -633,15 +638,15 @@ function SupplyLines({ flow }: { flow: MotionValue<number> }) {
 function FuelLines({ flow }: { flow: MotionValue<number> }) {
   const top = headPoint(PINION_TOP_Y, THETA_TOP);
   const bot = headPoint(PINION_BOT_Y, THETA_BOT);
-  const outUp = { x: TURBO.x - 10, y: MANIFOLD_Y }; // bottom-left port -> up
-  const outDn = { x: TURBO.x + 10, y: MANIFOLD_Y }; // bottom-right port -> down
+  const outUp = turboPoint(-10, TURBO_BASE_HALF + 12); // bottom-left port -> up
+  const outDn = turboPoint(10, TURBO_BASE_HALF + 12); // bottom-right port -> down
 
   // both authored outlet -> head, so a decreasing dash offset marches outward.
   const lines = [
     // up to the top piston: leaves the bottom, hugs the left of the body, climbs
-    `M ${outUp.x} ${outUp.y} C ${TURBO.x - 42} ${TURBO.y + 20}, ${top.x - 34} ${top.y + 150}, ${top.x} ${top.y}`,
+    `M ${outUp.x} ${outUp.y} C ${TURBO.x - 48} ${TURBO.y + 72}, ${top.x - 34} ${top.y + 150}, ${top.x} ${top.y}`,
     // down to the bottom piston
-    `M ${outDn.x} ${outDn.y} C ${TURBO.x + 30} ${TURBO.y + 150}, ${bot.x + 20} ${bot.y - 120}, ${bot.x} ${bot.y}`,
+    `M ${outDn.x} ${outDn.y} C ${TURBO.x + 34} ${TURBO.y + 168}, ${bot.x + 20} ${bot.y - 120}, ${bot.x} ${bot.y}`,
   ];
 
   return (
@@ -674,26 +679,144 @@ function headPoint(cy: number, theta: number) {
   };
 }
 
-/** Vertical turbopump with an OPEN casing so the spinning compressor impeller is
- *  exposed (Arav: "i dont want the case on the turbo, i wanna see the spinning
- *  compressor blades on the inside"). Inlet eye on top, exposed centrifugal
- *  impeller in the middle, bottom discharge manifold feeding the fuel lines. The
- *  impeller spins (idle creep + scroll burst), fed independently of the rack. */
+/** Vertical jet-engine cutaway pump stage: intake fan, compressor/turbine rows,
+ *  combustor cans, central shaft, and bottom discharge manifold feeding the
+ *  fuel lines. Fan/turbine details spin with the same idle + scroll burst. */
 function Turbopump({ spin }: { spin: MotionValue<number> }) {
   const { x, y } = TURBO;
-  const bodyTop = y - TURBO_HALF;
-  const bodyH = TURBO_HALF * 2;
-  const RIM = 33; // open casing / impeller radius
-  const blades = Array.from({ length: 11 });
-  // one back-swept centrifugal blade, hub -> rim; copies rotated around centre
-  const blade = "M 6 -1 Q 19 -10 31 -6 Q 31 -2.5 27 -1 Q 17 1.5 6 3 Z";
+  const top = y - TURBO_BASE_HALF;
+  const bottom = y + TURBO_BASE_HALF;
+  const fanY = top + 34;
+  const baseManifoldY = y + TURBO_BASE_HALF + 12;
+  const compressorRows = Array.from({ length: 8 });
+  const turbineRows = Array.from({ length: 5 });
 
   return (
-    <g>
-      {/* ── bottom discharge manifold + outlet nozzles (fuel lines attach) ── */}
+    <g transform={`translate(${x} ${y}) scale(${TURBO_SCALE}) translate(${-x} ${-y})`}>
+      {/* cutaway nacelle */}
+      <path
+        d={`M ${x - 41} ${top + 8}
+            C ${x - 54} ${top + 70}, ${x - 47} ${bottom - 22}, ${x - 24} ${bottom + 29}
+            L ${x + 24} ${bottom + 29}
+            C ${x + 47} ${bottom - 22}, ${x + 54} ${top + 70}, ${x + 41} ${top + 8}
+            Z`}
+        fill={MOUNT}
+        fillOpacity={0.76}
+        stroke={MOUNT_EDGE}
+        strokeWidth={1.2}
+      />
+      <path
+        d={`M ${x - 33} ${top + 19}
+            C ${x - 41} ${top + 82}, ${x - 36} ${bottom - 18}, ${x - 16} ${bottom + 18}
+            M ${x + 33} ${top + 19}
+            C ${x + 41} ${top + 82}, ${x + 36} ${bottom - 18}, ${x + 16} ${bottom + 18}`}
+        stroke={ACCENT}
+        strokeWidth={1}
+        opacity={0.32}
+      />
+
+      {/* central shaft and core cutaway */}
+      <path
+        d={`M ${x - 18} ${fanY + 13}
+            C ${x - 24} ${y - 12}, ${x - 17} ${bottom - 16}, ${x - 9} ${bottom + 22}
+            L ${x + 9} ${bottom + 22}
+            C ${x + 17} ${bottom - 16}, ${x + 24} ${y - 12}, ${x + 18} ${fanY + 13}
+            Z`}
+        fill="#05080d"
+        fillOpacity={0.78}
+        stroke={MOUNT_EDGE}
+        strokeWidth={1}
+      />
+      <rect x={x - 4.5} y={fanY + 10} width={9} height={bottom - fanY + 34} rx={3} fill={STEEL_DIM} stroke="#29364a" strokeWidth={0.9} />
+      <rect x={x - 2} y={fanY + 13} width={4} height={bottom - fanY + 26} rx={2} fill={STEEL} opacity={0.48} />
+
+      {/* nose cone and intake fan */}
+      <path
+        d={`M ${x} ${top - 35}
+            C ${x - 16} ${top - 10}, ${x - 18} ${top + 12}, ${x} ${top + 22}
+            C ${x + 18} ${top + 12}, ${x + 16} ${top - 10}, ${x} ${top - 35}
+            Z`}
+        fill="#1b2433"
+        stroke={STEEL}
+        strokeWidth={1}
+      />
+      <path d={`M ${x} ${top - 30} C ${x + 8} ${top - 8}, ${x + 6} ${top + 9}, ${x} ${top + 18}`} stroke={ACCENT} strokeWidth={0.7} opacity={0.38} />
+      <g transform={`translate(${x} ${fanY})`}>
+        <ellipse rx={38} ry={10} fill="#0b121b" stroke={MOUNT_EDGE} strokeWidth={1.1} />
+        <HorizontalRotor spin={spin} count={13} rx={31} ry={5.4} length={8.5} strokeWidth={1.35} />
+        <ellipse rx={10} ry={4.2} fill="#172236" stroke={STEEL} strokeWidth={0.8} />
+      </g>
+
+      {/* compressor stator/rotor stack */}
+      {compressorRows.map((_, i) => {
+        const yy = top + 61 + i * 8.2;
+        const rx = 25 - i * 0.9;
+        return (
+          <g key={i}>
+            <ellipse cx={x} cy={yy} rx={rx} ry={3.8} fill="#101825" stroke={STEEL_DIM} strokeWidth={0.8} />
+            <path d={`M ${x - rx + 3} ${yy + 1.8} L ${x + rx - 3} ${yy - 2}`} stroke={STEEL} strokeWidth={0.75} opacity={0.42} />
+            <path d={`M ${x - rx + 8} ${yy - 2.2} L ${x + rx - 8} ${yy + 1.5}`} stroke={ACCENT} strokeWidth={0.55} opacity={0.58} />
+          </g>
+        );
+      })}
+
+      {/* combustor cans with accent core lines */}
+      {[-24, 24].map((dx) => (
+        <g key={dx}>
+          <path
+            d={`M ${x + dx - 8} ${y - 2}
+                C ${x + dx - 12} ${y + 22}, ${x + dx - 10} ${bottom - 54}, ${x + dx - 4} ${bottom - 34}
+                L ${x + dx + 4} ${bottom - 34}
+                C ${x + dx + 10} ${bottom - 54}, ${x + dx + 12} ${y + 22}, ${x + dx + 8} ${y - 2}
+                Z`}
+            fill="#172236"
+            fillOpacity={0.76}
+            stroke={STEEL_DIM}
+            strokeWidth={0.9}
+          />
+          <path
+            d={`M ${x + dx} ${y + 5} C ${x + dx - 4} ${y + 31}, ${x + dx - 3} ${bottom - 53}, ${x + dx} ${bottom - 39}`}
+            stroke={ACCENT}
+            strokeWidth={1.2}
+            opacity={0.46}
+          />
+        </g>
+      ))}
+
+      {/* turbine rows and lower spinning stage */}
+      {turbineRows.map((_, i) => {
+        const yy = bottom - 70 + i * 9.2;
+        const rx = 21 - i * 1.15;
+        return (
+          <g key={i}>
+            <ellipse cx={x} cy={yy} rx={rx} ry={3.6} fill="#111722" stroke={STEEL_DIM} strokeWidth={0.75} />
+            <path d={`M ${x - rx + 3} ${yy - 2} L ${x + rx - 3} ${yy + 2}`} stroke={ACCENT} strokeWidth={0.65} opacity={0.54} />
+          </g>
+        );
+      })}
+      <g transform={`translate(${x} ${bottom - 32})`}>
+        <HorizontalRotor spin={spin} count={10} rx={20} ry={4.3} length={6.5} strokeWidth={1.15} />
+        <ellipse rx={7} ry={3.4} fill="#172236" stroke={STEEL} strokeWidth={0.7} />
+      </g>
+
+      {/* exhaust cone */}
+      <path
+        d={`M ${x - 19} ${bottom - 12}
+            L ${x + 19} ${bottom - 12}
+            L ${x + 13} ${bottom + 25}
+            L ${x} ${bottom + 46}
+            L ${x - 13} ${bottom + 25}
+            Z`}
+        fill="#1b2433"
+        stroke={STEEL}
+        strokeWidth={1}
+      />
+      <path d={`M ${x} ${bottom - 8} L ${x} ${bottom + 39}`} stroke={ACCENT} strokeWidth={0.6} opacity={0.36} />
+
+      {/* bottom discharge manifold + outlet nozzles (fuel lines attach) */}
       <rect
         x={x - 22}
-        y={bodyTop + bodyH}
+        y={baseManifoldY - 8}
         width={44}
         height={16}
         rx={4}
@@ -702,43 +825,103 @@ function Turbopump({ spin }: { spin: MotionValue<number> }) {
         strokeWidth={1.2}
       />
       {[-10, 10].map((dx) => (
-        <rect key={dx} x={x + dx - 3} y={bodyTop + bodyH + 12} width={6} height={7} rx={1.5} fill="#11161d" stroke={ACCENT} strokeWidth={0.7} opacity={0.85} />
+        <rect key={dx} x={x + dx - 3} y={baseManifoldY + 4} width={6} height={7} rx={1.5} fill="#11161d" stroke={ACCENT} strokeWidth={0.7} opacity={0.85} />
       ))}
-
-      {/* ── top inlet eye + throat down onto the impeller ── */}
-      <path
-        d={`M ${x - 8} ${y - RIM + 6} L ${x - 6} ${bodyTop - 18} L ${x + 6} ${bodyTop - 18} L ${x + 8} ${y - RIM + 6} Z`}
-        fill="#0d1116"
-        stroke="#2a3550"
-        strokeWidth={1}
-      />
-      <ellipse cx={x} cy={bodyTop - 18} rx={9} ry={3.4} fill="#11161d" stroke="#2a3550" strokeWidth={0.8} />
-
-      {/* ── open volute casing: rim outline + scroll to the discharge, no solid
-             body, so the rotor is seen through it ── */}
-      <circle cx={x} cy={y} r={RIM + 4} fill="none" stroke="#1c2330" strokeWidth={3} opacity={0.4} />
-      <circle cx={x} cy={y} r={RIM} fill="#070a0e" fillOpacity={0.5} stroke="#3a4a60" strokeWidth={1.3} strokeDasharray="2 3.5" />
-      <path d={`M ${x + RIM} ${y} Q ${x + RIM + 11} ${y + RIM - 2}, ${x + 12} ${bodyTop + bodyH}`} fill="none" stroke="#2a3550" strokeWidth={1.3} />
-      <path d={`M ${x - RIM} ${y} Q ${x - RIM - 11} ${y + RIM - 2}, ${x - 12} ${bodyTop + bodyH}`} fill="none" stroke="#2a3550" strokeWidth={1.3} />
-
-      {/* ── exposed centrifugal impeller: hub + back-swept blades, spinning ── */}
-      <g transform={`translate(${x} ${y})`}>
-        <motion.g style={{ rotate: spin, transformBox: "fill-box", transformOrigin: "center" }}>
-          {blades.map((_, i) => (
-            <path
-              key={i}
-              d={blade}
-              fill="#16232f"
-              stroke={ACCENT}
-              strokeWidth={0.8}
-              opacity={0.9}
-              transform={`rotate(${(i * 360) / blades.length})`}
-            />
-          ))}
-          <circle r={7} fill="#101722" stroke={STEEL} strokeWidth={1.2} />
-          <circle r={2} fill={STEEL} />
-        </motion.g>
-      </g>
     </g>
+  );
+}
+
+function HorizontalRotor({
+  spin,
+  count,
+  rx,
+  ry,
+  length,
+  strokeWidth,
+}: {
+  spin: MotionValue<number>;
+  count: number;
+  rx: number;
+  ry: number;
+  length: number;
+  strokeWidth: number;
+}) {
+  return (
+    <g>
+      {Array.from({ length: count }).map((_, i) => (
+        <HorizontalRotorBlade
+          key={i}
+          spin={spin}
+          index={i}
+          count={count}
+          rx={rx}
+          ry={ry}
+          length={length}
+          strokeWidth={strokeWidth}
+        />
+      ))}
+    </g>
+  );
+}
+
+function HorizontalRotorBlade({
+  spin,
+  index,
+  count,
+  rx,
+  ry,
+  length,
+  strokeWidth,
+}: {
+  spin: MotionValue<number>;
+  index: number;
+  count: number;
+  rx: number;
+  ry: number;
+  length: number;
+  strokeWidth: number;
+}) {
+  const phase = (index * 360) / count;
+  const x = useTransform(spin, (s) => Math.cos(rad(s + phase)) * rx);
+  const y = useTransform(spin, (s) => Math.sin(rad(s + phase)) * ry);
+  const opacity = useTransform(
+    spin,
+    (s) => 0.26 + ((Math.sin(rad(s + phase)) + 1) / 2) * 0.48,
+  );
+  const scaleX = useTransform(
+    spin,
+    (s) => 0.55 + Math.abs(Math.cos(rad(s + phase))) * 0.5,
+  );
+
+  return (
+    <motion.g
+      style={{
+        x,
+        y,
+        opacity,
+        scaleX,
+        transformBox: "fill-box",
+        transformOrigin: "center",
+      }}
+    >
+      <line
+        x1={-length}
+        y1={0}
+        x2={length}
+        y2={0}
+        stroke="#1c2a3d"
+        strokeWidth={strokeWidth * 2.8}
+        strokeLinecap="round"
+      />
+      <line
+        x1={-length}
+        y1={0}
+        x2={length}
+        y2={0}
+        stroke={ACCENT}
+        strokeWidth={strokeWidth}
+        strokeLinecap="round"
+      />
+    </motion.g>
   );
 }
