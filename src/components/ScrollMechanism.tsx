@@ -51,26 +51,27 @@ const MOUNT_EDGE = "#2f3d52";
 
 // ── unified SVG geometry (user units) ──────────────────────────────
 const AW = 168; // assembly width (fits inside the 2xl gutter without clipping)
-const AH = 560; // assembly height (vertically centred in the viewport)
+const AH = 700; // assembly height (vertically centred in the viewport)
 
 const RACK_BAR_X = 2; // rack bar left edge
 const RACK_BAR_W = 12; // rack bar width
 const RACK_TOOTH_D = 9; // how far rack teeth protrude toward the pinions
 const TEETH = 11; // tooth count (sets the rack pitch via 2πR/TEETH)
-const R = 30; // pinion pitch radius  ->  rack pitch = 2πR/TEETH
+const R = 34; // pinion pitch radius  ->  rack pitch = 2πR/TEETH
 const RACK_PITCH = (2 * Math.PI * R) / TEETH; // keep rack + pinion in step
-const TOOTH = 7; // pinion tooth depth (long teeth read clearly at small size)
+const TOOTH = 8; // pinion tooth depth (long teeth read clearly at small size)
+const PINION_CLEARANCE = R + TOOTH;
 
-const PINION_X = 54; // wheel centre x (depth of mesh into the rack)
-const PINION_TOP_Y = 54; // spaced further apart vertically per the sketch
-const PINION_BOT_Y = 506;
+const PINION_X = 58; // wheel centre x (depth of mesh into the rack)
+const PINION_TOP_Y = PINION_CLEARANCE; // spaced further apart vertically per the sketch
+const PINION_BOT_Y = AH - PINION_CLEARANCE;
 
 const CRANK = 12; // crank-pin radius on the pinion
 const ROD = 58; // connecting-rod length (long -> piston reaches outward)
 const THETA_TOP = -34; // piston axis: up-and-out
 const THETA_BOT = 34; // piston axis: down-and-out
 
-const TURBO = { x: 118, y: 280 }; // vertical volute, centred between the pistons
+const TURBO = { x: 118, y: AH / 2 }; // vertical volute, centred between the pistons
 const TURBO_HALF = 52; // half body height
 const MANIFOLD_Y = TURBO.y + TURBO_HALF + 12; // bottom discharge manifold
 
@@ -347,16 +348,16 @@ function FixedMounts() {
         x={74}
         y={8}
         width={122}
-        height={544}
+        height={AH - 16}
         rx={7}
         fill="#05080d"
         stroke="#182235"
         strokeWidth={0.8}
         opacity={0.34}
       />
-      <line x1={136} y1={18} x2={136} y2={542} stroke="#263247" strokeWidth={1.1} />
-      <line x1={154} y1={18} x2={154} y2={542} stroke="#263247" strokeWidth={1.1} />
-      {[34, 124, 214, 346, 436, 526].map((y) => (
+      <line x1={136} y1={18} x2={136} y2={AH - 18} stroke="#263247" strokeWidth={1.1} />
+      <line x1={154} y1={18} x2={154} y2={AH - 18} stroke="#263247" strokeWidth={1.1} />
+      {[40, 140, 240, AH - 240, AH - 140, AH - 40].map((y) => (
         <g key={y}>
           <line x1={96} y1={y} x2={194} y2={y} stroke="#141d2b" strokeWidth={2.4} />
           <Bolt x={150} y={y} r={1.6} />
