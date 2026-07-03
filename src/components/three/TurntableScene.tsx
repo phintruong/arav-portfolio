@@ -54,6 +54,21 @@ export default function TurntableScene({
   // Models can set their own resting tilt; shapes keep the default framing.
   const groupRotation: [number, number, number] =
     src && modelRotation ? modelRotation : [0.12, 0.4, 0];
+
+  // The unboxed DisplayBay sizes the canvas via a percentage-height chain, which
+  // R3F's ResizeObserver can miss on mount and leave at its 300x150 default
+  // (blank hologram). A one-shot resize after mount forces a re-measure to fill
+  // the container. Cheap, fires once, and doesn't touch the scene itself.
+  useEffect(() => {
+    const nudge = () => window.dispatchEvent(new Event("resize"));
+    const r = requestAnimationFrame(() => requestAnimationFrame(nudge));
+    const t = setTimeout(nudge, 140);
+    return () => {
+      cancelAnimationFrame(r);
+      clearTimeout(t);
+    };
+  }, []);
+
   return (
     <Canvas
       dpr={[1, 1.5]}

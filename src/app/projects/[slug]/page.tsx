@@ -21,6 +21,7 @@ import {
 import type { EntryLink, LinkKind } from "@/lib/types";
 import { SpecSheet } from "@/components/ui/SpecSheet";
 import { DetailDisplay } from "@/components/transition/DetailDisplay";
+import { HudRail } from "@/components/HudRail";
 import { Reveal } from "@/components/ui/Reveal";
 import { GithubIcon } from "@/components/ui/icons";
 
@@ -68,6 +69,8 @@ export default async function ProjectPage({
 
   return (
     <article className="pt-16">
+      <HudRail label="Project" />
+
       <div className="mx-auto max-w-6xl px-5 pt-12 sm:px-8">
         <Link
           href="/projects"
@@ -79,7 +82,7 @@ export default async function ProjectPage({
       </div>
 
       {/* hero */}
-      <header className="mx-auto grid max-w-6xl items-center gap-10 px-5 pt-8 sm:px-8 md:grid-cols-2 md:gap-14">
+      <header data-hero className="mx-auto grid max-w-6xl items-center gap-10 px-5 pt-8 sm:px-8 md:grid-cols-2 md:gap-14">
         <div>
           <span
             className="inline-flex items-center gap-2 rounded border border-line bg-surface/60 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.25em]"

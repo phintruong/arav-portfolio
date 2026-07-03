@@ -25,25 +25,55 @@ export function DisplayBay({
   const displayAccent = display.type === "logo" && display.tint ? display.tint : accent;
 
   if (is3D) {
-    // Frameless: the hologram + its scanline flicker are radially masked so the
-    // edges dissolve into the panel - no rectangular border, it just blends in.
+    // Unboxed hologram: the projection oversizes past its reserved footprint so
+    // it rises off the top and spills toward the content - it reads as standing
+    // in the page's own space, not trapped in a screen. Its rectangle is
+    // radially dissolved (no border), it blooms accent light onto the panel
+    // behind it, and a contact pool grounds the emitter to the page surface.
+    // Kept in normal flow (not absolute) so the R3F canvas still measures its
+    // size; the overflow is click-through on non-interactive feed cards so it
+    // can lap over text without stealing pointer events (readability preserved).
+    const mask =
+      "radial-gradient(ellipse 78% 90% at 50% 46%, #000 58%, transparent 100%)";
     return (
       <div className="relative">
-        <div
-          className="holo-scan relative"
-          style={{
-            WebkitMaskImage:
-              "radial-gradient(ellipse 82% 94% at 50% 50%, #000 60%, transparent 100%)",
-            maskImage:
-              "radial-gradient(ellipse 82% 94% at 50% 50%, #000 60%, transparent 100%)",
-          }}
-        >
-          <Turntable
-            display={display}
-            accent={displayAccent}
-            interactive={interactive}
-            className={`w-full ${heightClass}`}
+        {/* reserved footprint - defines layout + the zoom rect; NOT clipped */}
+        <div className={`relative w-full ${heightClass}`}>
+          {/* accent bloom cast onto the page behind the projection */}
+          <div
+            aria-hidden
+            className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
+            style={{
+              width: "150%",
+              height: "160%",
+              background: `radial-gradient(ellipse at center, ${displayAccent}22, transparent 60%)`,
+              filter: "blur(12px)",
+            }}
           />
+          {/* contact light pool - the emitter sitting on the page surface */}
+          <div
+            aria-hidden
+            className="pointer-events-none absolute bottom-[3%] left-1/2 h-12 -translate-x-1/2"
+            style={{
+              width: "76%",
+              background: `radial-gradient(ellipse at center, ${displayAccent}3a, transparent 72%)`,
+              filter: "blur(7px)",
+            }}
+          />
+          {/* the projection itself, oversized (in flow) so it breaks the frame */}
+          <div
+            className={`holo-scan relative h-[130%] w-[112%] -ml-[6%] -translate-y-[9%] ${
+              interactive ? "" : "pointer-events-none"
+            }`}
+            style={{ WebkitMaskImage: mask, maskImage: mask }}
+          >
+            <Turntable
+              display={display}
+              accent={displayAccent}
+              interactive={interactive}
+              className="h-full w-full"
+            />
+          </div>
         </div>
         {label && (
           <span className="pointer-events-none absolute left-1 top-1 z-10 font-mono text-[9px] uppercase tracking-[0.25em] text-faint">

@@ -65,6 +65,18 @@ export function experienceMonths(): number {
   }, 0);
 }
 
+/**
+ * Whole-month count rendered as "Y Years, M Months" (each part singular/plural),
+ * so the stat rolls over on its own as experience accrues: 8 -> "0 Years,
+ * 8 Months"; 13 -> "1 Year, 1 Month". Total experience by default.
+ */
+export function formatDuration(months = experienceMonths()): string {
+  const y = Math.floor(months / 12);
+  const m = months % 12;
+  const unit = (n: number, word: string) => `${n} ${word}${n === 1 ? "" : "s"}`;
+  return `${unit(y, "Year")}, ${unit(m, "Month")}`;
+}
+
 /* ── formatting ─────────────────────────────────────────────── */
 
 export function year(d?: string): string {

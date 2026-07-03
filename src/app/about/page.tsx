@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { type ComponentType } from "react";
-import { ArrowUpRight, Download, Info, MapPin } from "lucide-react";
+import { ArrowUpRight, Award, Download, Info, MapPin, ShieldCheck } from "lucide-react";
 import { site, type SocialKind } from "@/lib/site";
 import { getByKind } from "@/lib/content";
 import { SpecSheet } from "@/components/ui/SpecSheet";
+import { PageHero } from "@/components/PageHero";
+import { HudRail } from "@/components/HudRail";
 import { Reveal } from "@/components/ui/Reveal";
 import { GithubIcon, LinkedinIcon, MailIcon } from "@/components/ui/icons";
 
@@ -30,18 +32,16 @@ export default function AboutPage() {
   const education = getByKind("education");
 
   return (
-    <article className="pt-16">
-      {/* header */}
-      <section className="mx-auto max-w-6xl px-5 pt-16 sm:px-8">
-        <Reveal>
-          <p className="font-mono text-[11px] uppercase tracking-[0.35em] text-accent">
-            ◦ Identity
-          </p>
-          <h1 className="mt-4 font-display text-5xl font-bold uppercase tracking-tight sm:text-6xl">
-            About
-          </h1>
-        </Reveal>
-      </section>
+    <article>
+      <HudRail label="Personnel" />
+
+      {/* mini hero */}
+      <PageHero
+        variant="about"
+        eyebrow="Identity - Personnel File"
+        title="About"
+        blurb="The engineer behind the hardware: background, capabilities, and how to reach me."
+      />
 
       {/* bio + profile */}
       <section className="mx-auto grid max-w-6xl gap-12 px-5 py-16 sm:px-8 lg:grid-cols-[1.5fr_1fr]">
@@ -119,6 +119,57 @@ export default function AboutPage() {
           </div>
         </Reveal>
       </section>
+
+      {/* certifications */}
+      {site.certifications.length > 0 && (
+        <section className="mx-auto max-w-6xl px-5 py-10 sm:px-8">
+          <Reveal>
+            <SectionLabel>Certifications</SectionLabel>
+            <ul className="mt-5">
+              {site.certifications.map((c) => (
+                <li
+                  key={c.name}
+                  className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-line py-4"
+                >
+                  <div className="flex items-start gap-3">
+                    <Award
+                      size={16}
+                      className="mt-0.5 shrink-0 text-accent"
+                      strokeWidth={1.75}
+                    />
+                    <div>
+                      <p className="font-display text-base font-semibold uppercase tracking-tight leading-tight">
+                        {c.name}
+                      </p>
+                      <p className="mt-0.5 text-sm text-muted">{c.issuer}</p>
+                    </div>
+                  </div>
+                  <div className="flex items-center gap-4 pl-9 sm:pl-0">
+                    <span className="font-mono text-[11px] uppercase tracking-wider text-faint">
+                      {c.date}
+                    </span>
+                    {c.href && (
+                      <a
+                        href={c.href}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="group inline-flex items-center gap-1.5 rounded border border-accent/40 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.2em] text-accent transition-colors hover:bg-accent-soft"
+                      >
+                        <ShieldCheck size={12} />
+                        Verify
+                        <ArrowUpRight
+                          size={12}
+                          className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
+                        />
+                      </a>
+                    )}
+                  </div>
+                </li>
+              ))}
+            </ul>
+          </Reveal>
+        </section>
+      )}
 
       {/* education - intentionally compact, not a focus */}
       {education.length > 0 && (

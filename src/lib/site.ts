@@ -12,6 +12,15 @@ export interface Social {
   href: string;
 }
 
+export interface Certification {
+  name: string;
+  issuer: string;
+  /** Display date, e.g. "Jul 2025". */
+  date: string;
+  /** Public verification / credential URL, when one exists. */
+  href?: string;
+}
+
 export const site = {
   name: "Arav Patel",
   firstName: "Arav",
@@ -73,4 +82,13 @@ export const site = {
       href: "https://www.linkedin.com/in/-arav-patel/",
     },
   ] as Social[],
+  // Newest first. Add new certs here; a `href` renders a Verify link.
+  certifications: [
+    {
+      name: "Supervised Machine Learning: Regression and Classification",
+      issuer: "DeepLearning.AI · Stanford Online",
+      date: "Jul 2025",
+      href: "https://coursera.org/verify/HXD41KI3029Y",
+    },
+  ] as Certification[],
 } as const;

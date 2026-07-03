@@ -9,6 +9,12 @@ interface Stat {
  * one cockpit-style readout cluster (not loose pills). Each variant keeps its own
  * mechanical motif so Projects and Experience feel distinct.
  */
+const MOTIF = {
+  projects: ProjectsMotif,
+  experience: ExperienceMotif,
+  about: AboutMotif,
+} as const;
+
 export function PageHero({
   eyebrow,
   title,
@@ -19,12 +25,17 @@ export function PageHero({
   eyebrow: string;
   title: string;
   blurb: string;
-  stats: Stat[];
-  variant: "projects" | "experience";
+  /** Omit to drop the instrument cluster (e.g. the About hero). */
+  stats?: Stat[];
+  variant: "projects" | "experience" | "about";
 }) {
+  const Motif = MOTIF[variant];
   return (
-    <section className="relative flex min-h-[46vh] items-end overflow-hidden pt-16">
-      {variant === "projects" ? <ProjectsMotif /> : <ExperienceMotif />}
+    <section
+      data-hero
+      className="relative flex min-h-[46vh] items-end overflow-hidden pt-16"
+    >
+      <Motif />
 
       <div className="relative z-10 mx-auto w-full max-w-6xl px-5 py-14 sm:px-8">
         {/* status kicker */}
@@ -45,7 +56,7 @@ export function PageHero({
 
         <div className="mt-7 grid items-end gap-x-10 gap-y-6 md:grid-cols-[1fr_auto]">
           <p className="max-w-xl leading-relaxed text-muted">{blurb}</p>
-          <StatCluster stats={stats} />
+          {stats && stats.length > 0 && <StatCluster stats={stats} />}
         </div>
       </div>
     </section>
@@ -66,7 +77,7 @@ function StatCluster({ stats }: { stats: Stat[] }) {
             <span className="block font-mono text-[9px] uppercase tracking-[0.25em] text-faint">
               {s.label}
             </span>
-            <span className="mt-1 block font-display text-sm font-semibold tracking-tight text-fg">
+            <span className="mt-1 block whitespace-nowrap font-display text-sm font-semibold tracking-tight text-fg">
               {s.value}
             </span>
           </div>
@@ -105,6 +116,43 @@ function ProjectsMotif() {
         <polygon points="100,45 145,72 145,128 100,155 55,128 55,72" fill="none" stroke="var(--color-accent)" strokeWidth="0.4" />
         <circle cx="100" cy="100" r="92" fill="none" stroke="var(--color-accent)" strokeWidth="0.3" />
       </svg>
+    </div>
+  );
+}
+
+/** About: a slow gyroscope - crossed elliptical orbits about a bright core, so
+ *  the identity page reads like a guidance instrument rather than a data grid. */
+function AboutMotif() {
+  return (
+    <div
+      aria-hidden
+      className="pointer-events-none absolute inset-0"
+      style={{
+        maskImage: "linear-gradient(to bottom, #000 72%, transparent 96%)",
+        WebkitMaskImage: "linear-gradient(to bottom, #000 72%, transparent 96%)",
+      }}
+    >
+      <svg
+        viewBox="0 0 200 200"
+        className="absolute -right-24 top-1/2 h-[175%] -translate-y-1/2 opacity-[0.16]"
+      >
+        <g className="origin-center motion-safe:animate-spin [animation-duration:70s]">
+          <ellipse cx="100" cy="100" rx="90" ry="34" fill="none" stroke="var(--color-accent)" strokeWidth="0.4" />
+          <ellipse cx="100" cy="100" rx="34" ry="90" fill="none" stroke="var(--color-accent)" strokeWidth="0.4" />
+          <ellipse cx="100" cy="100" rx="90" ry="34" transform="rotate(45 100 100)" fill="none" stroke="var(--color-accent)" strokeWidth="0.3" />
+          <ellipse cx="100" cy="100" rx="90" ry="34" transform="rotate(-45 100 100)" fill="none" stroke="var(--color-accent)" strokeWidth="0.3" />
+        </g>
+        <circle cx="100" cy="100" r="82" fill="none" stroke="var(--color-accent)" strokeWidth="0.3" strokeDasharray="1 4" />
+        <circle cx="100" cy="100" r="3" fill="var(--color-accent)" />
+      </svg>
+      {/* faint call-sign ticks along the base, echoing the other heroes' rails */}
+      <div
+        className="absolute inset-x-0 top-2/3 h-px opacity-20"
+        style={{
+          backgroundImage:
+            "repeating-linear-gradient(90deg, var(--color-accent) 0 6px, transparent 6px 18px)",
+        }}
+      />
     </div>
   );
 }
