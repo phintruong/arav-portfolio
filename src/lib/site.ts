@@ -84,7 +84,8 @@ export const site = {
       href: "https://www.linkedin.com/in/-arav-patel/",
     },
   ] as Social[],
-  // Newest first. Add new certs here; a `href` renders a Verify link.
+  // Newest first. Add new certs here; `href` renders a Verify link, `file`
+  // renders a View link to the certificate itself.
   certifications: [
     {
       name: "Supervised Machine Learning: Regression and Classification",
@@ -92,6 +93,19 @@ export const site = {
       date: "Jul 2025",
       href: "https://coursera.org/verify/HXD41KI3029Y",
       file: "/certs/supervised-ml-stanford.pdf",
+    },
+    {
+      // File intentionally omitted: the certificate image carries a date of
+      // birth + signature, so it is not published. Add a redacted `file` later.
+      name: "Restricted Operator Certificate (Aeronautical)",
+      issuer: "Innovation, Science and Economic Development Canada",
+      date: "May 2023",
+    },
+    {
+      name: "AWS Cloud Practitioner Essentials",
+      issuer: "Amazon Web Services",
+      date: "Dec 2022",
+      file: "/certs/aws-cloud-practitioner-essentials.png",
     },
   ] as Certification[],
 } as const;
