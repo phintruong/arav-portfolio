@@ -60,9 +60,12 @@ export function DisplayBay({
               filter: "blur(7px)",
             }}
           />
-          {/* the projection itself, oversized (in flow) so it breaks the frame */}
+          {/* the projection itself, oversized (in flow) so it breaks the frame.
+              No holo-scan scanline layer here: it would tile a visible rectangle
+              across the bay, and the model already reads as a hologram. The
+              radial mask dissolves the model's own edges into the page. */}
           <div
-            className={`holo-scan relative h-[130%] w-[112%] -ml-[6%] -translate-y-[9%] ${
+            className={`relative h-[130%] w-[112%] -ml-[6%] -translate-y-[9%] ${
               interactive ? "" : "pointer-events-none"
             }`}
             style={{ WebkitMaskImage: mask, maskImage: mask }}

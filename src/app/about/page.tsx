@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { type ComponentType } from "react";
-import { ArrowUpRight, Award, Download, Info, MapPin, ShieldCheck } from "lucide-react";
+import { ArrowUpRight, Award, Download, Eye, Info, MapPin, ShieldCheck } from "lucide-react";
 import { site, type SocialKind } from "@/lib/site";
 import { getByKind } from "@/lib/content";
 import { SpecSheet } from "@/components/ui/SpecSheet";
@@ -144,10 +144,21 @@ export default function AboutPage() {
                       <p className="mt-0.5 text-sm text-muted">{c.issuer}</p>
                     </div>
                   </div>
-                  <div className="flex items-center gap-4 pl-9 sm:pl-0">
-                    <span className="font-mono text-[11px] uppercase tracking-wider text-faint">
+                  <div className="flex items-center gap-3 pl-9 sm:pl-0">
+                    <span className="mr-1 font-mono text-[11px] uppercase tracking-wider text-faint">
                       {c.date}
                     </span>
+                    {c.file && (
+                      <a
+                        href={c.file}
+                        target="_blank"
+                        rel="noreferrer"
+                        className="inline-flex items-center gap-1.5 rounded border border-line px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.2em] text-muted transition-colors hover:border-accent/50 hover:text-accent"
+                      >
+                        <Eye size={12} />
+                        View
+                      </a>
+                    )}
                     {c.href && (
                       <a
                         href={c.href}

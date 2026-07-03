@@ -19,6 +19,8 @@ export interface Certification {
   date: string;
   /** Public verification / credential URL, when one exists. */
   href?: string;
+  /** Path to the certificate file itself (PDF/image) to view directly. */
+  file?: string;
 }
 
 export const site = {
@@ -89,6 +91,7 @@ export const site = {
       issuer: "DeepLearning.AI · Stanford Online",
       date: "Jul 2025",
       href: "https://coursera.org/verify/HXD41KI3029Y",
+      file: "/certs/supervised-ml-stanford.pdf",
     },
   ] as Certification[],
 } as const;
