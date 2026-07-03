@@ -142,12 +142,11 @@ export const entries: Entry[] = [
     ],
     tags: ["SolidWorks", "OpenRocket", "ANSYS CFD", "Stability", "Recovery"],
     specs: [
-      { label: "Role", value: "Team Lead (5)" },
       { label: "Apogee", value: "210 m" },
-      { label: "Length / Mass", value: "76.4 cm · 758 g" },
+      { label: "Length / Mass", value: "76.4 cm" },
+      { label: "Mass", value: "758 g" },
       { label: "Motor", value: "93G80-14A-5" },
       { label: "Recovery", value: "<6 m/s · 76.2 cm chute" },
-      { label: "Outcome", value: "Full recovery, no damage" },
     ],
     accent: "#ff9152",
     // Lean the rocket ~45deg off vertical so it reads dynamic, not standing.
@@ -211,9 +210,8 @@ export const entries: Entry[] = [
     tags: ["CAPA", "RCCA", "Systems", "Troubleshooting"],
     specs: [
       { label: "Team", value: "Computer Tech" },
-      { label: "Duration", value: "5 months" },
-      { label: "Methods", value: "CAPA · RCCA" },
       { label: "Focus", value: "Systems Reliability" },
+      { label: "Major Projects", value: "4" },
     ],
     display: {
       type: "logo",
