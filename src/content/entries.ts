@@ -45,11 +45,11 @@ export const entries: Entry[] = [
     start: "2026-03",
     end: "2026-05",
     summary:
-      "Combustion Devices & Tool Design teams on the Archimedes CH4/LOx engine - process selection, fixture design, and FEA validation that cut a thrust-chamber lead time by ~67%.",
+      "Thrust Chamber Assembly & Tool Design teams on the Archimedes CH4/LOx engine - process selection, fixture design, and FEA validation",
     body: [
-      "Worked across the Combustion Devices and Tool Design teams on the Archimedes CH4/LOx engine: selecting manufacturing processes and materials, designing prototypes, CMM-verifying tolerances, and validating DED/PBF metal-printed and CNC'd components.",
-      "Reworked and developed new manufacturing, assembly, and weld-setup processes for an Inconel/copper-alloy thrust chamber assembly - cutting lead time by ~67% - and validated load-bearing tooling in ANSYS FEA and hand-calcs under thermal, pressure, and mechanical loads.",
-      "Designed, machined, and 3D-printed production and satellite fixtures in NX/Teamcenter that resolved recurring precision issues and were adopted as standard hardware, and delivered a complex CG-locator assembly with GD&T drawings for a NASA CSP satellite in three business days.",
+      "Worked across the Combustion Devices and Tool Design teams on the Archimedes: selecting manufacturing processes and materials, designing prototypes, CMM and Romer arm verifying tolerances, and validating DED/PBF metal-printed and CNC'd components.",
+      "Reworked and developed new manufacturing, assembly, and weld-setup processes for an Inconel/copper-alloy thrust chamber assembly and validated load-bearing tooling in ANSYS FEA and hand-calcs under thermal, and mechanical loads.",
+      "Designed, machined, and 3D-printed production fixtures in NX/Teamcenter that resolved recurring precision issues and were adopted as standard hardware, and delivered a complex CG-locator assembly with GD&T drawings for a NASA CSP satellite in three business days.",
     ],
     tags: ["Propulsion", "NX", "ANSYS FEA", "DED/PBF", "CNC", "GD&T"],
     specs: [
@@ -210,7 +210,7 @@ export const entries: Entry[] = [
     tags: ["CAPA", "RCCA", "Systems", "Troubleshooting"],
     specs: [
       { label: "Team", value: "Computer Tech" },
-      { label: "Focus", value: "Systems Reliability" },
+      { label: "Focus", value: "Hardware Reliability" },
       { label: "Major Projects", value: "4" },
     ],
     display: {
