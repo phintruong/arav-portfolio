@@ -18,7 +18,7 @@ export const entries: Entry[] = [
     summary:
       "Joining the Starship Subassembly Build Engineering team at Starbase - supporting the build of the world's largest launch vehicle.",
     body: [
-      "Incoming intern on the Starship Subassembly Build Engineering team, working at Starbase on the manufacturing and integration of Starship.",
+      "Incoming intern on the Starship Subassembly Build Engineering team.",
     ],
     tags: ["Build Engineering", "Manufacturing", "Starship"],
     specs: [
