@@ -23,7 +23,8 @@ export type LinkKind = "demo" | "repo" | "video" | "doc" | "site" | "paper";
 
 export interface EntryLink {
   label: string;
-  href: string;
+  /** Omit until a real destination exists. Empty and placeholder URLs are invalid. */
+  href?: string;
   kind?: LinkKind;
 }
 
@@ -95,6 +96,8 @@ export interface BaseEntry {
   roles?: { title: string; summary?: string; body: string[] }[];
   /** Scannable highlights shown as a dedicated section on experience pages. */
   majorTasks?: { title: string; detail: string }[];
+  /** Confirmed role that has not started yet. */
+  incoming?: boolean;
 }
 
 export interface ProjectEntry extends BaseEntry {

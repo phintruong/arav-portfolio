@@ -4,13 +4,7 @@ import Link from "next/link";
 import {
   ArrowLeft,
   ArrowRight,
-  ArrowUpRight,
-  Play,
-  FileText,
-  ExternalLink,
-  Globe,
   Boxes,
-  type LucideIcon,
 } from "lucide-react";
 import {
   getEntry,
@@ -18,20 +12,11 @@ import {
   getProjectSlugs,
   formatRange,
 } from "@/lib/content";
-import type { EntryLink, LinkKind } from "@/lib/types";
+import { isLiveEntryLink } from "@/lib/entryLinks";
 import { SpecSheet } from "@/components/ui/SpecSheet";
 import { DetailDisplay } from "@/components/transition/DetailDisplay";
 import { Reveal } from "@/components/ui/Reveal";
-import { GithubIcon } from "@/components/ui/icons";
-
-const MEDIA_ICON: Record<LinkKind, LucideIcon> = {
-  demo: ExternalLink,
-  repo: ExternalLink,
-  video: Play,
-  doc: FileText,
-  site: Globe,
-  paper: FileText,
-};
+import { EntryLinkChip, EntryMediaLink } from "@/components/ui/EntryActions";
 
 export function generateStaticParams() {
   return getProjectSlugs().map((slug) => ({ slug }));
@@ -64,14 +49,14 @@ export default async function ProjectPage({
   const idx = projects.findIndex((p) => p.id === entry.id);
   const newer = projects[idx - 1];
   const older = projects[idx + 1];
-  const liveLinks = (entry.links ?? []).filter((l) => l.href && l.href !== "#");
+  const liveLinks = (entry.links ?? []).filter(isLiveEntryLink);
 
   return (
     <article className="pt-16">
       <div className="mx-auto max-w-6xl px-5 pt-12 sm:px-8">
         <Link
           href="/projects"
-          className="group inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.25em] text-muted transition-colors hover:text-accent"
+          className="control-target meta-label group inline-flex items-center gap-2 text-muted transition-colors hover:text-accent"
         >
           <ArrowLeft size={14} className="transition-transform group-hover:-translate-x-0.5" />
           All projects
@@ -82,7 +67,7 @@ export default async function ProjectPage({
       <header data-hero className="mx-auto grid max-w-6xl items-center gap-10 px-5 pt-8 sm:px-8 md:grid-cols-2 md:gap-14">
         <div>
           <span
-            className="inline-flex items-center gap-2 rounded border border-line bg-surface/60 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.25em]"
+            className="meta-label inline-flex items-center gap-2 rounded border border-line bg-surface/60 px-2.5 py-1.5"
             style={{ color: accent }}
           >
             <Boxes size={12} />
@@ -99,7 +84,7 @@ export default async function ProjectPage({
               {entry.location && <span className="text-faint"> · {entry.location}</span>}
             </p>
           )}
-          <p className="mt-1 font-mono text-[11px] uppercase tracking-[0.22em] text-faint">
+          <p className="meta-label mt-1 text-faint">
             {formatRange(entry.start, entry.end)}
           </p>
 
@@ -107,10 +92,10 @@ export default async function ProjectPage({
             {entry.summary}
           </p>
 
-          {entry.links && entry.links.length > 0 && (
+          {liveLinks.length > 0 && (
             <div className="mt-7 flex flex-wrap gap-2.5">
-              {entry.links.map((l) => (
-                <ChipLink key={l.label} link={l} />
+              {liveLinks.map((l) => (
+                <EntryLinkChip key={l.label} link={l} />
               ))}
             </div>
           )}
@@ -123,6 +108,7 @@ export default async function ProjectPage({
           label="Live Model"
           listHref="/projects"
           id={entry.id}
+          backLabel="Back to all projects"
         />
       </header>
 
@@ -141,7 +127,7 @@ export default async function ProjectPage({
               {entry.tags.map((t) => (
                 <span
                   key={t}
-                  className="rounded-full border border-line px-3 py-1 font-mono text-[10px] uppercase tracking-wider text-muted"
+                  className="meta-label rounded-full border border-line px-3 py-1.5 text-muted"
                 >
                   {t}
                 </span>
@@ -163,7 +149,7 @@ export default async function ProjectPage({
             <SectionLabel>Media &amp; Files</SectionLabel>
             <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {liveLinks.map((l) => (
-                <MediaLink key={l.label} link={l} accent={accent} />
+                <EntryMediaLink key={l.label} link={l} accent={accent} />
               ))}
             </div>
           </Reveal>
@@ -175,9 +161,9 @@ export default async function ProjectPage({
         {newer ? (
           <Link
             href={`/projects/${newer.id}`}
-            className="group rounded-lg border border-line p-5 transition-colors hover:border-accent/50"
+            className="control-surface group rounded-lg border border-line p-5 transition-colors hover:border-accent/50"
           >
-            <span className="flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.25em] text-faint">
+            <span className="meta-label flex items-center gap-2 text-faint">
               <ArrowLeft size={12} /> Newer
             </span>
             <span className="mt-2 block font-display text-lg font-semibold uppercase tracking-tight group-hover:text-accent">
@@ -190,9 +176,9 @@ export default async function ProjectPage({
         {older && (
           <Link
             href={`/projects/${older.id}`}
-            className="group rounded-lg border border-line p-5 text-right transition-colors hover:border-accent/50"
+            className="control-surface group rounded-lg border border-line p-5 text-right transition-colors hover:border-accent/50"
           >
-            <span className="flex items-center justify-end gap-2 font-mono text-[10px] uppercase tracking-[0.25em] text-faint">
+            <span className="meta-label flex items-center justify-end gap-2 text-faint">
               Older <ArrowRight size={12} />
             </span>
             <span className="mt-2 block font-display text-lg font-semibold uppercase tracking-tight group-hover:text-accent">
@@ -204,81 +190,13 @@ export default async function ProjectPage({
     </article>
   );
 }
-
 /* ── helpers ────────────────────────────────────────────────── */
 
 function SectionLabel({ children }: { children: React.ReactNode }) {
   return (
-    <p className="mb-1 flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.3em] text-accent">
+    <p className="meta-label mb-1 flex items-center gap-2 text-accent">
       <span className="h-px w-6 bg-accent/60" />
       {children}
     </p>
-  );
-}
-
-function ChipLink({ link }: { link: EntryLink }) {
-  const Icon = MEDIA_ICON[link.kind ?? "site"] ?? ExternalLink;
-  const mark =
-    link.kind === "repo" ? <GithubIcon className="h-3.5 w-3.5" /> : <Icon size={13} />;
-  const live = !!link.href && link.href !== "#";
-
-  if (!live) {
-    return (
-      <span
-        title="Coming online"
-        className="inline-flex cursor-default items-center gap-2 rounded border border-line/60 px-3 py-1.5 font-mono text-[11px] uppercase tracking-wider text-faint/55"
-      >
-        {mark}
-        {link.label}
-        <span className="text-[9px] tracking-[0.2em] text-faint/45">· Soon</span>
-      </span>
-    );
-  }
-
-  return (
-    <a
-      href={link.href}
-      target="_blank"
-      rel="noreferrer"
-      className="inline-flex items-center gap-2 rounded border border-line px-3 py-1.5 font-mono text-[11px] uppercase tracking-wider text-muted transition-colors hover:border-accent/50 hover:text-accent"
-    >
-      {mark}
-      {link.label}
-    </a>
-  );
-}
-
-function MediaLink({ link, accent }: { link: EntryLink; accent: string }) {
-  const Icon = MEDIA_ICON[link.kind ?? "site"] ?? ExternalLink;
-  return (
-    <a
-      href={link.href}
-      target="_blank"
-      rel="noreferrer"
-      className="group flex items-center justify-between gap-4 rounded-lg border border-line bg-surface/40 px-5 py-4 transition-colors hover:border-accent/50 hover:bg-surface/70"
-    >
-      <span className="flex items-center gap-3">
-        <span
-          className="grid h-9 w-9 place-items-center rounded border border-line text-muted transition-colors group-hover:text-accent"
-          style={{ borderColor: `${accent}33` }}
-        >
-          {link.kind === "repo" ? (
-            <GithubIcon className="h-4 w-4" />
-          ) : (
-            <Icon size={16} />
-          )}
-        </span>
-        <span>
-          <span className="block text-sm font-medium text-fg">{link.label}</span>
-          <span className="block font-mono text-[10px] uppercase tracking-wider text-faint">
-            {link.kind ?? "link"}
-          </span>
-        </span>
-      </span>
-      <ArrowUpRight
-        size={16}
-        className="text-faint transition-colors group-hover:text-accent"
-      />
-    </a>
   );
 }
