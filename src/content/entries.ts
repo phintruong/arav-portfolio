@@ -150,6 +150,9 @@ export const entries: Entry[] = [
     display: {
       type: "model",
       src: "/models/drone.glb",
+      // The four-rotor diagonal is much wider than the central chassis. Keep
+      // every propeller inside the hologram at both card and detail-page sizes.
+      scale: 0.78,
       rotation: [0.464, 3.927, 0],
     },
     links: [
