@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { type ComponentType } from "react";
-import { ArrowUpRight, Award, Download, Eye, Info, MapPin } from "lucide-react";
+import { ArrowUpRight, Award, Download, Info, MapPin } from "lucide-react";
 import { site, type SocialKind } from "@/lib/site";
 import { getByKind } from "@/lib/content";
+import { CertificateViewer } from "@/components/CertificateViewer";
 import { SpecSheet } from "@/components/ui/SpecSheet";
 import { PageHero } from "@/components/PageHero";
 import { Reveal } from "@/components/ui/Reveal";
@@ -149,15 +150,7 @@ export default function AboutPage() {
                         {c.date}
                       </span>
                       {viewHref && (
-                        <a
-                          href={viewHref}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="inline-flex items-center gap-1.5 rounded border border-accent/50 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.2em] text-accent transition-colors hover:bg-accent-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
-                        >
-                          <Eye size={12} />
-                          View
-                        </a>
+                        <CertificateViewer src={viewHref} title={c.name} />
                       )}
                     </div>
                   </li>
