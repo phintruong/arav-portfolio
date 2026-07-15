@@ -95,11 +95,13 @@ export const site = {
       file: "/certs/supervised-ml-stanford.pdf",
     },
     {
-      // File intentionally omitted: the certificate image carries a date of
-      // birth + signature, so it is not published. Add a redacted `file` later.
+      // The source certificate image carries a date of birth and signature, so
+      // View opens the official ISED ROC-A page until a redacted copy exists.
       name: "Restricted Operator Certificate (Aeronautical)",
       issuer: "Innovation, Science and Economic Development Canada",
       date: "May 2023",
+      file:
+        "https://ised-isde.canada.ca/site/spectrum-management-telecommunications/en/licences-and-certificates/radio-authorizations/radio-operator-certification/restricted-operator-certificate-aeronautical-roc",
     },
     {
       name: "AWS Cloud Practitioner Essentials",
