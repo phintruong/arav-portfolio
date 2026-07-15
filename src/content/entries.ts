@@ -234,8 +234,8 @@ export const entries: Entry[] = [
     links: [
       {
         label: "CAD Model",
-        href: "/models/rover.glb",
-        kind: "doc",
+        href: "https://cad.onshape.com/documents/b7ea0ea236558e23d59ced0b/w/d74222c1807925aab786449c/e/a128d8a01c41b1a997a87816",
+        kind: "site",
       },
     ],
     featured: true,
