@@ -72,7 +72,7 @@ export default function TurntableScene({
   return (
     <Canvas
       dpr={[1, 1.5]}
-      camera={{ position: [0.4, 0.7, 4.4], fov: 42 }}
+      camera={{ position: [0.4, 0.7, 4.65], fov: 42 }}
       gl={{ antialias: false, alpha: true, powerPreference: "high-performance" }}
       className="!absolute inset-0"
     >

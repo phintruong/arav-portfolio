@@ -34,7 +34,7 @@ export function DisplayBay({
     // size; the overflow is click-through on non-interactive feed cards so it
     // can lap over text without stealing pointer events (readability preserved).
     const mask =
-      "radial-gradient(ellipse 78% 90% at 50% 46%, #000 58%, transparent 100%)";
+      "radial-gradient(ellipse 80% 112% at 50% 44%, #000 62%, transparent 100%)";
     return (
       <div className="relative">
         {/* reserved footprint - defines layout + the zoom rect; NOT clipped */}
