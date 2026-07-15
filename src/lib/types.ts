@@ -93,6 +93,8 @@ export interface BaseEntry {
   video?: { youtubeId: string; title: string };
   /** Optional breakdown into multiple roles (e.g. two teams at one company). */
   roles?: { title: string; summary?: string; body: string[] }[];
+  /** Scannable highlights shown as a dedicated section on experience pages. */
+  majorTasks?: { title: string; detail: string }[];
 }
 
 export interface ProjectEntry extends BaseEntry {

@@ -194,6 +194,33 @@ export default async function ExperienceDetailPage({
         </Reveal>
       </div>
 
+      {/* major work, intentionally separated from the longer role narrative */}
+      {entry.majorTasks && entry.majorTasks.length > 0 && (
+        <div className="mx-auto max-w-6xl px-5 pb-20 sm:px-8">
+          <Reveal>
+            <SectionLabel>Major Projects &amp; Tasks</SectionLabel>
+            <ol className="mt-6 border-b border-line">
+              {entry.majorTasks.map((task, index) => (
+                <li
+                  key={task.title}
+                  className="grid gap-3 border-t border-line py-5 sm:grid-cols-[3rem_minmax(0,0.72fr)_minmax(0,1.28fr)] sm:items-start sm:gap-6"
+                >
+                  <span className="font-mono text-[10px] tracking-[0.24em] text-accent/80">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
+                  <h2 className="font-display text-base font-semibold uppercase leading-tight tracking-tight text-fg">
+                    {task.title}
+                  </h2>
+                  <p className="max-w-prose leading-relaxed text-muted">
+                    {task.detail}
+                  </p>
+                </li>
+              ))}
+            </ol>
+          </Reveal>
+        </div>
+      )}
+
       {/* video */}
       {entry.video && (
         <div className="mx-auto max-w-6xl px-5 pb-20 sm:px-8">

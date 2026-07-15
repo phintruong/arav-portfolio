@@ -20,6 +20,13 @@ export const entries: Entry[] = [
     body: [
       "Incoming intern on the Starship Subassembly Build Engineering team.",
     ],
+    majorTasks: [
+      {
+        title: "Incoming assignment",
+        detail:
+          "Joining the Starship Subassembly Build Engineering team in August 2026. Project details will be added after the role begins.",
+      },
+    ],
     tags: ["Build Engineering", "Manufacturing", "Starship"],
     specs: [
       { label: "Team", value: "Starship Subassembly" },
@@ -87,6 +94,28 @@ export const entries: Entry[] = [
           "Executed urgent design-to-install support for thermally warped hardware: part design and revisions, CAD updates, drafting, machining, and shop-floor implementation under tight timelines.",
           "Delivered a complex satellite CG-locator assembly with advanced GD&T drawings for a NASA CSP satellite in three business days, releasing to manufacturing on an accelerated schedule.",
         ],
+      },
+    ],
+    majorTasks: [
+      {
+        title: "Thrust chamber process redesign",
+        detail:
+          "Reworked manufacturing, assembly, and weld-setup processes for an Inconel and copper-alloy thrust chamber assembly, cutting lead time by approximately 67%.",
+      },
+      {
+        title: "Engine and satellite fixtures",
+        detail:
+          "Designed, machined, and 3D-printed production fixtures in NX and Teamcenter that resolved recurring precision issues and became standard hardware.",
+      },
+      {
+        title: "Warped-hardware recovery",
+        detail:
+          "Delivered urgent design-to-install support spanning CAD revisions, drawings, machining, and shop-floor implementation for thermally warped hardware.",
+      },
+      {
+        title: "NASA CSP CG locator",
+        detail:
+          "Released a complex satellite center-of-gravity locator assembly with advanced GD&T drawings to manufacturing in three business days.",
       },
     ],
   },
@@ -224,6 +253,28 @@ export const entries: Entry[] = [
     body: [
       "On the Computer Tech team, applied CAPA and RCCA methods to contain and resolve hardware and software system failures, and configured integrated systems to meet performance and reliability requirements.",
       "Restored systems initially flagged as non-repairable with cost-conscious technical solutions, and translated system behavior and constraints into actionable solutions for non-technical stakeholders.",
+    ],
+    majorTasks: [
+      {
+        title: "Failure containment and root cause",
+        detail:
+          "Applied CAPA and RCCA methods to contain and resolve hardware and software failures.",
+      },
+      {
+        title: "System recovery",
+        detail:
+          "Restored systems previously classified as non-repairable with cost-conscious technical fixes.",
+      },
+      {
+        title: "Reliability configuration",
+        detail:
+          "Configured and optimized integrated systems to meet performance and reliability requirements.",
+      },
+      {
+        title: "Technical translation",
+        detail:
+          "Converted system behavior and constraints into actionable guidance for non-technical stakeholders.",
+      },
     ],
     tags: ["CAPA", "RCCA", "Systems", "Troubleshooting"],
     specs: [
