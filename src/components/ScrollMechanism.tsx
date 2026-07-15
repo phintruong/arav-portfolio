@@ -15,6 +15,7 @@ import {
   resolveScrollMechanismGeometry,
   SCROLL_MECHANISM_VIEWBOX,
 } from "@/lib/scrollMechanismGeometry";
+import { usePageVisibility } from "@/lib/usePageVisibility";
 
 /**
  * Scroll-driven rack-and-pinion assembly down the right gutter (per Arav's
@@ -128,6 +129,7 @@ export function ScrollMechanism() {
 
 function ScrollMechanismAssembly({ scale }: { scale: number }) {
   const reduce = useReducedMotion();
+  const pageVisible = usePageVisibility();
   const { scrollY } = useScroll();
   const { gated, seat, entryY } = useHeroHandoff();
 
@@ -194,7 +196,7 @@ function ScrollMechanismAssembly({ scale }: { scale: number }) {
   });
 
   useAnimationFrame((_, delta) => {
-    if (reduce) return;
+    if (reduce || !pageVisible) return;
     const sy = scrollY.get();
     const dScroll = Math.abs(sy - lastScroll.current);
     lastScroll.current = sy;

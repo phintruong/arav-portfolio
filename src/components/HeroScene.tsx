@@ -1,9 +1,10 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { Edges, Stars } from "@react-three/drei";
 import type { Group } from "three";
+import { usePageVisibility } from "@/lib/usePageVisibility";
 
 /**
  * Hero centerpiece - a slowly rotating faceted core inside thin orbital rings,
@@ -11,11 +12,27 @@ import type { Group } from "three";
  * interactive so it never competes with the page scroll.
  */
 export default function HeroScene({ accent = "#4cc2ff" }: { accent?: string }) {
+  const pageVisible = usePageVisibility();
+  const [contextLost, setContextLost] = useState(false);
+
+  if (contextLost) return <HeroSceneFallback />;
+
   return (
     <Canvas
+      frameloop={pageVisible ? "always" : "never"}
       dpr={[1, 1.5]}
       camera={{ position: [0, 0, 6.5], fov: 45 }}
       gl={{ alpha: true, antialias: false, powerPreference: "high-performance" }}
+      onCreated={({ gl }) => {
+        gl.domElement.addEventListener(
+          "webglcontextlost",
+          (event) => {
+            event.preventDefault();
+            setContextLost(true);
+          },
+          { once: true },
+        );
+      }}
       className="!absolute inset-0"
     >
       <ambientLight intensity={0.6} />
@@ -24,6 +41,14 @@ export default function HeroScene({ accent = "#4cc2ff" }: { accent?: string }) {
       <Stars radius={60} depth={36} count={1200} factor={4.5} saturation={0} fade speed={0.45} />
       <Core accent={accent} />
     </Canvas>
+  );
+}
+
+function HeroSceneFallback() {
+  return (
+    <div className="grid h-full w-full place-items-center" aria-hidden="true">
+      <div className="h-72 w-72 rotate-45 border border-accent/35 shadow-[0_0_80px_rgba(76,194,255,0.12)]" />
+    </div>
   );
 }
 

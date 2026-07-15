@@ -4,6 +4,7 @@ import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
 import { useReducedMotion } from "framer-motion";
 import type { DisplayObject } from "@/lib/types";
+import { GraphicsBoundary } from "@/components/GraphicsBoundary";
 
 const TurntableScene = dynamic(() => import("./TurntableScene"), { ssr: false });
 let scenePrewarmStarted = false;
@@ -88,6 +89,8 @@ export function Turntable({
   return (
     <div
       ref={ref}
+      role={is3D ? "img" : undefined}
+      aria-label={is3D ? (interactive ? "Interactive 3D engineering model. Drag to rotate." : "3D engineering model preview.") : undefined}
       className={`relative select-none overflow-hidden ${className}`}
     >
       <Pedestal accent={accent} />
@@ -119,20 +122,22 @@ export function Turntable({
         <>
           <ShapeGlyph accent={accent} />
           {mountScene && (
-            <TurntableScene
-              shape={display.type === "placeholder" ? display.shape : undefined}
-              src={display.type === "model" ? display.src : undefined}
-              modelScale={display.type === "model" ? display.scale : undefined}
-              modelRotation={display.type === "model" ? display.rotation : undefined}
-              accent={accent}
-              interactive={interactive}
-            />
+            <GraphicsBoundary fallback={null}>
+              <TurntableScene
+                shape={display.type === "placeholder" ? display.shape : undefined}
+                src={display.type === "model" ? display.src : undefined}
+                modelScale={display.type === "model" ? display.scale : undefined}
+                modelRotation={display.type === "model" ? display.rotation : undefined}
+                accent={accent}
+                interactive={interactive}
+              />
+            </GraphicsBoundary>
           )}
         </>
       )}
 
-      {is3D && (
-        <span className="pointer-events-none absolute bottom-3 right-3 z-10 flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.25em] text-faint">
+      {is3D && interactive && (
+        <span className="meta-label pointer-events-none absolute bottom-3 right-3 z-10 flex items-center gap-1.5 rounded bg-bg/75 px-2 py-1 text-faint">
           <span style={{ color: accent }}>⟲</span> Drag to rotate
         </span>
       )}

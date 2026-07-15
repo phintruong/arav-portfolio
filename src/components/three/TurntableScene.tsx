@@ -1,10 +1,11 @@
 "use client";
 
-import { Suspense, useEffect, useMemo, useRef } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { Canvas, useFrame } from "@react-three/fiber";
 import { OrbitControls, ContactShadows, Edges, useGLTF } from "@react-three/drei";
 import type { PlaceholderShape } from "@/lib/types";
+import { usePageVisibility } from "@/lib/usePageVisibility";
 
 type Disposable = { dispose: () => void };
 
@@ -51,6 +52,8 @@ export default function TurntableScene({
   accent?: string;
   interactive?: boolean;
 }) {
+  const pageVisible = usePageVisibility();
+  const [contextLost, setContextLost] = useState(false);
   // Models can set their own resting tilt; shapes keep the default framing.
   const groupRotation: [number, number, number] =
     src && modelRotation ? modelRotation : [0.12, 0.4, 0];
@@ -69,11 +72,24 @@ export default function TurntableScene({
     };
   }, []);
 
+  if (contextLost) return null;
+
   return (
     <Canvas
+      frameloop={pageVisible ? "always" : "never"}
       dpr={[1, 1.5]}
       camera={{ position: [0.4, 0.7, 4.65], fov: 42 }}
       gl={{ antialias: false, alpha: true, powerPreference: "high-performance" }}
+      onCreated={({ gl }) => {
+        gl.domElement.addEventListener(
+          "webglcontextlost",
+          (event) => {
+            event.preventDefault();
+            setContextLost(true);
+          },
+          { once: true },
+        );
+      }}
       className="!absolute inset-0"
     >
       <ambientLight intensity={0.35} />
@@ -325,13 +341,13 @@ function GLB({
 
     // center at origin + normalize the largest dimension to a fixed size
     const box = new THREE.Box3().setFromObject(root);
-    const size = box.getSize(new THREE.Vector3());
     const center = box.getCenter(new THREE.Vector3());
-    const maxDim = Math.max(size.x, size.y, size.z) || 1;
+    const sphere = box.getBoundingSphere(new THREE.Sphere());
+    const diameter = Math.max(sphere.radius * 2, 1);
     return {
       root,
       offset: center,
-      norm: 2.6 / maxDim,
+      norm: 2.35 / diameter,
       disposables,
       edgeMeshes,
       rotors,
