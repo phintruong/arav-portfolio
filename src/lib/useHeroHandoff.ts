@@ -10,7 +10,7 @@ import {
 import { useEffect, useState } from "react";
 
 /**
- * Shared "hero handoff" state for every page that opens on a hero.
+ * Shared "hero handoff" state for the home page.
  *
  * The left timeline rail and right rack-and-pinion mechanism are treated like
  * hardware mounted below the hero. At the top of the page they sit one
@@ -18,15 +18,16 @@ import { useEffect, useState } from "react";
  * translate upward 1:1 until the content begins. No opacity fade: the viewport
  * simply arrives at them, as if they were always installed below the hero.
  *
- * The hero is located by `#hero` (home) or any `[data-hero]` element (the
- * sub-page PageHeroes + detail headers), so sub-pages seat off their mini-hero
- * exactly like home does off its main hero.
+ * Detail and index pages skip this staging and start fully seated. Sliding the
+ * assembly up beneath their shorter headers exposes only a clipped fragment at
+ * the bottom of the first viewport, which reads as a layout error rather than a
+ * deliberate handoff.
  *
  * Consumers use `entryY` for the physical below-hero translation and `seat` for
  * effects that should start after the hardware reaches its resting position.
  *
- * Under reduced motion, `gated` is false: the mechanism and timeline behave as
- * before (always seated, no actuators, no gating).
+ * Off the home page, or under reduced motion, `gated` is false: the mechanism
+ * and timeline are always seated with no transition.
  */
 export function useHeroHandoff(): {
   gated: boolean;
@@ -35,7 +36,7 @@ export function useHeroHandoff(): {
 } {
   const pathname = usePathname();
   const reduce = useReducedMotion();
-  const gated = !reduce;
+  const gated = pathname === "/" && !reduce;
 
   const { scrollY } = useScroll();
 
@@ -44,7 +45,7 @@ export function useHeroHandoff(): {
   useEffect(() => {
     if (!gated) return;
     const measure = () => {
-      const hero = document.querySelector<HTMLElement>("#hero, [data-hero]");
+      const hero = document.getElementById("hero");
       const h = hero ? hero.offsetHeight : window.innerHeight * 0.92;
       setSeat(Math.max(1, h));
     };
