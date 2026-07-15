@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { type ComponentType } from "react";
-import { ArrowUpRight, Award, Download, Eye, Info, MapPin, ShieldCheck } from "lucide-react";
+import { ArrowUpRight, Award, Download, Eye, Info, MapPin } from "lucide-react";
 import { site, type SocialKind } from "@/lib/site";
 import { getByKind } from "@/lib/content";
 import { SpecSheet } from "@/components/ui/SpecSheet";
@@ -123,57 +123,46 @@ export default function AboutPage() {
           <Reveal>
             <SectionLabel>Certifications</SectionLabel>
             <ul className="mt-5">
-              {site.certifications.map((c) => (
-                <li
-                  key={c.name}
-                  className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-line py-4"
-                >
-                  <div className="flex items-start gap-3">
-                    <Award
-                      size={16}
-                      className="mt-0.5 shrink-0 text-accent"
-                      strokeWidth={1.75}
-                    />
-                    <div>
-                      <p className="font-display text-base font-semibold uppercase tracking-tight leading-tight">
-                        {c.name}
-                      </p>
-                      <p className="mt-0.5 text-sm text-muted">{c.issuer}</p>
+              {site.certifications.map((c) => {
+                const viewHref = c.file ?? c.href;
+
+                return (
+                  <li
+                    key={c.name}
+                    className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t border-line py-4"
+                  >
+                    <div className="flex items-start gap-3">
+                      <Award
+                        size={16}
+                        className="mt-0.5 shrink-0 text-accent"
+                        strokeWidth={1.75}
+                      />
+                      <div>
+                        <p className="font-display text-base font-semibold uppercase tracking-tight leading-tight">
+                          {c.name}
+                        </p>
+                        <p className="mt-0.5 text-sm text-muted">{c.issuer}</p>
+                      </div>
                     </div>
-                  </div>
-                  <div className="flex items-center gap-3 pl-9 sm:pl-0">
-                    <span className="mr-1 font-mono text-[11px] uppercase tracking-wider text-faint">
-                      {c.date}
-                    </span>
-                    {c.file && (
-                      <a
-                        href={c.file}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="inline-flex items-center gap-1.5 rounded border border-line px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.2em] text-muted transition-colors hover:border-accent/50 hover:text-accent"
-                      >
-                        <Eye size={12} />
-                        View
-                      </a>
-                    )}
-                    {c.href && (
-                      <a
-                        href={c.href}
-                        target="_blank"
-                        rel="noreferrer"
-                        className="group inline-flex items-center gap-1.5 rounded border border-accent/40 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.2em] text-accent transition-colors hover:bg-accent-soft"
-                      >
-                        <ShieldCheck size={12} />
-                        Verify
-                        <ArrowUpRight
-                          size={12}
-                          className="transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5"
-                        />
-                      </a>
-                    )}
-                  </div>
-                </li>
-              ))}
+                    <div className="flex items-center gap-3 pl-9 sm:pl-0">
+                      <span className="mr-1 font-mono text-[11px] uppercase tracking-wider text-faint">
+                        {c.date}
+                      </span>
+                      {viewHref && (
+                        <a
+                          href={viewHref}
+                          target="_blank"
+                          rel="noreferrer"
+                          className="inline-flex items-center gap-1.5 rounded border border-accent/50 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.2em] text-accent transition-colors hover:bg-accent-soft focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent/60 focus-visible:ring-offset-2 focus-visible:ring-offset-bg"
+                        >
+                          <Eye size={12} />
+                          View
+                        </a>
+                      )}
+                    </div>
+                  </li>
+                );
+              })}
             </ul>
           </Reveal>
         </section>

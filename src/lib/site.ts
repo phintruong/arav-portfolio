@@ -95,19 +95,16 @@ export const site = {
       file: "/certs/supervised-ml-stanford.pdf",
     },
     {
-      // The source certificate image carries a date of birth and signature, so
-      // View opens the official ISED ROC-A page until a redacted copy exists.
       name: "Restricted Operator Certificate (Aeronautical)",
       issuer: "Innovation, Science and Economic Development Canada",
       date: "May 2023",
-      file:
-        "https://ised-isde.canada.ca/site/spectrum-management-telecommunications/en/licences-and-certificates/radio-authorizations/radio-operator-certification/restricted-operator-certificate-aeronautical-roc",
+      file: "/certs/roc-a_certificate.jpeg",
     },
     {
       name: "AWS Cloud Practitioner Essentials",
       issuer: "Amazon Web Services",
       date: "Dec 2022",
-      file: "/certs/aws-cloud-practitioner-essentials.png",
+      file: "/certs/aws_course_completion_certificate.jpeg",
     },
   ] as Certification[],
 } as const;
