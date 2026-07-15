@@ -11,6 +11,7 @@ import {
   type MotionValue,
 } from "framer-motion";
 import { useHeroHandoff } from "@/lib/useHeroHandoff";
+import { DEFAULT_MECHANISM_GEOMETRY } from "@/lib/mechanismGeometry";
 
 /**
  * Scroll-driven rack-and-pinion assembly down the right gutter (per Arav's
@@ -48,26 +49,30 @@ const STEEL_DIM = "#5c6a83";
 const ACCENT = "#4cc2ff";
 const MOUNT = "#0a0f16";
 const MOUNT_EDGE = "#2f3d52";
+const GEOMETRY = DEFAULT_MECHANISM_GEOMETRY;
 
 // ── unified SVG geometry (user units) ──────────────────────────────
-const AW = 168; // assembly width (fits inside the 2xl gutter without clipping)
-const AH = 700; // assembly height (vertically centred in the viewport)
+const AW = GEOMETRY.assembly.width; // fits inside the 2xl gutter without clipping
+const AH = GEOMETRY.assembly.height; // vertically centred in the viewport
 
-const RACK_BAR_X = -8; // rack bar left edge
-const RACK_BAR_W = 12; // rack bar width
-const RACK_TOOTH_D = 9; // how far rack teeth protrude toward the pinions
-const TEETH = 11; // tooth count (sets the rack pitch via 2πR/TEETH)
-const R = 34; // pinion pitch radius  ->  rack pitch = 2πR/TEETH
+const RACK_BAR_X = GEOMETRY.rack.barX;
+const RACK_BAR_W = GEOMETRY.rack.barWidth;
+const RACK_TOOTH_D = GEOMETRY.rack.toothDepth;
+const TEETH = GEOMETRY.pinion.teeth;
+const R = GEOMETRY.pinion.radius;
 const RACK_PITCH = (2 * Math.PI * R) / TEETH; // keep rack + pinion in step
-const RACK_TOOTH_H = RACK_PITCH * 0.62;
-const TOOTH = 8; // pinion tooth depth (long teeth read clearly at small size)
-const PINION_CLEARANCE = R + TOOTH;
+const RACK_TOOTH_H = RACK_PITCH * GEOMETRY.rack.toothHeightRatio;
+const TOOTH = GEOMETRY.pinion.toothDepth;
 
-const PINION_X = RACK_BAR_X + RACK_BAR_W + RACK_TOOTH_D + R + 1; // wheel centre x (depth of mesh into the rack)
-const PINION_TOP_Y = PINION_CLEARANCE; // spaced further apart vertically per the sketch
-const PINION_BOT_Y = AH - PINION_CLEARANCE;
+const PINION_X =
+  RACK_BAR_X + RACK_BAR_W + RACK_TOOTH_D + R + GEOMETRY.pinion.meshOffset;
+const PINION_TOP_Y = GEOMETRY.pinion.topY;
+const PINION_BOT_Y = GEOMETRY.pinion.bottomY;
 const RACK_TOOTH_Y_OFFSET =
-  PINION_TOP_Y - Math.round(PINION_TOP_Y / RACK_PITCH) * RACK_PITCH - RACK_TOOTH_H / 2;
+  PINION_TOP_Y -
+  Math.round(PINION_TOP_Y / RACK_PITCH) * RACK_PITCH -
+  RACK_TOOTH_H / 2 +
+  GEOMETRY.rack.phasePx;
 const PINION_BOT_PHASE = (PINION_BOT_Y - PINION_TOP_Y) / R;
 const PINION_BOT_PHASE_DEG = PINION_BOT_PHASE * (180 / Math.PI);
 
@@ -126,10 +131,23 @@ function ScrollMechanismAssembly() {
   // Rack scrolls 1:1. We only need the repeating tooth phase for the visible
   // strip, while the pinion angle still derives from the full travel.
   const rackPhase = useTransform(travel, (v) => -(((v % RACK_PITCH) + RACK_PITCH) % RACK_PITCH));
-  const gearDeg = useTransform(travel, (v) => (v / R) * (180 / Math.PI));
+  const gearDeg = useTransform(
+    travel,
+    (v) => (v / R) * (180 / Math.PI) + GEOMETRY.pinion.phaseDeg,
+  );
   const gearDegBot = useTransform(gearDeg, (g) => g + PINION_BOT_PHASE_DEG);
-  const aTop = useTransform(travel, (v) => v / R - rad(THETA_TOP));
-  const aBot = useTransform(travel, (v) => v / R + PINION_BOT_PHASE - rad(THETA_BOT));
+  const aTop = useTransform(
+    travel,
+    (v) => v / R + rad(GEOMETRY.pinion.phaseDeg) - rad(THETA_TOP),
+  );
+  const aBot = useTransform(
+    travel,
+    (v) =>
+      v / R +
+      rad(GEOMETRY.pinion.phaseDeg) +
+      PINION_BOT_PHASE -
+      rad(THETA_BOT),
+  );
 
   // Pump impeller + propellant: idle creep plus a scroll-proportional burst,
   // accumulated per frame so it never reverses and never fully stops (unless
@@ -234,6 +252,9 @@ function Rack({
   const rackTeeth = Array.from({ length: 90 });
   const toothHeight = RACK_TOOTH_H;
   const toothWidth = RACK_TOOTH_D + 2;
+  const rootInsetY = GEOMETRY.rack.rootInsetY;
+  const shoulderX = GEOMETRY.rack.shoulderX;
+  const tipInsetY = GEOMETRY.rack.tipInsetY;
 
   return (
     <div
@@ -266,9 +287,11 @@ function Rack({
             return (
               <g key={i}>
                 <path
-                  d={`M 0 ${y + 2.4} L 3.6 ${y + 0.4} L ${toothWidth} ${y + 2.9} L ${toothWidth} ${
-                    y + toothHeight - 2.9
-                  } L 3.6 ${y + toothHeight - 0.4} L 0 ${y + toothHeight - 2.4} Z`}
+                  d={`M 0 ${y + rootInsetY} L ${shoulderX} ${y + 0.4} L ${toothWidth} ${
+                    y + tipInsetY
+                  } L ${toothWidth} ${y + toothHeight - tipInsetY} L ${shoulderX} ${
+                    y + toothHeight - 0.4
+                  } L 0 ${y + toothHeight - rootInsetY} Z`}
                   fill="#5f708a"
                   stroke="#1a2433"
                   strokeWidth="0.7"
@@ -658,9 +681,9 @@ function PinionGear() {
   const spokes = [0, 60, 120];
   const bolts = Array.from({ length: 6 });
   const outer = R + TOOTH;
-  const root = R - 4.5;
-  const tipHalf = 3.4;
-  const rootHalf = 6.2;
+  const root = R - GEOMETRY.pinion.rootInset;
+  const tipHalf = GEOMETRY.pinion.tipHalfWidth;
+  const rootHalf = GEOMETRY.pinion.rootHalfWidth;
 
   return (
     <g>
