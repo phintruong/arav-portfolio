@@ -2,19 +2,17 @@
 
 import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
+import { useReducedMotion } from "framer-motion";
 import { site } from "@/lib/site";
 
 const HeroScene = dynamic(() => import("./HeroScene"), { ssr: false });
 
 export function Hero() {
-  const [reduced, setReduced] = useState(false);
+  const reduced = useReducedMotion();
   const [sceneReady, setSceneReady] = useState(false);
 
   useEffect(() => {
-    const media = window.matchMedia("(prefers-reduced-motion: reduce)");
-    setReduced(media.matches);
-
-    if (media.matches) return;
+    if (reduced) return;
 
     const win = window as Window & {
       requestIdleCallback?: (
@@ -33,7 +31,7 @@ export function Hero() {
 
     const handle = window.setTimeout(() => setSceneReady(true), 350);
     return () => window.clearTimeout(handle);
-  }, []);
+  }, [reduced]);
 
   return (
     <section id="hero" className="relative flex min-h-[92vh] items-center justify-center overflow-hidden">

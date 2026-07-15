@@ -2,6 +2,7 @@
 
 import dynamic from "next/dynamic";
 import { useEffect, useRef, useState } from "react";
+import { useReducedMotion } from "framer-motion";
 import type { DisplayObject } from "@/lib/types";
 
 const TurntableScene = dynamic(() => import("./TurntableScene"), { ssr: false });
@@ -53,13 +54,10 @@ export function Turntable({
   const ref = useRef<HTMLDivElement>(null);
   const cancelDeferredMount = useRef<(() => void) | null>(null);
   const [inView, setInView] = useState(false);
-  const [reduced, setReduced] = useState(false);
+  const reduced = useReducedMotion();
   const is3D = display.type === "placeholder" || display.type === "model";
 
   useEffect(() => {
-    setReduced(
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches,
-    );
     const el = ref.current;
     if (!el) return;
     const io = new IntersectionObserver(
