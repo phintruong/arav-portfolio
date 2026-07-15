@@ -297,7 +297,7 @@ function GLB({
     const propellerBlades: THREE.Object3D[] = [];
 
     root.traverse((obj) => {
-      if (/^Propeller Blade-/i.test(obj.name)) {
+      if (/^Propeller[_\s]Blade-/i.test(obj.name)) {
         propellerBlades.push(obj);
       }
 
