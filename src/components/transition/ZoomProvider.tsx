@@ -244,10 +244,14 @@ function LogoMorph({ display, accent }: { display: DisplayObject; accent: string
           <div
             role="img"
             aria-label={display.label}
-            className="h-[44%] w-[70%]"
+            className="h-[46%] w-[72%]"
             style={{
               backgroundColor: display.tint,
               filter: `drop-shadow(0 0 22px ${display.tint}80) drop-shadow(0 0 7px ${display.tint}a6)`,
+              transform:
+                display.scale && display.scale !== 1
+                  ? `scale(${display.scale})`
+                  : undefined,
               maskImage: `url(${display.src})`,
               WebkitMaskImage: `url(${display.src})`,
               maskRepeat: "no-repeat",
@@ -263,8 +267,16 @@ function LogoMorph({ display, accent }: { display: DisplayObject; accent: string
           <img
             src={display.src}
             alt={display.label}
-            className={`object-contain ${raster ? "max-h-[74%] max-w-[90%]" : "max-h-[44%] max-w-[70%]"}`}
-            style={raster ? { mixBlendMode: "screen" } : { filter: `brightness(0) invert(1) ${glow}` }}
+            className={`object-contain ${raster ? "max-h-[90%] max-w-full" : "max-h-[46%] max-w-[72%]"}`}
+            style={{
+              transform:
+                display.scale && display.scale !== 1
+                  ? `scale(${display.scale})`
+                  : undefined,
+              ...(raster
+                ? { mixBlendMode: "screen" }
+                : { filter: `brightness(0) invert(1) ${glow}` }),
+            }}
           />
         ) : display.type === "image" ? (
           // eslint-disable-next-line @next/next/no-img-element
