@@ -21,7 +21,6 @@ import {
 import type { EntryLink, LinkKind } from "@/lib/types";
 import { SpecSheet } from "@/components/ui/SpecSheet";
 import { DetailDisplay } from "@/components/transition/DetailDisplay";
-import { HudRail } from "@/components/HudRail";
 import { Reveal } from "@/components/ui/Reveal";
 import { GithubIcon } from "@/components/ui/icons";
 
@@ -69,8 +68,6 @@ export default async function ProjectPage({
 
   return (
     <article className="pt-16">
-      <HudRail label="Project" />
-
       <div className="mx-auto max-w-6xl px-5 pt-12 sm:px-8">
         <Link
           href="/projects"

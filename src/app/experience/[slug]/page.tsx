@@ -23,7 +23,6 @@ import type { EntryLink, LinkKind } from "@/lib/types";
 import { KIND_LABEL } from "@/lib/types";
 import { SpecSheet } from "@/components/ui/SpecSheet";
 import { DetailDisplay } from "@/components/transition/DetailDisplay";
-import { HudRail } from "@/components/HudRail";
 import { Reveal } from "@/components/ui/Reveal";
 import { VideoScreen } from "@/components/VideoScreen";
 import { GithubIcon } from "@/components/ui/icons";
@@ -81,8 +80,6 @@ export default async function ExperienceDetailPage({
 
   return (
     <article className="pt-16">
-      <HudRail label="Role" />
-
       <div className="mx-auto max-w-6xl px-5 pt-12 sm:px-8">
         <Link
           href="/experience"

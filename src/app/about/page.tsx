@@ -6,7 +6,6 @@ import { site, type SocialKind } from "@/lib/site";
 import { getByKind } from "@/lib/content";
 import { SpecSheet } from "@/components/ui/SpecSheet";
 import { PageHero } from "@/components/PageHero";
-import { HudRail } from "@/components/HudRail";
 import { Reveal } from "@/components/ui/Reveal";
 import { GithubIcon, LinkedinIcon, MailIcon } from "@/components/ui/icons";
 
@@ -33,8 +32,6 @@ export default function AboutPage() {
 
   return (
     <article>
-      <HudRail label="Personnel" />
-
       {/* mini hero */}
       <PageHero
         variant="about"
