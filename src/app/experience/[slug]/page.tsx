@@ -194,15 +194,15 @@ export default async function ExperienceDetailPage({
         </Reveal>
       </div>
 
-      {/* transmission */}
+      {/* video */}
       {entry.video && (
         <div className="mx-auto max-w-6xl px-5 pb-20 sm:px-8">
           <Reveal>
-            <SectionLabel>Transmission</SectionLabel>
+            <SectionLabel>Video</SectionLabel>
             <VideoScreen
               youtubeId={entry.video.youtubeId}
               title={entry.video.title}
-              label={`Transmission · ${entry.org ?? entry.title}`}
+              label={`Video · ${entry.org ?? entry.title}`}
             />
           </Reveal>
         </div>

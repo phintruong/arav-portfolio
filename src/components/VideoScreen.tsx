@@ -4,13 +4,13 @@ import { useState } from "react";
 import { Play } from "lucide-react";
 
 /**
- * Holographic "transmission" screen - a click-to-play YouTube facade framed in
+ * Holographic video screen with a click-to-play YouTube facade framed in
  * the steel housing. Loads the iframe only on click for performance.
  */
 export function VideoScreen({
   youtubeId,
   title,
-  label = "Transmission",
+  label = "Video",
 }: {
   youtubeId: string;
   title: string;
