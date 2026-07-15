@@ -123,7 +123,13 @@ export const entries: Entry[] = [
       src: "/models/drone.glb",
       rotation: [0.464, 3.927, 0],
     },
-    links: [{ label: "Drone Files", href: "#", kind: "repo" }],
+    links: [
+      {
+        label: "Drone Files",
+        href: "https://github.com/phintruong/SkySense",
+        kind: "repo",
+      },
+    ],
     featured: true,
   },
   {
@@ -155,7 +161,13 @@ export const entries: Entry[] = [
       src: "/models/rocket.glb",
       rotation: [0.12, 0.4, -0.79],
     },
-    links: [{ label: "Launch Video", href: "#", kind: "video" }],
+    links: [
+      {
+        label: "Launch Video",
+        href: "https://youtube.com/shorts/y9UCl1tD5Mc?feature=share",
+        kind: "video",
+      },
+    ],
     featured: true,
   },
   {
@@ -190,7 +202,13 @@ export const entries: Entry[] = [
       src: "/models/rover.glb",
       rotation: [-1.5708, 0, 0],
     },
-    links: [{ label: "CAD Files", href: "#", kind: "repo" }],
+    links: [
+      {
+        label: "CAD Model",
+        href: "/models/rover.glb",
+        kind: "doc",
+      },
+    ],
     featured: true,
   },
   {
