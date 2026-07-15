@@ -12,7 +12,7 @@ const ICONS: Record<SocialKind, ComponentType<{ className?: string }>> = {
 
 export function Footer() {
   return (
-    <footer className="relative z-10 mt-32 border-t border-line">
+    <footer className="relative z-10 mt-16 border-t border-line sm:mt-20">
       {/* mounting rail: the footer panel bolted onto the chassis */}
       <div aria-hidden className="pointer-events-none absolute inset-x-0 -top-px hidden sm:block">
         <div className="mx-auto flex max-w-7xl justify-between px-8">
@@ -29,13 +29,13 @@ export function Footer() {
           <p className="mt-3 max-w-xs text-sm leading-relaxed text-muted">
             {site.tagline}
           </p>
-          <p className="mt-5 font-mono text-[11px] uppercase tracking-[0.25em] text-faint">
+          <p className="meta-label mt-5 text-faint">
             {site.role}
           </p>
         </div>
 
         <div>
-          <p className="mb-4 font-mono text-[10px] uppercase tracking-[0.3em] text-faint">
+          <p className="meta-label mb-2 text-faint">
             Navigate
           </p>
           <ul className="space-y-2.5">
@@ -45,9 +45,11 @@ export function Footer() {
                   href={item.href}
                   target={"external" in item ? "_blank" : undefined}
                   rel={"external" in item ? "noreferrer" : undefined}
-                  className="text-sm text-muted transition-colors hover:text-accent"
+                  aria-label={"external" in item ? `${item.label}, PDF, opens in a new tab` : undefined}
+                  className="control-target inline-flex items-center gap-1.5 text-sm text-muted transition-colors hover:text-accent"
                 >
                   {item.label}
+                  {"external" in item && <ArrowUpRight size={13} className="text-accent" aria-hidden="true" />}
                 </Link>
               </li>
             ))}
@@ -55,7 +57,7 @@ export function Footer() {
         </div>
 
         <div>
-          <p className="mb-4 font-mono text-[10px] uppercase tracking-[0.3em] text-faint">
+          <p className="meta-label mb-2 text-faint">
             Contact
           </p>
           <ul className="space-y-2.5">
@@ -67,13 +69,14 @@ export function Footer() {
                     href={s.href}
                     target={s.kind === "email" ? undefined : "_blank"}
                     rel="noreferrer"
-                    className="group inline-flex items-center gap-2.5 text-sm text-muted transition-colors hover:text-accent"
+                    aria-label={s.kind === "email" ? undefined : `${s.label}, opens in a new tab`}
+                    className="control-target group inline-flex items-center gap-2.5 text-sm text-muted transition-colors hover:text-accent"
                   >
                     <Icon className="h-[15px] w-[15px] text-faint transition-colors group-hover:text-accent" />
                     {s.handle}
                     <ArrowUpRight
                       size={12}
-                      className="opacity-0 transition-opacity group-hover:opacity-100"
+                      className="text-accent"
                     />
                   </a>
                 </li>
@@ -85,10 +88,10 @@ export function Footer() {
 
       <div className="border-t border-line">
         <div className="mx-auto flex max-w-7xl flex-col items-center justify-between gap-2 px-5 py-5 sm:flex-row sm:px-8">
-          <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-faint">
+          <p className="meta-label text-faint">
             © 2026 Arav Patel - All systems nominal
           </p>
-          <p className="font-mono text-[10px] uppercase tracking-[0.25em] text-faint">
+          <p className="meta-label text-faint">
             Built with Next.js · Deployed on Vercel
           </p>
         </div>

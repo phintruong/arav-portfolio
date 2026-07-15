@@ -25,7 +25,7 @@ export function SpecSheet({
             key={`${r.label}-${i}`}
             className="group flex items-baseline justify-between gap-6 border-t border-line/70 py-2.5 transition-colors first:border-t-0 hover:border-accent/40"
           >
-            <dt className="font-mono text-[11px] uppercase tracking-[0.22em] text-muted transition-colors group-hover:text-accent">
+            <dt className="meta-label text-muted transition-colors group-hover:text-accent">
               {r.label}
             </dt>
             <dd className="text-right font-display text-sm font-medium text-fg">

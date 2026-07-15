@@ -16,9 +16,9 @@ export default function ProjectsPage() {
         variant="projects"
         eyebrow="Filter - Projects"
         title="Projects"
-        blurb="Spacecraft systems, propulsion, and the things I've built. Drag a model to inspect it; click to go aboard."
+        blurb="Spacecraft systems, propulsion, and autonomous hardware. Open a record for the full build story; drag available models to inspect them."
         stats={[
-          { label: "Builds", value: String(projects.length).padStart(2, "0") },
+          { label: "Documented builds", value: String(projects.length).padStart(2, "0") },
           { label: "Domains", value: "Propulsion · GNC · Structures" },
           { label: "Method", value: "Design → Test → Fly" },
         ]}

@@ -8,9 +8,10 @@ export default function Home() {
       <Hero />
       <FeedSection
         entries={getTimelineEntries()}
-        eyebrow="Career Log - Chronological"
-        title="Everything, in order"
-        blurb="Projects and internships, newest first. Each one is a vehicle: drag the model to look around, click to go aboard."
+        showTimeline
+        eyebrow="Career Log · Chronological"
+        title="Engineering Work & Experience"
+        blurb="Projects and roles, newest first. Open any record for the full engineering story; drag available 3D models to inspect the hardware."
       />
     </>
   );

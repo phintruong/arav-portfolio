@@ -1,10 +1,10 @@
 import type { Entry } from "@/lib/types";
+import { assertEntryLinkIntegrity } from "@/lib/entryLinks";
 
 /**
  * Arav Patel - real content sourced from his résumé.
- * Company logos live in /public/logos (drop in spacex.svg, rocketlab.svg,
- * f12.svg - white/transparent preferred; they're theme-filtered). Until a file
- * exists the display falls back to a styled wordmark.
+ * Company logos live in /public/logos. White or transparent source artwork is
+ * theme-filtered; raster marks retain their authored color treatment.
  * Project media links (repo / launch video) are "#" placeholders.
  */
 export const entries: Entry[] = [
@@ -15,23 +15,18 @@ export const entries: Entry[] = [
     org: "SpaceX",
     location: "Starbase, TX",
     start: "2026-08",
+    incoming: true,
     summary:
-      "Joining the Starship Subassembly Build Engineering team at Starbase - supporting the build of the world's largest launch vehicle.",
+      "Incoming Starship Subassembly Build Engineering intern at Starbase, beginning August 2026.",
     body: [
-      "Incoming intern on the Starship Subassembly Build Engineering team.",
+      "Confirmed incoming intern on the Starship Subassembly Build Engineering team in Starbase, Texas. The role begins in August 2026.",
     ],
-    majorTasks: [
-      {
-        title: "Incoming assignment",
-        detail:
-          "Joining the Starship Subassembly Build Engineering team in August 2026. Project details will be added after the role begins.",
-      },
-    ],
-    tags: ["Build Engineering", "Manufacturing", "Starship"],
+    tags: ["Build Engineering", "Starship"],
     specs: [
       { label: "Team", value: "Starship Subassembly" },
-      { label: "Focus", value: "TBD" },
-      { label: "Major Projects", value: "TBD" },
+      { label: "Location", value: "Starbase, TX" },
+      { label: "Start", value: "August 2026" },
+      { label: "Status", value: "Incoming" },
     ],
     // White tint drives the kind badge to white (matching the white SpaceX
     // wordmark); the raster logo itself renders via screen-blend, unaffected.
@@ -52,7 +47,7 @@ export const entries: Entry[] = [
     start: "2026-03",
     end: "2026-05",
     summary:
-      "Thrust Chamber Assembly & Tool Design teams on the Archimedes CH4/LOx engine - process selection, fixture design, and FEA validation",
+      "Archimedes thrust chamber and tool design work spanning process selection, fixture design, manufacturing support, and FEA validation.",
     body: [
       "Worked across the Combustion Devices and Tool Design teams on the Archimedes: selecting manufacturing processes and materials, designing prototypes, CMM and Romer arm verifying tolerances, and validating DED/PBF metal-printed and CNC'd components.",
       "Reworked and developed new manufacturing, assembly, and weld-setup processes for an Inconel/copper-alloy thrust chamber assembly and validated load-bearing tooling in ANSYS FEA and hand-calcs under thermal, and mechanical loads.",
@@ -63,7 +58,6 @@ export const entries: Entry[] = [
       { label: "Teams", value: "Archimedes TCA · Tool Design" },
       { label: "Focus", value: "Nozzle - Fuel Manifold Assembly" },
       { label: "Major Projects", value: "11" },
-      { label: "Energy Drinks Consumed", value: "84" },
     ],
     accent: "#8b7bff",
     display: {
@@ -210,18 +204,18 @@ export const entries: Entry[] = [
     start: "2023-07",
     end: "2023-08",
     summary:
-      "A detailed 113-part CAD assembly of NASA's Perseverance Mars Rover, modeled in OnShape with realistic articulation and subsystem interfaces - recognized as a top project in UofT's Global Engineering Challenge.",
+      "A detailed 113-part CAD assembly of NASA's Perseverance Mars Rover, modeled in Onshape with realistic articulation and subsystem interfaces and recognized as a top UofT Global Engineering Challenge project.",
     body: [
-      "Designed a detailed 113-part CAD assembly of the NASA Perseverance Mars Rover in OnShape, including the chassis, suspension, wheel assemblies, differential, and sensor mast.",
+      "Designed a detailed 113-part CAD assembly of the NASA Perseverance Mars Rover in Onshape, including the chassis, suspension, wheel assemblies, differential, and sensor mast.",
       "Built multi-level assemblies using mates and constraints to model realistic motion, articulation, and subsystem interfaces across the rover.",
       "Applied mechanical design principles (component clearances, tolerance awareness, and assembly order) to ensure functional integration and manufacturability, and maintained design intent across iterative updates to preserve assembly stability and kinematic behavior.",
       "Recognized as one of the top projects in the University of Toronto Global Engineering Challenge program. This work established the foundation for subsequent advanced CAD in NX Siemens, SOLIDWORKS, and CATIA.",
     ],
-    tags: ["OnShape", "CAD Assemblies", "Kinematics", "Tolerancing", "DFM"],
+    tags: ["Onshape", "CAD Assemblies", "Kinematics", "Tolerancing", "DFM"],
     specs: [
       { label: "Role", value: "Individual Project" },
       { label: "Assembly", value: "113 parts" },
-      { label: "Tool", value: "OnShape" },
+      { label: "Tool", value: "Onshape" },
       { label: "Modeled", value: "Chassis · Suspension · Mast" },
       { label: "Focus", value: "Articulation & Kinematics" },
       { label: "Recognition", value: "UofT GEC Top Project" },
@@ -317,3 +311,5 @@ export const entries: Entry[] = [
     display: { type: "emblem", label: "TMU" },
   },
 ];
+
+assertEntryLinkIntegrity(entries);

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import { type ComponentType } from "react";
-import { ArrowUpRight, Award, Download, Info, MapPin } from "lucide-react";
+import { ArrowUpRight, Award, Download, MapPin } from "lucide-react";
 import { site, type SocialKind } from "@/lib/site";
 import { getByKind } from "@/lib/content";
 import { CertificateViewer } from "@/components/CertificateViewer";
@@ -22,7 +22,7 @@ export const metadata: Metadata = {
 };
 
 const PROFILE = [
-  { label: "Status", value: "SpaceX-Incoming · Aug 2026" },
+  { label: "Status", value: "SpaceX incoming · Aug 2026" },
   { label: "Based in", value: "Parsippany, NJ" },
   { label: "Citizenship", value: "Dual US / Canada" },
   { label: "Focus", value: "Propulsion · Structures Eng" },
@@ -60,10 +60,14 @@ export default function AboutPage() {
             href={site.resumeUrl}
             target="_blank"
             rel="noreferrer"
-            className="group mt-2 inline-flex items-center gap-2 rounded border border-accent/50 px-4 py-2.5 font-mono text-xs uppercase tracking-[0.2em] text-accent transition-colors hover:bg-accent-soft"
+            aria-label="View résumé, PDF, opens in a new tab"
+            className="control-target control-surface meta-label group mt-2 inline-flex items-center gap-2 rounded border border-accent/50 px-4 text-accent transition-colors hover:bg-accent-soft"
           >
-            <Download size={14} />
+            <Download size={15} aria-hidden="true" />
             View résumé
+            <span className="external-mark">
+              PDF <ArrowUpRight size={13} aria-hidden="true" />
+            </span>
           </a>
         </Reveal>
 
@@ -77,35 +81,20 @@ export default function AboutPage() {
       <section className="mx-auto max-w-6xl px-5 py-12 sm:px-8">
         <Reveal>
           <SectionLabel>Skills</SectionLabel>
-          <div className="mt-8 grid grid-cols-2 gap-x-10 gap-y-8 lg:grid-cols-4">
+          <div className="mt-8 grid gap-x-10 gap-y-10 sm:grid-cols-2 xl:grid-cols-4">
             {site.skills.map((g) => (
               <div key={g.group}>
-                <h3 className="mb-4 flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.25em] text-faint">
-                  {g.group}
-                  {"desc" in g && g.desc && (
-                    <span className="group/info relative inline-flex">
-                      <button
-                        type="button"
-                        aria-label={`About ${g.group}`}
-                        className="grid h-3.5 w-3.5 place-items-center rounded-full text-faint/70 outline-none transition-colors hover:text-accent focus-visible:text-accent"
-                      >
-                        <Info size={12} strokeWidth={2} />
-                      </button>
-                      {/* hover / focus tooltip - normal-case, above the label */}
-                      <span
-                        role="tooltip"
-                        className="pointer-events-none absolute bottom-full left-1/2 z-30 mb-2 w-52 -translate-x-1/2 rounded-md border border-line bg-surface/95 px-3 py-2 text-[11px] normal-case leading-snug tracking-normal text-muted opacity-0 shadow-lg backdrop-blur-sm transition-opacity duration-150 group-hover/info:opacity-100 group-focus-within/info:opacity-100"
-                      >
-                        {g.desc}
-                      </span>
-                    </span>
-                  )}
-                </h3>
+                <h3 className="meta-label text-faint">{g.group}</h3>
+                {"desc" in g && g.desc && (
+                  <p className="mt-2 max-w-[32ch] text-sm leading-relaxed text-muted">
+                    {g.desc}
+                  </p>
+                )}
                 <ul className="space-y-2">
                   {g.items.map((item) => (
                     <li
                       key={item}
-                      className="flex items-center gap-2.5 text-sm text-muted"
+                      className="flex items-center gap-2.5 text-sm text-muted first:mt-4"
                     >
                       <span className="h-1 w-1 rotate-45 bg-accent" />
                       {item}
@@ -146,11 +135,22 @@ export default function AboutPage() {
                       </div>
                     </div>
                     <div className="flex items-center gap-3 pl-9 sm:pl-0">
-                      <span className="mr-1 font-mono text-[11px] uppercase tracking-wider text-faint">
+                      <span className="meta-label mr-1 text-faint">
                         {c.date}
                       </span>
                       {viewHref && (
                         <CertificateViewer src={viewHref} title={c.name} />
+                      )}
+                      {c.href && c.file && (
+                        <a
+                          href={c.href}
+                          target="_blank"
+                          rel="noreferrer"
+                          aria-label={`Verify ${c.name}, opens in a new tab`}
+                          className="control-target control-surface meta-label inline-flex items-center gap-1.5 rounded border border-line px-3 text-muted transition-colors hover:border-accent/50 hover:text-accent"
+                        >
+                          Verify <ArrowUpRight size={13} aria-hidden="true" />
+                        </a>
                       )}
                     </div>
                   </li>
@@ -187,7 +187,7 @@ export default function AboutPage() {
                         </span>
                       )}
                     </p>
-                    <p className="font-mono text-[11px] uppercase tracking-wider text-faint">
+                    <p className="meta-label text-faint">
                       {expected ? `Expected ${expected}` : "In progress"} · GPA
                       3.5 · Dean&apos;s List
                     </p>
@@ -215,12 +215,13 @@ export default function AboutPage() {
                   href={s.href}
                   target={s.kind === "email" ? undefined : "_blank"}
                   rel="noreferrer"
-                  className="group flex items-center justify-between gap-3 rounded-lg border border-line bg-surface/40 px-5 py-4 transition-colors hover:border-accent/50 hover:bg-surface/70"
+                  aria-label={s.kind === "email" ? undefined : `${s.label}, opens in a new tab`}
+                  className="control-target control-surface group flex items-center justify-between gap-3 rounded-lg border border-line bg-surface/40 px-5 py-4 transition-colors hover:border-accent/50 hover:bg-surface/70"
                 >
                   <span className="flex items-center gap-3">
                     <Icon className="h-4 w-4 text-faint transition-colors group-hover:text-accent" />
                     <span>
-                      <span className="block font-mono text-[10px] uppercase tracking-[0.2em] text-faint">
+                      <span className="meta-label block text-faint">
                         {s.label}
                       </span>
                       <span className="block text-sm text-fg">{s.handle}</span>
@@ -234,7 +235,7 @@ export default function AboutPage() {
               );
             })}
           </div>
-          <p className="mt-6 inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.2em] text-faint">
+          <p className="meta-label mt-6 inline-flex items-center gap-2 text-faint">
             <MapPin size={13} /> {site.location}
           </p>
         </Reveal>
@@ -245,7 +246,7 @@ export default function AboutPage() {
 
 function SectionLabel({ children }: { children: React.ReactNode }) {
   return (
-    <p className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.3em] text-accent">
+    <p className="meta-label flex items-center gap-2 text-accent">
       <span className="h-px w-6 bg-accent/60" />
       {children}
     </p>
@@ -291,7 +292,7 @@ function PortraitCard() {
         <div aria-hidden className="absolute inset-0 rounded ring-1 ring-inset ring-accent/25" />
         <span className="holo-emitter pointer-events-none absolute inset-x-8 bottom-0 h-16" />
 
-        <div className="absolute inset-x-4 bottom-4 flex items-center justify-between font-mono text-[9px] uppercase tracking-[0.25em] text-fg/80">
+        <div aria-hidden="true" className="absolute inset-x-4 bottom-4 flex items-center justify-between font-mono text-[9px] uppercase tracking-[0.25em] text-fg/80">
           <span className="flex items-center gap-1.5">
             <span className="inline-block h-1 w-1 rounded-full bg-accent" /> Arav Patel
           </span>

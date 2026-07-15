@@ -44,7 +44,7 @@ export function PageHero({
             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent/70" />
             <span className="relative inline-flex h-2 w-2 rounded-full bg-accent" />
           </span>
-          <span className="font-mono text-[11px] uppercase tracking-[0.4em] text-accent">
+          <span className="meta-label text-accent">
             {eyebrow}
           </span>
           <span className="h-px flex-1 bg-gradient-to-r from-accent/40 to-transparent" />
@@ -66,18 +66,18 @@ export function PageHero({
 /** One framed readout split into labelled cells - an instrument cluster. */
 function StatCluster({ stats }: { stats: Stat[] }) {
   return (
-    <div className="panel relative w-fit rounded-lg">
+    <div className="panel relative w-full max-w-full rounded-lg md:w-auto md:max-w-[38rem]">
       <span className="rivet absolute left-1.5 top-1.5" />
       <span className="rivet absolute right-1.5 top-1.5" />
       <span className="rivet absolute bottom-1.5 left-1.5" />
       <span className="rivet absolute right-1.5 bottom-1.5" />
-      <div className="flex divide-x divide-[#04060a]">
+      <div className="grid grid-cols-[repeat(auto-fit,minmax(9rem,1fr))]">
         {stats.map((s) => (
-          <div key={s.label} className="px-5 py-3 first:pl-6 last:pr-6">
-            <span className="block font-mono text-[9px] uppercase tracking-[0.25em] text-faint">
+          <div key={s.label} className="min-w-0 border-b border-r border-[#04060a] px-4 py-3 last:border-r-0">
+            <span className="meta-label block text-faint">
               {s.label}
             </span>
-            <span className="mt-1 block whitespace-nowrap font-display text-sm font-semibold tracking-tight text-fg">
+            <span className="mt-1 block text-pretty font-display text-sm font-semibold leading-snug tracking-tight text-fg">
               {s.value}
             </span>
           </div>

@@ -33,6 +33,22 @@ export const site = {
   schoolShort: "TMU",
   location: "Parsippany, NJ, USA",
   tagline: "Designing systems that leave the ground.",
+  positioning:
+    "Propulsion, structures, and autonomous systems carried from analysis and CAD through manufacturing and working hardware.",
+  proofPoints: [
+    {
+      label: "Flight hardware",
+      value: "Rocket Lab Archimedes",
+    },
+    {
+      label: "Next assignment",
+      value: "SpaceX Starship · Aug 2026",
+    },
+    {
+      label: "Execution range",
+      value: "CAD · Analysis · Manufacturing",
+    },
+  ],
   intro:
     "Aerospace engineering student heading to SpaceX in 2026 to build Starship, fresh off a propulsion manufacturing internship at Rocket Lab.",
   bio: [
@@ -49,7 +65,7 @@ export const site = {
     {
       group: "Programming",
       desc: "Languages and environments for analysis, controls, and automating engineering workflows.",
-      items: ["MATLAB", "Maple", "C / C++", "Java", "Python", "HTML", "CSS", "Java Script", "GitHub"],
+      items: ["MATLAB", "Maple", "C / C++", "Java", "Python", "HTML", "CSS", "JavaScript", "GitHub"],
     },
     {
       group: "Technologies",
