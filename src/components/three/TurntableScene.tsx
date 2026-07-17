@@ -347,7 +347,11 @@ function GLB({
     return {
       root,
       offset: center,
-      norm: 2.35 / diameter,
+      // Rotation-safe bounding-sphere fit, but sized up: the previous 2.35
+      // target left the holograms reading far too small. The sphere basis keeps
+      // every extremity inside the bay through a full turn; edges dissolve into
+      // the mask, so a slightly fuller frame is on-brand.
+      norm: 3.2 / diameter,
       disposables,
       edgeMeshes,
       rotors,
@@ -356,7 +360,8 @@ function GLB({
 
   useFrame((_, delta) => {
     if (rotors.length === 0) return;
-    const spin = delta * 34;
+    // Slow, stately idle spin (was 34 deg/s, which read as buzzing).
+    const spin = delta * 16;
     rotors.forEach(({ pivot, direction }) => {
       pivot.rotation.y += spin * direction;
     });
@@ -470,7 +475,8 @@ function RotorOverlay({
 
   useFrame((_, delta) => {
     if (!ref.current) return;
-    ref.current.rotation.y += delta * 42 * direction;
+    // Keep the blur-disc overlay in step with the slowed rotor spin (was 42).
+    ref.current.rotation.y += delta * 20 * direction;
   });
 
   return (

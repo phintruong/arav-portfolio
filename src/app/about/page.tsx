@@ -5,6 +5,7 @@ import { ArrowUpRight, Award, Download, MapPin } from "lucide-react";
 import { site, type SocialKind } from "@/lib/site";
 import { getByKind } from "@/lib/content";
 import { CertificateViewer } from "@/components/CertificateViewer";
+import { SkillInfo } from "@/components/ui/SkillInfo";
 import { SpecSheet } from "@/components/ui/SpecSheet";
 import { PageHero } from "@/components/PageHero";
 import { Reveal } from "@/components/ui/Reveal";
@@ -84,17 +85,17 @@ export default function AboutPage() {
           <div className="mt-8 grid gap-x-10 gap-y-10 sm:grid-cols-2 xl:grid-cols-4">
             {site.skills.map((g) => (
               <div key={g.group}>
-                <h3 className="meta-label text-faint">{g.group}</h3>
-                {"desc" in g && g.desc && (
-                  <p className="mt-2 max-w-[32ch] text-sm leading-relaxed text-muted">
-                    {g.desc}
-                  </p>
-                )}
-                <ul className="space-y-2">
+                <h3 className="meta-label flex items-center gap-1.5 text-faint">
+                  {g.group}
+                  {"desc" in g && g.desc && (
+                    <SkillInfo label={g.group} description={g.desc} />
+                  )}
+                </h3>
+                <ul className="mt-4 space-y-2">
                   {g.items.map((item) => (
                     <li
                       key={item}
-                      className="flex items-center gap-2.5 text-sm text-muted first:mt-4"
+                      className="flex items-center gap-2.5 text-sm text-muted"
                     >
                       <span className="h-1 w-1 rotate-45 bg-accent" />
                       {item}

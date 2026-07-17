@@ -35,18 +35,19 @@ export const site = {
   tagline: "Designing systems that leave the ground.",
   positioning:
     "Propulsion, structures, and autonomous systems carried from analysis and CAD through manufacturing and working hardware.",
+  // Career trajectory: where he's been, where he's going, and when.
   proofPoints: [
     {
-      label: "Flight hardware",
-      value: "Rocket Lab Archimedes",
+      label: "Recent",
+      value: "Rocket Lab · Archimedes",
     },
     {
-      label: "Next assignment",
-      value: "SpaceX Starship · Aug 2026",
+      label: "Incoming",
+      value: "SpaceX · Starship",
     },
     {
-      label: "Execution range",
-      value: "CAD · Analysis · Manufacturing",
+      label: "Starts",
+      value: "Aug 2026",
     },
   ],
   intro:

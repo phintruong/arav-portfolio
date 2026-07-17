@@ -25,7 +25,11 @@ const TUNED_RATIOS = {
   },
   pinion: {
     teeth: 10,
-    radiusToWidth: 0.13988095238095238,
+    // Original pinion size (R = 34 in the 168-wide viewBox). A prior "scale
+    // proportionally" pass shrank this to ~23.5, which read as undersized; the
+    // rack pitch and every tooth ratio derive from the radius, so the mesh stays
+    // valid at the larger size.
+    radiusToWidth: 0.20238095238095238,
     toothDepthToRadius: 0.3404255319148936,
     meshOffsetToRadius: 0.05319148936170213,
     topYToHeight: 0.060714285714285714,

@@ -54,26 +54,31 @@ export function PageHero({
           {title}
         </h1>
 
-        <div className="mt-7 grid items-end gap-x-10 gap-y-6 md:grid-cols-[1fr_auto]">
-          <p className="max-w-xl leading-relaxed text-muted">{blurb}</p>
-          {stats && stats.length > 0 && <StatCluster stats={stats} />}
-        </div>
+        <p className="mt-7 max-w-2xl leading-relaxed text-muted">{blurb}</p>
+
+        {/* Horizontal instrument bar filling the space under the title, echoing
+            the home hero's readout strip (per Arav: liked it horizontal). */}
+        {stats && stats.length > 0 && <StatCluster stats={stats} />}
       </div>
     </section>
   );
 }
 
-/** One framed readout split into labelled cells - an instrument cluster. */
+/** One framed readout split into labelled cells - a horizontal instrument
+ *  cluster that spans the column, mirroring the home hero's proof-point strip. */
 function StatCluster({ stats }: { stats: Stat[] }) {
   return (
-    <div className="panel relative w-full max-w-full rounded-lg md:w-auto md:max-w-[38rem]">
+    <div className="panel relative mt-8 w-full rounded-lg">
       <span className="rivet absolute left-1.5 top-1.5" />
       <span className="rivet absolute right-1.5 top-1.5" />
       <span className="rivet absolute bottom-1.5 left-1.5" />
       <span className="rivet absolute right-1.5 bottom-1.5" />
-      <div className="grid grid-cols-[repeat(auto-fit,minmax(9rem,1fr))]">
+      <div className="grid grid-cols-1 sm:grid-cols-3">
         {stats.map((s) => (
-          <div key={s.label} className="min-w-0 border-b border-r border-[#04060a] px-4 py-3 last:border-r-0">
+          <div
+            key={s.label}
+            className="min-w-0 border-b border-[#04060a] px-4 py-3 last:border-b-0 sm:border-b-0 sm:border-r sm:last:border-r-0"
+          >
             <span className="meta-label block text-faint">
               {s.label}
             </span>
