@@ -205,7 +205,7 @@ export default function AboutPage() {
         <Reveal>
           <SectionLabel>Contact</SectionLabel>
           <h2 className="mt-4 max-w-2xl font-display text-3xl font-bold uppercase leading-tight tracking-tight sm:text-5xl">
-            Let&apos;s build something that leaves the ground.
+            Let&apos;s prove that even the sky's not our limit.
           </h2>
           <div className="mt-10 grid gap-3 sm:grid-cols-3">
             {site.socials.map((s) => {
