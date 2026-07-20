@@ -23,7 +23,7 @@ export default function ProjectsPage() {
           { label: "Method", value: "Design → Test → Fly" },
         ]}
       />
-      <FeedSection hideHeader entries={projects} />
+      <FeedSection hideHeader showTimeline entries={projects} />
     </>
   );
 }

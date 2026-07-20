@@ -24,7 +24,7 @@ export default function ExperiencePage() {
           { label: "Field", value: "Propulsion · Structures" },
         ]}
       />
-      <FeedSection hideHeader entries={experience} />
+      <FeedSection hideHeader showTimeline entries={experience} />
     </>
   );
 }

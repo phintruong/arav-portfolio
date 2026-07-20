@@ -3,7 +3,7 @@
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { Canvas, useFrame } from "@react-three/fiber";
-import { OrbitControls, ContactShadows, Edges, useGLTF } from "@react-three/drei";
+import { ContactShadows, Edges, useGLTF } from "@react-three/drei";
 import type { PlaceholderShape } from "@/lib/types";
 import { usePageVisibility } from "@/lib/usePageVisibility";
 
@@ -31,11 +31,28 @@ function scheduleIdleTask(
   return () => window.clearTimeout(handle);
 }
 
+/** Idle spin of the projection, radians/second. */
+const AUTO_SPIN = 0.17;
+/** Resting tilt limits when the projection is dragged vertically. */
+const PITCH_LIMIT = 0.42;
+
+type SpinState = {
+  yaw: number;
+  pitch: number;
+  velocity: number;
+  dragging: boolean;
+};
+
+const clamp = (v: number, min: number, max: number) =>
+  Math.min(max, Math.max(min, v));
+
 /**
  * The interactive turntable scene (code-split, mounted only when in view).
  * The object is rendered as a holographic projection - translucent + emissive
- * with bright edges - rising from a projector base. Camera auto-orbits; drag to
- * spin. Procedural shapes stand in until real .glb models are dropped in.
+ * with bright edges - rising from a projector base. The camera is fixed: idle
+ * spin and drag rotate the projection itself, so the emitter device stays
+ * bolted in place while only the light above it turns. Procedural shapes stand
+ * in until real .glb models are dropped in.
  */
 export default function TurntableScene({
   shape,
@@ -57,6 +74,60 @@ export default function TurntableScene({
   // Models can set their own resting tilt; shapes keep the default framing.
   const groupRotation: [number, number, number] =
     src && modelRotation ? modelRotation : [0.12, 0.4, 0];
+
+  const spin = useRef<SpinState>({
+    yaw: 0,
+    pitch: 0,
+    velocity: 0,
+    dragging: false,
+  });
+  const releaseDrag = useRef<(() => void) | null>(null);
+
+  // Drag turns the projection, never the camera - the projector base must stay
+  // put. Listeners go on the window so a drag survives leaving the bay.
+  const startDrag = (event: React.PointerEvent) => {
+    if (!interactive || event.button !== 0) return;
+    releaseDrag.current?.();
+
+    const state = spin.current;
+    state.dragging = true;
+    state.velocity = 0;
+
+    let lastX = event.clientX;
+    let lastY = event.clientY;
+    let lastAt = performance.now();
+
+    const onMove = (e: PointerEvent) => {
+      const now = performance.now();
+      const dt = Math.max(now - lastAt, 8) / 1000;
+      const dYaw = (e.clientX - lastX) * 0.009;
+      state.yaw += dYaw;
+      state.pitch = clamp(
+        state.pitch + (e.clientY - lastY) * 0.005,
+        -PITCH_LIMIT,
+        PITCH_LIMIT,
+      );
+      state.velocity = clamp(dYaw / dt, -7, 7);
+      lastX = e.clientX;
+      lastY = e.clientY;
+      lastAt = now;
+    };
+
+    const end = () => {
+      state.dragging = false;
+      window.removeEventListener("pointermove", onMove);
+      window.removeEventListener("pointerup", end);
+      window.removeEventListener("pointercancel", end);
+      releaseDrag.current = null;
+    };
+
+    window.addEventListener("pointermove", onMove);
+    window.addEventListener("pointerup", end);
+    window.addEventListener("pointercancel", end);
+    releaseDrag.current = end;
+  };
+
+  useEffect(() => () => releaseDrag.current?.(), []);
 
   // The unboxed DisplayBay sizes the canvas via a percentage-height chain, which
   // R3F's ResizeObserver can miss on mount and leave at its 300x150 default
@@ -90,6 +161,8 @@ export default function TurntableScene({
           { once: true },
         );
       }}
+      onPointerDown={startDrag}
+      style={interactive ? { cursor: "grab", touchAction: "pan-y" } : undefined}
       className="!absolute inset-0"
     >
       <ambientLight intensity={0.35} />
@@ -97,13 +170,13 @@ export default function TurntableScene({
       <pointLight position={[-4, 1.5, 3]} intensity={22} color={accent} distance={22} />
 
       <Suspense fallback={null}>
-        <group position={[0, 0.26, 0]} rotation={groupRotation} scale={1.16}>
+        <SpinRig spin={spin} rest={groupRotation}>
           {src ? (
             <GLB src={src} accent={accent} scale={modelScale} />
           ) : (
             <Shape shape={shape ?? "icosahedron"} accent={accent} />
           )}
-        </group>
+        </SpinRig>
         <Projector accent={accent} />
         <ContactShadows
           position={[0, -1.35, 0]}
@@ -116,17 +189,44 @@ export default function TurntableScene({
         />
       </Suspense>
 
-      <OrbitControls
-        makeDefault
-        autoRotate
-        autoRotateSpeed={0.95}
-        enableRotate={interactive}
-        enableZoom={false}
-        enablePan={false}
-        minPolarAngle={Math.PI / 2.7}
-        maxPolarAngle={Math.PI / 1.75}
-      />
     </Canvas>
+  );
+}
+
+/**
+ * Carries the projection's idle spin, drag offset, and post-fling inertia. Only
+ * this group turns: the projector, shadow, and camera are all fixed.
+ */
+function SpinRig({
+  spin,
+  rest,
+  children,
+}: {
+  spin: React.RefObject<SpinState>;
+  rest: [number, number, number];
+  children: React.ReactNode;
+}) {
+  const ref = useRef<THREE.Group>(null);
+
+  useFrame((_, delta) => {
+    const group = ref.current;
+    const state = spin.current;
+    if (!group || !state) return;
+
+    if (!state.dragging) {
+      state.yaw += (AUTO_SPIN + state.velocity) * delta;
+      // exponential decay, so a fling coasts back down to the idle rate
+      state.velocity *= Math.exp(-delta * 3);
+      if (Math.abs(state.velocity) < 0.001) state.velocity = 0;
+    }
+
+    group.rotation.set(rest[0] + state.pitch, rest[1] + state.yaw, rest[2]);
+  });
+
+  return (
+    <group ref={ref} position={[0, 0.26, 0]} scale={1.16}>
+      {children}
+    </group>
   );
 }
 

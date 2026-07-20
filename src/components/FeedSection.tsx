@@ -27,7 +27,7 @@ export function FeedSection({
   primary?: boolean;
   /** Skip the built-in header when a PageHero already provides the title. */
   hideHeader?: boolean;
-  /** Mount the fixed rail and reserve its gutter. Homepage only. */
+  /** Mount the fixed rail and reserve its gutter. */
   showTimeline?: boolean;
 }) {
   const Heading = primary ? "h1" : "h2";
