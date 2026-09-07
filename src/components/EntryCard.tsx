@@ -6,7 +6,6 @@ import {
   ArrowUpRight,
   type LucideIcon,
 } from "lucide-react";
-import type { CSSProperties } from "react";
 import type { Entry, EntryKind } from "@/lib/types";
 import { KIND_LABEL } from "@/lib/types";
 import { formatRange } from "@/lib/content";
@@ -38,7 +37,7 @@ export function EntryCard({ entry, flip = false }: { entry: Entry; flip?: boolea
       display={entry.display}
       accent={accent}
       label={`${KIND_LABEL[entry.kind]} · Unit`}
-      heightClass="h-[300px] sm:h-[340px]"
+      heightClass="h-[280px] sm:h-[360px] lg:h-[400px]"
     />
   );
 
@@ -48,16 +47,10 @@ export function EntryCard({ entry, flip = false }: { entry: Entry; flip?: boolea
       data-entry
       data-entry-id={entry.id}
       className="scroll-mt-28"
-      style={
-        {
-          contentVisibility: "auto",
-          containIntrinsicSize: "760px",
-        } as CSSProperties
-      }
     >
-      <div className="grid items-center gap-8 md:grid-cols-2 md:gap-14">
+      <div className="grid items-center gap-8 lg:grid-cols-2 lg:gap-12">
         {/* ── text column ── */}
-        <div className={flip ? "md:order-2" : "md:order-1"}>
+        <div className={flip ? "lg:order-2" : "lg:order-1"}>
           <Badge kind={entry.kind} color={badgeColor(entry)} />
 
           <h3 className="mt-4 font-display text-3xl font-bold uppercase leading-[1.05] tracking-tight sm:text-4xl">
@@ -122,7 +115,7 @@ export function EntryCard({ entry, flip = false }: { entry: Entry; flip?: boolea
         </div>
 
         {/* ── display column ── */}
-        <div className={flip ? "md:order-1" : "md:order-2"}>
+        <div className={`mx-auto w-full max-w-xl ${flip ? "lg:order-1" : "lg:order-2"}`}>
           {href ? (
             <ProjectLink
               href={href}

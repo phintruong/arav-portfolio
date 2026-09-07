@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import Link from "next/link";
 import { type ComponentType } from "react";
 import { ArrowUpRight, Award, Download, MapPin } from "lucide-react";
 import { site, type SocialKind } from "@/lib/site";
@@ -23,7 +24,7 @@ export const metadata: Metadata = {
 };
 
 const PROFILE = [
-  { label: "Status", value: "SpaceX incoming · Aug 2026" },
+  { label: "Status", value: "SpaceX · August 2026 - Present" },
   { label: "Based in", value: "Parsippany, NJ" },
   { label: "Citizenship", value: "Dual US / Canada" },
   { label: "Focus", value: "Propulsion · Structures Eng" },
@@ -43,7 +44,7 @@ export default function AboutPage() {
       />
 
       {/* bio + profile */}
-      <section className="mx-auto grid max-w-6xl gap-12 px-5 py-16 sm:px-8 lg:grid-cols-[1.5fr_1fr]">
+      <section className="mx-auto grid max-w-6xl items-start gap-10 px-5 py-12 sm:px-8 lg:grid-cols-[1.5fr_1fr] lg:gap-14">
         <Reveal className="space-y-5">
           {site.bio.map((p, i) => (
             <p
@@ -70,9 +71,10 @@ export default function AboutPage() {
               PDF <ArrowUpRight size={13} aria-hidden="true" />
             </span>
           </a>
+          <EngineeringProcess />
         </Reveal>
 
-        <Reveal delay={0.1}>
+        <Reveal delay={0.1} className="mx-auto w-full max-w-md lg:max-w-none">
           <PortraitCard />
           <SpecSheet rows={PROFILE} className="mt-6" />
         </Reveal>
@@ -205,7 +207,7 @@ export default function AboutPage() {
         <Reveal>
           <SectionLabel>Contact</SectionLabel>
           <h2 className="mt-4 max-w-2xl font-display text-3xl font-bold uppercase leading-tight tracking-tight sm:text-5xl">
-            Let&apos;s prove that even the sky's not our limit.
+            Let&apos;s prove that even the sky&apos;s not our limit.
           </h2>
           <div className="mt-10 grid gap-3 sm:grid-cols-3">
             {site.socials.map((s) => {
@@ -242,6 +244,35 @@ export default function AboutPage() {
         </Reveal>
       </section>
     </article>
+  );
+}
+
+function EngineeringProcess() {
+  const steps = [
+    { title: "Analyze", detail: "Loads, flow, and first principles.", href: "/projects/lidar-drone", evidence: "Drone FEA & CFD" },
+    { title: "Design", detail: "Turn constraints into working assemblies.", href: "/projects/perseverance-rover", evidence: "113-part rover assembly" },
+    { title: "Build", detail: "Take the drawing onto the shop floor.", href: "/experience/rocket-lab-archimedes", evidence: "Archimedes tooling" },
+    { title: "Verify", detail: "Close the loop with real hardware.", href: "/projects/solid-rocket", evidence: "210 m flight & recovery" },
+  ];
+  return (
+    <div className="!mt-12 border-t border-line pt-6">
+      <p className="meta-label text-accent">From analysis to hardware</p>
+      <ol className="mt-3">
+        {steps.map((step, i) => (
+          <li key={step.title} className="border-b border-line/70">
+            <Link href={step.href} className="group grid grid-cols-[2rem_1fr_auto] items-start gap-3 py-4">
+              <span className="pt-1 font-mono text-xs text-accent/80">0{i + 1}</span>
+              <div>
+                <h3 className="font-display text-lg font-semibold text-fg transition-colors group-hover:text-accent">{step.title}</h3>
+                <p className="mt-1 text-sm leading-relaxed text-muted">{step.detail}</p>
+                <p className="mt-2 text-xs text-faint">{step.evidence}</p>
+              </div>
+              <ArrowUpRight size={17} className="mt-1 text-faint transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-accent" aria-hidden="true" />
+            </Link>
+          </li>
+        ))}
+      </ol>
+    </div>
   );
 }
 

@@ -27,12 +27,10 @@ export function DisplayBay({
   if (is3D) {
     // Unboxed hologram, framed inside an explicit safe area. Bounds-based model
     // fitting in TurntableScene keeps every rotating extremity in this bay.
-    const mask =
-      "radial-gradient(ellipse 80% 112% at 50% 44%, #000 62%, transparent 100%)";
     return (
-      <div className="relative">
+      <div className="hologram-bay relative">
         {/* reserved footprint - defines layout + the zoom rect; NOT clipped */}
-        <div className={`relative w-full overflow-hidden rounded-lg ${heightClass}`}>
+        <div className={`relative w-full ${heightClass}`}>
           {/* accent bloom cast onto the page behind the projection */}
           <div
             aria-hidden
@@ -56,10 +54,9 @@ export function DisplayBay({
           />
           {/* The inset remains stable from 320px through large desktop widths. */}
           <div
-            className={`absolute inset-[3%] ${
+            className={`absolute -inset-x-3 -inset-y-[5%] xl:-inset-x-[8%] ${
               interactive ? "" : "pointer-events-none"
             }`}
-            style={{ WebkitMaskImage: mask, maskImage: mask }}
           >
             <Turntable
               display={display}

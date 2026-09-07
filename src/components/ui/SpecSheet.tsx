@@ -23,12 +23,12 @@ export function SpecSheet({
         {rows.map((r, i) => (
           <div
             key={`${r.label}-${i}`}
-            className="group flex items-baseline justify-between gap-6 border-t border-line/70 py-2.5 transition-colors first:border-t-0 hover:border-accent/40"
+            className="group grid grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] items-baseline gap-3 border-t border-line/70 py-2.5 transition-colors first:border-t-0 hover:border-accent/40 sm:gap-5"
           >
             <dt className="meta-label text-muted transition-colors group-hover:text-accent">
               {r.label}
             </dt>
-            <dd className="text-right font-display text-sm font-medium text-fg">
+            <dd className="text-right font-display text-sm font-medium text-fg [overflow-wrap:anywhere]">
               {r.value}
             </dd>
           </div>

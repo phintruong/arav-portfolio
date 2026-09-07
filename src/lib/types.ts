@@ -40,7 +40,8 @@ export type PlaceholderShape =
   | "icosahedron"
   | "octahedron"
   | "dodecahedron"
-  | "torusknot";
+  | "torusknot"
+  | "walking-robot";
 
 /** What sits on the pedestal for a given entry. */
 export type DisplayObject =
@@ -50,6 +51,7 @@ export type DisplayObject =
       scale?: number;
       /** Per-model resting tilt in radians [x, y, z] (overrides the default). */
       rotation?: [number, number, number];
+      animation?: "rover";
       poster?: string;
     }
   | { type: "placeholder"; shape: PlaceholderShape; poster?: string }

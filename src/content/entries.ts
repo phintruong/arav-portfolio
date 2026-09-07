@@ -15,18 +15,18 @@ export const entries: Entry[] = [
     org: "SpaceX",
     location: "Starbase, TX",
     start: "2026-08",
-    incoming: true,
+    end: "present",
     summary:
-      "Incoming Starship Subassembly Build Engineering intern at Starbase, beginning August 2026.",
+      "Starship Subassembly Build Engineering intern at Starbase, Texas, since August 2026.",
     body: [
-      "Confirmed incoming intern on the Starship Subassembly Build Engineering team in Starbase, Texas. The role begins in August 2026.",
+      "Working on the Starship Subassembly Build Engineering team in Starbase, Texas. Joined SpaceX in August 2026.",
     ],
     tags: ["Build Engineering", "Starship"],
     specs: [
       { label: "Team", value: "Starship Subassembly" },
       { label: "Location", value: "Starbase, TX" },
-      { label: "Start", value: "August 2026" },
-      { label: "Status", value: "Incoming" },
+      { label: "Dates", value: "August 2026 - Present" },
+      { label: "Status", value: "Current" },
     ],
     // White tint drives the kind badge to white (matching the white SpaceX
     // wordmark); the raster logo itself renders via screen-blend, unaffected.
@@ -146,7 +146,7 @@ export const entries: Entry[] = [
       src: "/models/drone.glb",
       // The four-rotor diagonal is much wider than the central chassis. Keep
       // every propeller inside the hologram at both card and detail-page sizes.
-      scale: 0.78,
+      scale: 1.06,
       rotation: [0.464, 3.927, 0],
     },
     links: [
@@ -221,12 +221,13 @@ export const entries: Entry[] = [
       { label: "Recognition", value: "UofT GEC Top Project" },
     ],
     accent: "#c2a6ff",
-    // Light-violet accent. Upright: -90deg on X lays the deck flat with wheels
-    // down and mast up, matching the CAD ref.
+    // The export is Z-up. Correct it inside the separate Y-axis turntable rig.
     display: {
       type: "model",
       src: "/models/rover.glb",
-      rotation: [-1.5708, 0, 0],
+      rotation: [-Math.PI / 2, 0, -0.55],
+      scale: 1.1,
+      animation: "rover",
     },
     links: [
       {
@@ -236,6 +237,24 @@ export const entries: Entry[] = [
       },
     ],
     featured: true,
+  },
+  {
+    id: "walking-robot",
+    kind: "project",
+    title: "Walking Robot",
+    // No project date was supplied. Keep it undated rather than inventing one.
+    start: "",
+    summary: "A walking robot project exploring legged locomotion.",
+    body: [
+      "A walking robot project exploring legged locomotion. The interactive hologram shows a representative quadruped walking mechanism, with alternating diagonal steps and articulated knees.",
+    ],
+    tags: ["Robotics", "Legged Locomotion"],
+    specs: [
+      { label: "Area", value: "Robotics" },
+      { label: "Display", value: "Concept walking mechanism" },
+    ],
+    accent: "#f2c66d",
+    display: { type: "placeholder", shape: "walking-robot" },
   },
   {
     id: "f12-coop",

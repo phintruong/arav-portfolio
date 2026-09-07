@@ -64,7 +64,7 @@ export default async function ProjectPage({
       </div>
 
       {/* hero */}
-      <header data-hero className="mx-auto grid max-w-6xl items-center gap-10 px-5 pt-8 sm:px-8 md:grid-cols-2 md:gap-14">
+      <header data-hero className="mx-auto grid max-w-6xl items-center gap-8 px-5 pt-8 sm:px-8 lg:grid-cols-2 lg:gap-12">
         <div>
           <span
             className="meta-label inline-flex items-center gap-2 rounded border border-line bg-surface/60 px-2.5 py-1.5"
@@ -105,7 +105,7 @@ export default async function ProjectPage({
         <DetailDisplay
           display={entry.display}
           accent={accent}
-          label="Live Model"
+          label={entry.id === "walking-robot" ? "Concept hologram" : "Live Model"}
           listHref="/projects"
           id={entry.id}
           backLabel="Back to all projects"

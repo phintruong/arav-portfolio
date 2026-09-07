@@ -42,18 +42,18 @@ export const site = {
       value: "Rocket Lab · Archimedes",
     },
     {
-      label: "Incoming",
+      label: "Current",
       value: "SpaceX · Starship",
     },
     {
-      label: "Starts",
-      value: "Aug 2026",
+      label: "Since",
+      value: "August 2026",
     },
   ],
   intro:
-    "Aerospace engineering student heading to SpaceX in 2026 to build Starship, fresh off a propulsion manufacturing internship at Rocket Lab.",
+    "Aerospace engineering student building Starship at SpaceX, following a propulsion manufacturing internship at Rocket Lab.",
   bio: [
-    "I'm an Aerospace Engineering student, joining SpaceX in August 2026 to work on Starship - straight off a propulsion manufacturing internship at Rocket Lab on the Archimedes engine.",
+    "I'm an Aerospace Engineering student working on Starship at SpaceX since August 2026, following a propulsion manufacturing internship at Rocket Lab on the Archimedes engine.",
     "I work across the whole stack: design, analysis, manufacturing, and investigation. I like turning analysis into hardware that actually flies.",
     "US citizen and ITAR-eligible. Always chasing the next hard problem in propulsion and flight hardware.",
   ],

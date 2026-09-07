@@ -2,10 +2,12 @@
 
 import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
-import { Canvas, useFrame } from "@react-three/fiber";
+import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { ContactShadows, Edges, useGLTF } from "@react-three/drei";
 import type { PlaceholderShape } from "@/lib/types";
 import { usePageVisibility } from "@/lib/usePageVisibility";
+import { WalkingRobot } from "./WalkingRobot";
+import { rigRover, animateRover } from "./roverRig";
 
 type Disposable = { dispose: () => void };
 
@@ -61,6 +63,9 @@ export default function TurntableScene({
   modelRotation,
   accent = "#4cc2ff",
   interactive = true,
+  motionEnabled = true,
+  modelAnimation,
+  onReady,
 }: {
   shape?: PlaceholderShape;
   src?: string;
@@ -68,6 +73,9 @@ export default function TurntableScene({
   modelRotation?: [number, number, number];
   accent?: string;
   interactive?: boolean;
+  motionEnabled?: boolean;
+  modelAnimation?: "rover";
+  onReady?: () => void;
 }) {
   const pageVisible = usePageVisibility();
   const [contextLost, setContextLost] = useState(false);
@@ -82,6 +90,7 @@ export default function TurntableScene({
     dragging: false,
   });
   const releaseDrag = useRef<(() => void) | null>(null);
+  const invalidate = useRef<(() => void) | null>(null);
 
   // Drag turns the projection, never the camera - the projector base must stay
   // put. Listeners go on the window so a drag survives leaving the bay.
@@ -111,6 +120,7 @@ export default function TurntableScene({
       lastX = e.clientX;
       lastY = e.clientY;
       lastAt = now;
+      invalidate.current?.();
     };
 
     const end = () => {
@@ -147,11 +157,12 @@ export default function TurntableScene({
 
   return (
     <Canvas
-      frameloop={pageVisible ? "always" : "never"}
+      frameloop={!pageVisible ? "never" : motionEnabled ? "always" : "demand"}
       dpr={[1, 1.5]}
-      camera={{ position: [0.4, 0.7, 4.65], fov: 42 }}
+      camera={{ position: [0.3, 0.8, 5.5], fov: 42 }}
       gl={{ antialias: false, alpha: true, powerPreference: "high-performance" }}
-      onCreated={({ gl }) => {
+      onCreated={({ gl, invalidate: requestFrame }) => {
+        invalidate.current = requestFrame;
         gl.domElement.addEventListener(
           "webglcontextlost",
           (event) => {
@@ -162,17 +173,33 @@ export default function TurntableScene({
         );
       }}
       onPointerDown={startDrag}
+      tabIndex={interactive ? 0 : undefined}
+      aria-label={interactive ? "3D model. Use arrow keys or drag to rotate." : undefined}
+      onKeyDown={(event) => {
+        if (!interactive || !["ArrowLeft", "ArrowRight", "ArrowUp", "ArrowDown"].includes(event.key)) return;
+        event.preventDefault();
+        const state = spin.current;
+        if (event.key === "ArrowLeft") state.yaw -= 0.15;
+        if (event.key === "ArrowRight") state.yaw += 0.15;
+        if (event.key === "ArrowUp") state.pitch = clamp(state.pitch - 0.1, -PITCH_LIMIT, PITCH_LIMIT);
+        if (event.key === "ArrowDown") state.pitch = clamp(state.pitch + 0.1, -PITCH_LIMIT, PITCH_LIMIT);
+        invalidate.current?.();
+      }}
       style={interactive ? { cursor: "grab", touchAction: "pan-y" } : undefined}
       className="!absolute inset-0"
     >
+      <FitCamera />
       <ambientLight intensity={0.35} />
       <directionalLight position={[5, 8, 5]} intensity={0.9} />
       <pointLight position={[-4, 1.5, 3]} intensity={22} color={accent} distance={22} />
 
       <Suspense fallback={null}>
-        <SpinRig spin={spin} rest={groupRotation}>
+        <SceneReady onReady={onReady} />
+        <SpinRig spinRef={spin} rest={groupRotation} motionEnabled={motionEnabled}>
           {src ? (
-            <GLB src={src} accent={accent} scale={modelScale} />
+            <GLB src={src} accent={accent} scale={modelScale} motionEnabled={motionEnabled} animation={modelAnimation} />
+          ) : shape === "walking-robot" ? (
+            <WalkingRobot accent={accent} motionEnabled={motionEnabled} />
           ) : (
             <Shape shape={shape ?? "icosahedron"} accent={accent} />
           )}
@@ -186,6 +213,7 @@ export default function TurntableScene({
           far={3.5}
           resolution={256}
           color={accent}
+          frames={1}
         />
       </Suspense>
 
@@ -193,39 +221,62 @@ export default function TurntableScene({
   );
 }
 
+function SceneReady({ onReady }: { onReady?: () => void }) {
+  const invalidate = useThree((state) => state.invalidate);
+  useEffect(() => {
+    onReady?.();
+    invalidate();
+  }, [onReady, invalidate]);
+  return null;
+}
+
+function FitCamera() {
+  const { camera, size, invalidate } = useThree();
+  useEffect(() => {
+    camera.position.set(0.3, 0.8, 5.5 / Math.min(size.width / size.height, 1));
+    camera.lookAt(0, 0, 0);
+    camera.updateProjectionMatrix();
+    invalidate();
+  }, [camera, size.width, size.height, invalidate]);
+  return null;
+}
+
 /**
  * Carries the projection's idle spin, drag offset, and post-fling inertia. Only
  * this group turns: the projector, shadow, and camera are all fixed.
  */
 function SpinRig({
-  spin,
+  spinRef,
   rest,
   children,
+  motionEnabled,
 }: {
-  spin: React.RefObject<SpinState>;
+  spinRef: React.RefObject<SpinState>;
   rest: [number, number, number];
   children: React.ReactNode;
+  motionEnabled: boolean;
 }) {
   const ref = useRef<THREE.Group>(null);
 
   useFrame((_, delta) => {
     const group = ref.current;
-    const state = spin.current;
+    const state = spinRef.current;
     if (!group || !state) return;
 
-    if (!state.dragging) {
-      state.yaw += (AUTO_SPIN + state.velocity) * delta;
+    const dt = Math.min(delta, 0.05);
+    if (!state.dragging && motionEnabled) {
+      state.yaw += (AUTO_SPIN + state.velocity) * dt;
       // exponential decay, so a fling coasts back down to the idle rate
       state.velocity *= Math.exp(-delta * 3);
       if (Math.abs(state.velocity) < 0.001) state.velocity = 0;
     }
 
-    group.rotation.set(rest[0] + state.pitch, rest[1] + state.yaw, rest[2]);
+    group.rotation.set(state.pitch, state.yaw, 0);
   });
 
   return (
     <group ref={ref} position={[0, 0.26, 0]} scale={1.16}>
-      {children}
+      <group rotation={rest}>{children}</group>
     </group>
   );
 }
@@ -396,14 +447,18 @@ function GLB({
   src,
   accent,
   scale = 1,
+  motionEnabled,
+  animation,
 }: {
   src: string;
   accent: string;
   scale?: number;
+  motionEnabled: boolean;
+  animation?: "rover";
 }) {
-  const { scene } = useGLTF(src);
+  const { scene } = useGLTF(src, "/draco/");
 
-  const { root, offset, norm, disposables, edgeMeshes, rotors } = useMemo(() => {
+  const { root, offset, norm, disposables, edgeMeshes, rotors, rover } = useMemo(() => {
     // Clone so we never mutate drei's cached scene (HMR / multiple mounts).
     // The clone shares the cached geometries, so we must NOT dispose those -
     // only the materials and edge geometries we create here.
@@ -411,6 +466,7 @@ function GLB({
     const disposables: Disposable[] = [];
     const edgeMeshes: THREE.Mesh[] = [];
     const propellerBlades: THREE.Object3D[] = [];
+    const rover = animation === "rover" ? rigRover(root, disposables) : null;
 
     root.traverse((obj) => {
       if (/^Propeller[_\s]Blade-/i.test(obj.name)) {
@@ -443,7 +499,7 @@ function GLB({
     const box = new THREE.Box3().setFromObject(root);
     const center = box.getCenter(new THREE.Vector3());
     const sphere = box.getBoundingSphere(new THREE.Sphere());
-    const diameter = Math.max(sphere.radius * 2, 1);
+    const diameter = Math.max(sphere.radius * 2, 0.000001);
     return {
       root,
       offset: center,
@@ -451,17 +507,23 @@ function GLB({
       // target left the holograms reading far too small. The sphere basis keeps
       // every extremity inside the bay through a full turn; edges dissolve into
       // the mask, so a slightly fuller frame is on-brand.
-      norm: 3.2 / diameter,
+      norm: 2.85 / diameter,
       disposables,
       edgeMeshes,
       rotors,
+      rover,
     };
-  }, [scene, accent]);
+  }, [scene, accent, animation]);
+
+  const elapsed = useRef(0);
 
   useFrame((_, delta) => {
-    if (rotors.length === 0) return;
+    if (!motionEnabled) return;
+    const dt = Math.min(delta, 0.05);
+    elapsed.current += dt;
+    if (rover) animateRover(rover, elapsed.current, dt);
     // Slow, stately idle spin (was 34 deg/s, which read as buzzing).
-    const spin = delta * 16;
+    const spin = dt * 16;
     rotors.forEach(({ pivot, direction }) => {
       pivot.rotation.y += spin * direction;
     });
@@ -529,7 +591,7 @@ function GLB({
   return (
     <group scale={norm * scale}>
       <primitive object={root} position={[-offset.x, -offset.y, -offset.z]} />
-      <DroneRotorOverlays rotors={rotors} offset={offset} accent={accent} />
+      <DroneRotorOverlays rotors={rotors} offset={offset} accent={accent} motionEnabled={motionEnabled} />
     </group>
   );
 }
@@ -538,10 +600,12 @@ function DroneRotorOverlays({
   rotors,
   offset,
   accent,
+  motionEnabled,
 }: {
   rotors: { direction: number; center: THREE.Vector3 }[];
   offset: THREE.Vector3;
   accent: string;
+  motionEnabled: boolean;
 }) {
   if (rotors.length === 0) return null;
 
@@ -554,6 +618,7 @@ function DroneRotorOverlays({
           offset={offset}
           direction={rotor.direction}
           accent={accent}
+          motionEnabled={motionEnabled}
         />
       ))}
     </>
@@ -565,16 +630,18 @@ function RotorOverlay({
   offset,
   direction,
   accent,
+  motionEnabled,
 }: {
   center: THREE.Vector3;
   offset: THREE.Vector3;
   direction: number;
   accent: string;
+  motionEnabled: boolean;
 }) {
   const ref = useRef<THREE.Group>(null);
 
   useFrame((_, delta) => {
-    if (!ref.current) return;
+    if (!ref.current || !motionEnabled) return;
     // Keep the blur-disc overlay in step with the slowed rotor spin (was 42).
     ref.current.rotation.y += delta * 20 * direction;
   });

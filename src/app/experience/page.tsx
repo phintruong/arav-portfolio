@@ -17,7 +17,7 @@ export default function ExperiencePage() {
         variant="experience"
         eyebrow="Filter - Experience"
         title="Experience"
-        blurb="Confirmed roles at SpaceX, Rocket Lab, and F12.net, with responsibilities and outcomes separated from incoming work."
+        blurb="Engineering experience at SpaceX, Rocket Lab, and F12.net, from manufacturing and tooling to hardware reliability."
         stats={[
           { label: "Roles", value: String(experience.length).padStart(2, "0") },
           { label: "Experience", value: formatDuration() },
