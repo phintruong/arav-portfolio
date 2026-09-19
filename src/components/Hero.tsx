@@ -52,7 +52,7 @@ export function Hero() {
     <section
       ref={sectionRef}
       id="hero"
-      className="relative flex min-h-[100svh] items-center overflow-hidden pb-10 pt-24 sm:pb-14"
+      className="relative flex min-h-[100svh] items-center overflow-hidden pb-10 pt-24 sm:pb-14 short:pb-8 short:pt-20"
     >
       <div className="absolute inset-0 lg:left-[28%]">
         {sceneReady && inView && !reduced ? (
@@ -75,23 +75,23 @@ export function Hero() {
 
       <div className="relative z-10 mx-auto w-full max-w-7xl px-5 sm:px-8">
         <div className="max-w-4xl">
-          <p className="meta-label mb-6 flex items-center gap-2.5 text-accent">
+          <p className="meta-label mb-6 flex short:mb-4 items-center gap-2.5 text-accent">
             <span className="inline-block h-1.5 w-1.5 rounded-full bg-accent shadow-[0_0_8px_var(--color-accent)]" />
             Aerospace engineer · System online
           </p>
 
-          <h1 className="font-display text-[clamp(3.5rem,15vw,7rem)] font-bold uppercase leading-[0.86] tracking-[-0.055em] sm:text-[7.5rem] lg:text-[8.5rem]">
+          <h1 className="font-display text-[clamp(3.5rem,15vw,7rem)] font-bold uppercase leading-[0.86] tracking-[-0.055em] sm:text-[7.5rem] lg:text-[8.5rem] short:text-[min(8.5rem,17svh)]">
             {site.firstName}
             <span className="block text-accent [text-shadow:0_0_40px_rgba(76,194,255,0.35)]">
               {site.lastName}
             </span>
           </h1>
 
-          <p className="mt-7 max-w-2xl text-balance text-lg leading-relaxed text-fg/90 sm:text-xl">
+          <p className="mt-7 max-w-2xl short:mt-5 text-balance text-lg leading-relaxed text-fg/90 sm:text-xl">
             {site.positioning}
           </p>
 
-          <div className="mt-7 flex flex-wrap gap-3">
+          <div className="mt-7 flex flex-wrap gap-3 short:mt-5">
             <a
               href="#log"
               className="control-target control-surface meta-label inline-flex items-center gap-2 rounded border border-accent bg-accent px-4 text-bg transition-colors hover:bg-fg"
@@ -115,7 +115,7 @@ export function Hero() {
           </div>
         </div>
 
-        <dl className="mt-10 grid max-w-5xl gap-px overflow-hidden rounded border border-line bg-line sm:grid-cols-3">
+        <dl className="mt-10 grid short:mt-6 max-w-5xl gap-px overflow-hidden rounded border border-line bg-line sm:grid-cols-3">
           {site.proofPoints.map((point) => (
             <div key={point.label} className="bg-bg/90 px-4 py-4 backdrop-blur-sm sm:px-5">
               <dt className="meta-label text-faint">{point.label}</dt>

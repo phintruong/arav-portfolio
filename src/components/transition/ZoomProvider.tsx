@@ -2,6 +2,7 @@
 
 import {
   createContext,
+  useCallback,
   useContext,
   useEffect,
   useRef,
@@ -41,6 +42,9 @@ interface ZoomState extends ZoomInput {
   target: Rect | null;
 }
 
+/** Fade-up of the real destination display, matched to the overlay's exit. */
+const REVEAL_MS = 400;
+
 const ZoomContext = createContext<(input: ZoomInput) => void>(() => {});
 export const useZoom = () => useContext(ZoomContext);
 
@@ -59,6 +63,26 @@ export function ZoomProvider({ children }: { children: ReactNode }) {
   const [zoom, setZoom] = useState<ZoomState | null>(null);
   const targetPath = useRef<string | null>(null);
   const active = useRef(false);
+  // The real destination display stays dark while the stand-in travels to it,
+  // then fades up as the stand-in fades out. Otherwise the finished hologram or
+  // logo is already sitting at the landing spot while the overlay is still on
+  // the far side of the screen.
+  const [veil, setVeil] = useState<{ selector: string; phase: "hide" | "reveal" } | null>(null);
+  const veilTimer = useRef<number | null>(null);
+
+  const dismiss = useCallback(() => {
+    setZoom(null);
+    setVeil((v) => (v ? { ...v, phase: "reveal" } : v));
+    if (veilTimer.current !== null) window.clearTimeout(veilTimer.current);
+    veilTimer.current = window.setTimeout(() => setVeil(null), REVEAL_MS + 80);
+  }, []);
+
+  useEffect(
+    () => () => {
+      if (veilTimer.current !== null) window.clearTimeout(veilTimer.current);
+    },
+    [],
+  );
 
   const run = (input: ZoomInput) => {
     if (active.current) return;
@@ -68,6 +92,11 @@ export function ZoomProvider({ children }: { children: ReactNode }) {
     }
     targetPath.current = input.href;
     active.current = true;
+    if (veilTimer.current !== null) window.clearTimeout(veilTimer.current);
+    setVeil({
+      selector: input.mode === "in" ? "[data-zoom-display]" : `[data-card-display="${input.id}"]`,
+      phase: "hide",
+    });
     setZoom({ ...input, vw: window.innerWidth, vh: window.innerHeight, target: null });
     router.push(input.href);
   };
@@ -78,8 +107,8 @@ export function ZoomProvider({ children }: { children: ReactNode }) {
       active.current = false;
       return;
     }
-    const timeout = window.setTimeout(() => setZoom(null), 2400);
-    const cancel = () => setZoom(null);
+    const timeout = window.setTimeout(dismiss, 2400);
+    const cancel = dismiss;
     const resize = () => {
       if (window.innerWidth !== zoom.vw || window.innerHeight !== zoom.vh) cancel();
     };
@@ -90,7 +119,7 @@ export function ZoomProvider({ children }: { children: ReactNode }) {
       window.removeEventListener("resize", resize);
       window.removeEventListener("popstate", cancel);
     };
-  }, [zoom]);
+  }, [zoom, dismiss]);
 
   // Once the destination route has mounted, find the real element we are
   // morphing into, scroll it into view (for "out"), and lock onto its rect.
@@ -149,13 +178,20 @@ export function ZoomProvider({ children }: { children: ReactNode }) {
   // onto the real display underneath).
   useEffect(() => {
     if (!zoom || !zoom.target) return;
-    const t = setTimeout(() => setZoom(null), 520);
+    const t = setTimeout(dismiss, 520);
     return () => clearTimeout(t);
-  }, [zoom]);
+  }, [zoom, dismiss]);
 
   return (
     <ZoomContext.Provider value={run}>
       {children}
+      {veil && (
+        <style>
+          {veil.phase === "hide"
+            ? `${veil.selector}{opacity:0!important}`
+            : `@keyframes zoom-reveal{from{opacity:0}to{opacity:1}}${veil.selector}{animation:zoom-reveal ${REVEAL_MS}ms ease-out both}`}
+        </style>
+      )}
       <AnimatePresence>{zoom && <ZoomOverlay zoom={zoom} />}</AnimatePresence>
     </ZoomContext.Provider>
   );

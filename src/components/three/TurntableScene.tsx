@@ -4,12 +4,13 @@ import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import * as THREE from "three";
 import { Canvas, useFrame, useThree } from "@react-three/fiber";
 import { ContactShadows, Edges, useGLTF } from "@react-three/drei";
-import type { PlaceholderShape } from "@/lib/types";
+import type { DisplayObject, PlaceholderShape } from "@/lib/types";
 import { usePageVisibility } from "@/lib/usePageVisibility";
-import { WalkingRobot } from "./WalkingRobot";
 import { rigRover, animateRover } from "./roverRig";
+import { rigWalker, animateWalker } from "./walkerRig";
 
 type Disposable = { dispose: () => void };
+type ModelAnimation = Extract<DisplayObject, { type: "model" }>["animation"];
 
 function scheduleIdleTask(
   task: (deadline?: IdleDeadline) => void,
@@ -74,7 +75,7 @@ export default function TurntableScene({
   accent?: string;
   interactive?: boolean;
   motionEnabled?: boolean;
-  modelAnimation?: "rover";
+  modelAnimation?: ModelAnimation;
   onReady?: () => void;
 }) {
   const pageVisible = usePageVisibility();
@@ -198,8 +199,6 @@ export default function TurntableScene({
         <SpinRig spinRef={spin} rest={groupRotation} motionEnabled={motionEnabled}>
           {src ? (
             <GLB src={src} accent={accent} scale={modelScale} motionEnabled={motionEnabled} animation={modelAnimation} />
-          ) : shape === "walking-robot" ? (
-            <WalkingRobot accent={accent} motionEnabled={motionEnabled} />
           ) : (
             <Shape shape={shape ?? "icosahedron"} accent={accent} />
           )}
@@ -454,11 +453,11 @@ function GLB({
   accent: string;
   scale?: number;
   motionEnabled: boolean;
-  animation?: "rover";
+  animation?: ModelAnimation;
 }) {
   const { scene } = useGLTF(src, "/draco/");
 
-  const { root, offset, norm, disposables, edgeMeshes, rotors, rover } = useMemo(() => {
+  const { root, offset, norm, disposables, edgeMeshes, rotors, rover, walker } = useMemo(() => {
     // Clone so we never mutate drei's cached scene (HMR / multiple mounts).
     // The clone shares the cached geometries, so we must NOT dispose those -
     // only the materials and edge geometries we create here.
@@ -467,6 +466,7 @@ function GLB({
     const edgeMeshes: THREE.Mesh[] = [];
     const propellerBlades: THREE.Object3D[] = [];
     const rover = animation === "rover" ? rigRover(root, disposables) : null;
+    const walker = animation === "walker" ? rigWalker(root) : null;
 
     root.traverse((obj) => {
       if (/^Propeller[_\s]Blade-/i.test(obj.name)) {
@@ -512,6 +512,7 @@ function GLB({
       edgeMeshes,
       rotors,
       rover,
+      walker,
     };
   }, [scene, accent, animation]);
 
@@ -522,6 +523,7 @@ function GLB({
     const dt = Math.min(delta, 0.05);
     elapsed.current += dt;
     if (rover) animateRover(rover, elapsed.current, dt);
+    if (walker) animateWalker(walker, dt);
     // Slow, stately idle spin (was 34 deg/s, which read as buzzing).
     const spin = dt * 16;
     rotors.forEach(({ pivot, direction }) => {

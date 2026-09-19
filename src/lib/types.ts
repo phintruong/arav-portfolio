@@ -40,8 +40,7 @@ export type PlaceholderShape =
   | "icosahedron"
   | "octahedron"
   | "dodecahedron"
-  | "torusknot"
-  | "walking-robot";
+  | "torusknot";
 
 /** What sits on the pedestal for a given entry. */
 export type DisplayObject =
@@ -51,7 +50,8 @@ export type DisplayObject =
       scale?: number;
       /** Per-model resting tilt in radians [x, y, z] (overrides the default). */
       rotation?: [number, number, number];
-      animation?: "rover";
+      /** Kinematic rig driven in the scene (see components/three/*Rig.ts). */
+      animation?: "rover" | "walker";
       poster?: string;
     }
   | { type: "placeholder"; shape: PlaceholderShape; poster?: string }
@@ -66,6 +66,20 @@ export type DisplayObject =
       scale?: number;
     }
   | { type: "image"; src: string; alt: string };
+
+/** A self-hosted clip (public/videos) shown on the entry's detail page. */
+export interface EntryClip {
+  src: string;
+  poster?: string;
+  /** Housing label, e.g. "Motion Analysis". */
+  label: string;
+  title: string;
+  caption?: string;
+  /** CSS aspect-ratio of the source, e.g. "16 / 9". */
+  aspect: string;
+  /** "loop" autoplays silently like a gif; "player" is click-to-play. */
+  mode: "loop" | "player";
+}
 
 export interface BaseEntry {
   /** URL slug + DOM id for timeline anchoring. */
@@ -94,6 +108,8 @@ export interface BaseEntry {
   featured?: boolean;
   /** Optional embedded video (e.g. a company hot-fire clip). */
   video?: { youtubeId: string; title: string };
+  /** Optional self-hosted clips, shown as a section on the detail page. */
+  clips?: EntryClip[];
   /** Optional breakdown into multiple roles (e.g. two teams at one company). */
   roles?: { title: string; summary?: string; body: string[] }[];
   /** Scannable highlights shown as a dedicated section on experience pages. */

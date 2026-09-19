@@ -5,6 +5,14 @@
    theme vars, so utilities like `text-accent`, `bg-surface`,
    `border-line`, `font-mono` are generated automatically.
 */
+/* Short desktop viewports: laptops at 125-150% display scaling land around
+   1280x620, where full-size hero type pushes content under the fold. */
+@custom-variant short {
+  @media (min-width: 1024px) and (max-height: 760px) {
+    @slot;
+  }
+}
+
 @theme {
   --color-bg: oklch(0.13 0.012 270);
   --color-fg: oklch(0.97 0.008 250);

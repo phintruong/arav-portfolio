@@ -17,6 +17,7 @@ import { SpecSheet } from "@/components/ui/SpecSheet";
 import { DetailDisplay } from "@/components/transition/DetailDisplay";
 import { Reveal } from "@/components/ui/Reveal";
 import { EntryLinkChip, EntryMediaLink } from "@/components/ui/EntryActions";
+import { MediaClip } from "@/components/MediaClip";
 
 export function generateStaticParams() {
   return getProjectSlugs().map((slug) => ({ slug }));
@@ -105,7 +106,7 @@ export default async function ProjectPage({
         <DetailDisplay
           display={entry.display}
           accent={accent}
-          label={entry.id === "walking-robot" ? "Concept hologram" : "Live Model"}
+          label="Live Model"
           listHref="/projects"
           id={entry.id}
           backLabel="Back to all projects"
@@ -141,6 +142,24 @@ export default async function ProjectPage({
           <SpecSheet rows={entry.specs} className="mt-2" />
         </Reveal>
       </div>
+
+      {/* self-hosted clips - loops play like a gif, players wait for a click */}
+      {entry.clips && entry.clips.length > 0 && (
+        <div className="mx-auto max-w-6xl px-5 pb-20 sm:px-8">
+          <Reveal>
+            <SectionLabel>Analysis &amp; Testing</SectionLabel>
+            <div
+              className={`mt-5 grid items-start gap-5 ${
+                entry.clips.length > 1 ? "lg:grid-cols-[1fr_1.5fr]" : ""
+              }`}
+            >
+              {entry.clips.map((clip) => (
+                <MediaClip key={clip.src} clip={clip} />
+              ))}
+            </div>
+          </Reveal>
+        </div>
+      )}
 
       {/* media & files - real links only; placeholders stay disabled in the header */}
       {liveLinks.length > 0 && (
