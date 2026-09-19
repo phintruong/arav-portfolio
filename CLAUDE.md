@@ -31,7 +31,7 @@ The site is **content-driven**: nearly everything renders from one typed collect
 
 **Content layer**
 - `src/content/entries.ts` exports `entries: Entry[]` - the single source of truth. `Entry` (`src/lib/types.ts`) is a discriminated union on `kind`: `project | internship | competition | education`. Each entry carries `specs`, `tags`, optional `links`/`video`/`roles` (a multi-team breakdown rendered as sections on the detail page), and a `display: DisplayObject` (`placeholder` shape | `model` .glb | `logo` | `emblem` | `image`) that decides what its turntable shows.
-- `src/lib/content.ts` derives every view: `getAllEntries()` (start-date desc), `getTimelineEntries()` (all except education -> the home feed), `getProjects()`, `getExperience()` (internships + competitions), `getByKind()`, `getEntry(id)`, `getProjectSlugs()` / `getExperienceSlugs()`, `experienceMonths()`, plus `formatRange`/`railYear`.
+- `src/lib/content.ts` derives every view: `getAllEntries()` (most recently active first: ongoing "present" work leads, then end date desc, start date as tiebreak), `getTimelineEntries()` (all except education -> the home feed), `getProjects()`, `getExperience()` (internships + competitions), `getByKind()`, `getEntry(id)`, `getProjectSlugs()` / `getExperienceSlugs()`, `experienceMonths()`, plus `formatRange`/`railYear`.
 - `src/lib/site.ts` (`site as const`) holds profile/nav/socials/skills/bio/`resumeUrl`. Nav items may set `external: true` to open in a new tab (handled in `Nav`/`Footer`).
 
 **Routing (`src/app/`)** - all static/SSG:
