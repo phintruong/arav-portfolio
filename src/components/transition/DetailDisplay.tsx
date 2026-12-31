@@ -1,15 +1,15 @@
 "use client";
 
+import Link from "next/link";
+import { ArrowLeft } from "lucide-react";
 import { useRef } from "react";
 import { DisplayBay } from "@/components/DisplayBay";
 import { useZoom } from "@/components/transition/ZoomProvider";
 import type { DisplayObject } from "@/lib/types";
 
 /**
- * The hero display on a detail page. It is the "in" zoom's landing target
- * (data-zoom-display), and clicking it triggers the reverse "out" zoom back into
- * its card on the list page. A small pointer-move threshold distinguishes a
- * click (exit) from a drag (rotate the 3D model), so OrbitControls still works.
+ * Detail-page display and its explicit reverse-navigation control. The model
+ * surface is drag-only, so rotating hardware can never trigger navigation.
  */
 export function DetailDisplay({
   display,
@@ -17,6 +17,7 @@ export function DetailDisplay({
   label,
   listHref,
   id,
+  backLabel,
   heightClass = "h-[360px] sm:h-[440px]",
 }: {
   display: DisplayObject;
@@ -24,65 +25,62 @@ export function DetailDisplay({
   label?: string;
   listHref: string;
   id: string;
+  backLabel: string;
   heightClass?: string;
 }) {
   const run = useZoom();
   const ref = useRef<HTMLDivElement>(null);
-  const down = useRef<{ x: number; y: number } | null>(null);
 
   const exit = () => {
     const el = ref.current;
     if (!el) return;
-    const r = el.getBoundingClientRect();
+    const rect = el.getBoundingClientRect();
     run({
       mode: "out",
       href: listHref,
       id,
-      rect: { left: r.left, top: r.top, width: r.width, height: r.height },
+      rect: {
+        left: rect.left,
+        top: rect.top,
+        width: rect.width,
+        height: rect.height,
+      },
       accent,
       display,
     });
   };
 
   return (
-    <div
-      ref={ref}
-      data-zoom-display
-      role="button"
-      tabIndex={0}
-      aria-label="Return to list"
-      className="group relative cursor-pointer"
-      onPointerDown={(e) => {
-        down.current = { x: e.clientX, y: e.clientY };
-      }}
-      onMouseDown={(e) => {
-        down.current = { x: e.clientX, y: e.clientY };
-      }}
-      onClick={(e) => {
-        if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-        const d = down.current;
-        down.current = null;
-        // treat as a click only if the pointer barely moved (a drag = rotate)
-        if (d && Math.hypot(e.clientX - d.x, e.clientY - d.y) > 6) return;
-        exit();
-      }}
-      onKeyDown={(e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
+    <div className="relative">
+      <div ref={ref} data-zoom-display>
+        <DisplayBay
+          display={display}
+          accent={accent}
+          label={label}
+          interactive
+          heightClass={heightClass}
+        />
+      </div>
+      <Link
+        href={listHref}
+        onClick={(event) => {
+          if (
+            event.metaKey ||
+            event.ctrlKey ||
+            event.shiftKey ||
+            event.altKey ||
+            event.button !== 0
+          ) {
+            return;
+          }
+          event.preventDefault();
           exit();
-        }
-      }}
-    >
-      <DisplayBay
-        display={display}
-        accent={accent}
-        label={label}
-        interactive
-        heightClass={heightClass}
-      />
-      <span className="pointer-events-none absolute left-3 bottom-3 z-20 flex items-center gap-1.5 rounded border border-line bg-bg/70 px-2 py-1 font-mono text-[9px] uppercase tracking-[0.25em] text-faint opacity-0 backdrop-blur-sm transition-opacity group-hover:opacity-100">
-        <span style={{ color: accent }}>‹</span> Click to exit
-      </span>
+        }}
+        className="control-target control-surface meta-label mt-3 inline-flex items-center gap-2 rounded border border-line bg-surface/60 px-3 text-muted transition-colors hover:border-accent/50 hover:text-accent"
+      >
+        <ArrowLeft size={15} aria-hidden="true" />
+        {backLabel}
+      </Link>
     </div>
   );
 }

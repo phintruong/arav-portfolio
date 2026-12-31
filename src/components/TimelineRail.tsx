@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { motion } from "framer-motion";
+import { motion, useReducedMotion } from "framer-motion";
 import type { EntryKind } from "@/lib/types";
 import { useHeroHandoff } from "@/lib/useHeroHandoff";
 
@@ -19,6 +19,7 @@ export interface RailNode {
  */
 export function TimelineRail({ nodes }: { nodes: RailNode[] }) {
   const [active, setActive] = useState(0);
+  const reduce = useReducedMotion();
 
   // Home-page handoff: the rail sits below the hero and scrolls up into its
   // fixed resting position, so the viewport arrives at it instead of fading it in.
@@ -50,26 +51,29 @@ export function TimelineRail({ nodes }: { nodes: RailNode[] }) {
 
   const fill = nodes.length > 1 ? (active / (nodes.length - 1)) * 100 : 0;
   const jump = (id: string) =>
-    document.getElementById(id)?.scrollIntoView({ behavior: "smooth", block: "start" });
+    document.getElementById(id)?.scrollIntoView({
+      behavior: reduce ? "auto" : "smooth",
+      block: "start",
+    });
 
   return (
     <motion.div
       style={{ y: entryY }}
       className="fixed left-6 top-1/2 z-30 hidden lg:block xl:left-10"
     >
-    <aside className="relative h-[60vh] max-h-[560px] w-48 -translate-y-1/2">
+    <aside aria-label="Engineering work timeline" className="relative h-[60vh] max-h-[560px] w-52 -translate-y-1/2">
       <TimelineProjectors />
 
       {/* header */}
-      <p className="absolute -top-8 left-12 font-mono text-[9px] uppercase tracking-[0.35em] text-faint">
+      <p aria-hidden="true" className="absolute -top-8 left-12 font-mono text-[10px] uppercase tracking-[0.35em] text-faint/70">
         ◦ Timeline
       </p>
 
       {/* track */}
       <div className="absolute left-0 top-0 h-full w-px bg-line" />
       <div
-        className="absolute bottom-0 left-0 w-px bg-accent transition-[height] duration-500 ease-out"
-        style={{ height: `${100 - fill}%`, boxShadow: "0 0 8px var(--color-accent)" }}
+        className="absolute left-0 top-0 w-px bg-accent transition-[height] duration-500 ease-out"
+        style={{ height: `${fill}%`, boxShadow: "0 0 8px var(--color-accent)" }}
       />
       {/* progress marker (delta) */}
       <div
@@ -85,14 +89,16 @@ export function TimelineRail({ nodes }: { nodes: RailNode[] }) {
       {nodes.map((n, i) => {
         const top = nodes.length > 1 ? (i / (nodes.length - 1)) * 100 : 0;
         const isActive = i === active;
-        const isLit = i >= active;
+        const isLit = i <= active;
         return (
           <button
             key={n.id}
             type="button"
             onClick={() => jump(n.id)}
+            aria-label={`Jump to ${n.label}: ${n.detail}`}
+            aria-current={isActive ? "step" : undefined}
             style={{ top: `${top}%` }}
-            className="group absolute left-0 flex -translate-y-1/2 items-center gap-3 pr-2 text-left"
+            className="control-target group absolute -left-[22px] flex w-[230px] -translate-y-1/2 items-center gap-3 pl-[22px] pr-2 text-left"
           >
             <span
               className="-ml-[3.5px] block h-2 w-2 rotate-45 border transition-all duration-300"
@@ -104,15 +110,15 @@ export function TimelineRail({ nodes }: { nodes: RailNode[] }) {
             />
             <span className="flex flex-col leading-tight">
               <span
-                className={`max-w-[150px] truncate font-mono text-[10px] tracking-[0.2em] transition-colors ${
+                className={`max-w-[155px] truncate font-mono text-xs tracking-[0.14em] transition-colors ${
                   isActive ? "text-accent" : "text-faint"
                 }`}
               >
                 {n.label}
               </span>
               <span
-                className={`max-w-[150px] truncate text-[10px] text-muted transition-opacity duration-300 ${
-                  isActive ? "opacity-100" : "opacity-0 group-hover:opacity-70"
+                className={`max-w-[155px] truncate text-xs text-muted transition-opacity duration-300 ${
+                  isActive ? "opacity-100" : "opacity-0 group-hover:opacity-80 group-focus-visible:opacity-100"
                 }`}
               >
                 {n.detail}

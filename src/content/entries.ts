@@ -1,10 +1,10 @@
 import type { Entry } from "@/lib/types";
+import { assertEntryLinkIntegrity } from "@/lib/entryLinks";
 
 /**
  * Arav Patel - real content sourced from his résumé.
- * Company logos live in /public/logos (drop in spacex.svg, rocketlab.svg,
- * f12.svg - white/transparent preferred; they're theme-filtered). Until a file
- * exists the display falls back to a styled wordmark.
+ * Company logos live in /public/logos. White or transparent source artwork is
+ * theme-filtered; raster marks retain their authored color treatment.
  * Project media links (repo / launch video) are "#" placeholders.
  */
 export const entries: Entry[] = [
@@ -15,16 +15,18 @@ export const entries: Entry[] = [
     org: "SpaceX",
     location: "Starbase, TX",
     start: "2026-08",
+    end: "present",
     summary:
-      "Joining the Starship Subassembly Build Engineering team at Starbase - supporting the build of the world's largest launch vehicle.",
+      "Starship Subassembly Build Engineering intern at Starbase, Texas, since August 2026.",
     body: [
-      "Incoming intern on the Starship Subassembly Build Engineering team.",
+      "Working on the Starship Subassembly Build Engineering team in Starbase, Texas. Joined SpaceX in August 2026.",
     ],
-    tags: ["Build Engineering", "Manufacturing", "Starship"],
+    tags: ["Build Engineering", "Starship"],
     specs: [
       { label: "Team", value: "Starship Subassembly" },
-      { label: "Focus", value: "TBD" },
-      { label: "Major Projects", value: "TBD" },
+      { label: "Location", value: "Starbase, TX" },
+      { label: "Dates", value: "August 2026 - Present" },
+      { label: "Status", value: "Current" },
     ],
     // White tint drives the kind badge to white (matching the white SpaceX
     // wordmark); the raster logo itself renders via screen-blend, unaffected.
@@ -45,7 +47,7 @@ export const entries: Entry[] = [
     start: "2026-03",
     end: "2026-05",
     summary:
-      "Thrust Chamber Assembly & Tool Design teams on the Archimedes CH4/LOx engine - process selection, fixture design, and FEA validation",
+      "Archimedes thrust chamber and tool design work spanning process selection, fixture design, manufacturing support, and FEA validation.",
     body: [
       "Worked across the Combustion Devices and Tool Design teams on the Archimedes: selecting manufacturing processes and materials, designing prototypes, CMM and Romer arm verifying tolerances, and validating DED/PBF metal-printed and CNC'd components.",
       "Reworked and developed new manufacturing, assembly, and weld-setup processes for an Inconel/copper-alloy thrust chamber assembly and validated load-bearing tooling in ANSYS FEA and hand-calcs under thermal, and mechanical loads.",
@@ -56,7 +58,6 @@ export const entries: Entry[] = [
       { label: "Teams", value: "Archimedes TCA · Tool Design" },
       { label: "Focus", value: "Nozzle - Fuel Manifold Assembly" },
       { label: "Major Projects", value: "11" },
-      { label: "Energy Drinks Consumed", value: "84" },
     ],
     accent: "#8b7bff",
     display: {
@@ -87,6 +88,28 @@ export const entries: Entry[] = [
           "Executed urgent design-to-install support for thermally warped hardware: part design and revisions, CAD updates, drafting, machining, and shop-floor implementation under tight timelines.",
           "Delivered a complex satellite CG-locator assembly with advanced GD&T drawings for a NASA CSP satellite in three business days, releasing to manufacturing on an accelerated schedule.",
         ],
+      },
+    ],
+    majorTasks: [
+      {
+        title: "Thrust chamber process redesign",
+        detail:
+          "Reworked manufacturing, assembly, and weld-setup processes for an Inconel and copper-alloy thrust chamber assembly, cutting lead time by approximately 67%.",
+      },
+      {
+        title: "Engine and satellite fixtures",
+        detail:
+          "Designed, machined, and 3D-printed production fixtures in NX and Teamcenter that resolved recurring precision issues and became standard hardware.",
+      },
+      {
+        title: "Warped-hardware recovery",
+        detail:
+          "Delivered urgent design-to-install support spanning CAD revisions, drawings, machining, and shop-floor implementation for thermally warped hardware.",
+      },
+      {
+        title: "NASA CSP CG locator",
+        detail:
+          "Released a complex satellite center-of-gravity locator assembly with advanced GD&T drawings to manufacturing in three business days.",
       },
     ],
   },
@@ -121,9 +144,18 @@ export const entries: Entry[] = [
     display: {
       type: "model",
       src: "/models/drone.glb",
+      // The four-rotor diagonal is much wider than the central chassis. Keep
+      // every propeller inside the hologram at both card and detail-page sizes.
+      scale: 1.06,
       rotation: [0.464, 3.927, 0],
     },
-    links: [{ label: "Drone Files", href: "#", kind: "repo" }],
+    links: [
+      {
+        label: "Drone Files",
+        href: "https://github.com/phintruong/SkySense",
+        kind: "repo",
+      },
+    ],
     featured: true,
   },
   {
@@ -155,7 +187,13 @@ export const entries: Entry[] = [
       src: "/models/rocket.glb",
       rotation: [0.12, 0.4, -0.79],
     },
-    links: [{ label: "Launch Video", href: "#", kind: "video" }],
+    links: [
+      {
+        label: "Launch Video",
+        href: "https://youtube.com/shorts/y9UCl1tD5Mc?feature=share",
+        kind: "video",
+      },
+    ],
     featured: true,
   },
   {
@@ -166,31 +204,89 @@ export const entries: Entry[] = [
     start: "2023-07",
     end: "2023-08",
     summary:
-      "A detailed 113-part CAD assembly of NASA's Perseverance Mars Rover, modeled in OnShape with realistic articulation and subsystem interfaces - recognized as a top project in UofT's Global Engineering Challenge.",
+      "A detailed 113-part CAD assembly of NASA's Perseverance Mars Rover, modeled in Onshape with realistic articulation and subsystem interfaces and recognized as a top UofT Global Engineering Challenge project.",
     body: [
-      "Designed a detailed 113-part CAD assembly of the NASA Perseverance Mars Rover in OnShape, including the chassis, suspension, wheel assemblies, differential, and sensor mast.",
+      "Designed a detailed 113-part CAD assembly of the NASA Perseverance Mars Rover in Onshape, including the chassis, suspension, wheel assemblies, differential, and sensor mast.",
       "Built multi-level assemblies using mates and constraints to model realistic motion, articulation, and subsystem interfaces across the rover.",
       "Applied mechanical design principles (component clearances, tolerance awareness, and assembly order) to ensure functional integration and manufacturability, and maintained design intent across iterative updates to preserve assembly stability and kinematic behavior.",
       "Recognized as one of the top projects in the University of Toronto Global Engineering Challenge program. This work established the foundation for subsequent advanced CAD in NX Siemens, SOLIDWORKS, and CATIA.",
     ],
-    tags: ["OnShape", "CAD Assemblies", "Kinematics", "Tolerancing", "DFM"],
+    tags: ["Onshape", "CAD Assemblies", "Kinematics", "Tolerancing", "DFM"],
     specs: [
       { label: "Role", value: "Individual Project" },
       { label: "Assembly", value: "113 parts" },
-      { label: "Tool", value: "OnShape" },
+      { label: "Tool", value: "Onshape" },
       { label: "Modeled", value: "Chassis · Suspension · Mast" },
       { label: "Focus", value: "Articulation & Kinematics" },
       { label: "Recognition", value: "UofT GEC Top Project" },
     ],
     accent: "#c2a6ff",
-    // Light-violet accent. Upright: -90deg on X lays the deck flat with wheels
-    // down and mast up, matching the CAD ref.
+    // The export is Z-up. Correct it inside the separate Y-axis turntable rig.
     display: {
       type: "model",
       src: "/models/rover.glb",
-      rotation: [-1.5708, 0, 0],
+      rotation: [-Math.PI / 2, 0, -0.55],
+      scale: 1.1,
+      animation: "rover",
     },
-    links: [{ label: "CAD Files", href: "#", kind: "repo" }],
+    links: [
+      {
+        label: "CAD Model",
+        href: "https://cad.onshape.com/documents/b7ea0ea236558e23d59ced0b/w/d74222c1807925aab786449c/e/a128d8a01c41b1a997a87816",
+        kind: "site",
+      },
+    ],
+    featured: true,
+  },
+  {
+    id: "walking-robot",
+    kind: "project",
+    title: "Walking Robot",
+    start: "2026-08",
+    summary:
+      "A motorized walking robot built on a 6-bar Klann linkage: one drive shaft turns four legs, with 3D printed links on PTFE joints and a MATLAB script for the motion analysis.",
+    body: [
+      "A motorized walker built around the 6-bar Klann linkage, a planar mechanism that converts the rotation of a single crank into a stepping foot path: a flat stride along the ground, then a lifted return. One drive shaft runs all four legs, with the two sides cranked half a turn apart so the robot always has feet planted.",
+      "The motion analysis was scripted in MATLAB, solving the linkage through full crank cycles to trace each joint and the foot path before anything was built.",
+      "The links and frame were 3D printed and run on PTFE joints. The hologram above is the CAD assembly itself, and its legs are driven the same way as the real robot: only the main shaft turns, and every link follows from the linkage geometry.",
+    ],
+    tags: ["Klann Linkage", "Mechanism Design", "MATLAB", "3D Printing", "Robotics"],
+    specs: [
+      { label: "Mechanism", value: "6-bar Klann linkage" },
+      { label: "Legs", value: "4 · single drive shaft" },
+      { label: "Drive", value: "Motorized" },
+      { label: "Joints", value: "PTFE" },
+      { label: "Fabrication", value: "3D printed" },
+      { label: "Analysis", value: "MATLAB motion script" },
+    ],
+    accent: "#f2c66d",
+    display: {
+      type: "model",
+      src: "/models/walking-robot.glb",
+      scale: 1.15,
+      animation: "walker",
+    },
+    clips: [
+      {
+        src: "/videos/walking-robot-klann-loop.mp4",
+        poster: "/videos/walking-robot-klann-loop.jpg",
+        label: "Motion Analysis",
+        title: "MATLAB motion analysis of the Klann linkage through one crank cycle",
+        caption:
+          "MATLAB motion analysis: one full crank revolution, tracing the foot path and each joint.",
+        aspect: "600 / 524",
+        mode: "loop",
+      },
+      {
+        src: "/videos/walking-robot-walk.mp4",
+        poster: "/videos/walking-robot-walk.jpg",
+        label: "Walk Test",
+        title: "Walking robot test run",
+        caption: "The finished robot walking under its own power.",
+        aspect: "16 / 9",
+        mode: "player",
+      },
+    ],
     featured: true,
   },
   {
@@ -206,6 +302,28 @@ export const entries: Entry[] = [
     body: [
       "On the Computer Tech team, applied CAPA and RCCA methods to contain and resolve hardware and software system failures, and configured integrated systems to meet performance and reliability requirements.",
       "Restored systems initially flagged as non-repairable with cost-conscious technical solutions, and translated system behavior and constraints into actionable solutions for non-technical stakeholders.",
+    ],
+    majorTasks: [
+      {
+        title: "Failure containment and root cause",
+        detail:
+          "Applied CAPA and RCCA methods to contain and resolve hardware and software failures.",
+      },
+      {
+        title: "System recovery",
+        detail:
+          "Restored systems previously classified as non-repairable with cost-conscious technical fixes.",
+      },
+      {
+        title: "Reliability configuration",
+        detail:
+          "Configured and optimized integrated systems to meet performance and reliability requirements.",
+      },
+      {
+        title: "Technical translation",
+        detail:
+          "Converted system behavior and constraints into actionable guidance for non-technical stakeholders.",
+      },
     ],
     tags: ["CAPA", "RCCA", "Systems", "Troubleshooting"],
     specs: [
@@ -245,3 +363,5 @@ export const entries: Entry[] = [
     display: { type: "emblem", label: "TMU" },
   },
 ];
+
+assertEntryLinkIntegrity(entries);

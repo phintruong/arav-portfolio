@@ -25,18 +25,10 @@ export function DisplayBay({
   const displayAccent = display.type === "logo" && display.tint ? display.tint : accent;
 
   if (is3D) {
-    // Unboxed hologram: the projection oversizes past its reserved footprint so
-    // it rises off the top and spills toward the content - it reads as standing
-    // in the page's own space, not trapped in a screen. Its rectangle is
-    // radially dissolved (no border), it blooms accent light onto the panel
-    // behind it, and a contact pool grounds the emitter to the page surface.
-    // Kept in normal flow (not absolute) so the R3F canvas still measures its
-    // size; the overflow is click-through on non-interactive feed cards so it
-    // can lap over text without stealing pointer events (readability preserved).
-    const mask =
-      "radial-gradient(ellipse 78% 90% at 50% 46%, #000 58%, transparent 100%)";
+    // Unboxed hologram, framed inside an explicit safe area. Bounds-based model
+    // fitting in TurntableScene keeps every rotating extremity in this bay.
     return (
-      <div className="relative">
+      <div className="hologram-bay relative">
         {/* reserved footprint - defines layout + the zoom rect; NOT clipped */}
         <div className={`relative w-full ${heightClass}`}>
           {/* accent bloom cast onto the page behind the projection */}
@@ -44,8 +36,8 @@ export function DisplayBay({
             aria-hidden
             className="pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2"
             style={{
-              width: "150%",
-              height: "160%",
+              width: "100%",
+              height: "100%",
               background: `radial-gradient(ellipse at center, ${displayAccent}22, transparent 60%)`,
               filter: "blur(12px)",
             }}
@@ -60,15 +52,11 @@ export function DisplayBay({
               filter: "blur(7px)",
             }}
           />
-          {/* the projection itself, oversized (in flow) so it breaks the frame.
-              No holo-scan scanline layer here: it would tile a visible rectangle
-              across the bay, and the model already reads as a hologram. The
-              radial mask dissolves the model's own edges into the page. */}
+          {/* The inset remains stable from 320px through large desktop widths. */}
           <div
-            className={`relative h-[130%] w-[112%] -ml-[6%] -translate-y-[9%] ${
+            className={`absolute -inset-x-3 -inset-y-[5%] xl:-inset-x-[8%] ${
               interactive ? "" : "pointer-events-none"
             }`}
-            style={{ WebkitMaskImage: mask, maskImage: mask }}
           >
             <Turntable
               display={display}
@@ -79,7 +67,7 @@ export function DisplayBay({
           </div>
         </div>
         {label && (
-          <span className="pointer-events-none absolute left-1 top-1 z-10 font-mono text-[9px] uppercase tracking-[0.25em] text-faint">
+          <span className="meta-label pointer-events-none absolute left-2 top-2 z-10 rounded bg-bg/75 px-2 py-1 text-faint">
             {label}
           </span>
         )}
@@ -109,7 +97,7 @@ export function DisplayBay({
           }
         />
         {label && (
-          <span className="pointer-events-none absolute left-3 top-3 z-10 font-mono text-[9px] uppercase tracking-[0.25em] text-faint">
+          <span className="meta-label pointer-events-none absolute left-3 top-3 z-10 rounded bg-bg/75 px-2 py-1 text-faint">
             {label}
           </span>
         )}

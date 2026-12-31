@@ -17,6 +17,7 @@ export function FeedSection({
   blurb,
   primary = false,
   hideHeader = false,
+  showTimeline = false,
 }: {
   entries: Entry[];
   eyebrow?: string;
@@ -26,6 +27,8 @@ export function FeedSection({
   primary?: boolean;
   /** Skip the built-in header when a PageHero already provides the title. */
   hideHeader?: boolean;
+  /** Mount the fixed rail and reserve its gutter. */
+  showTimeline?: boolean;
 }) {
   const Heading = primary ? "h1" : "h2";
   const nodes: RailNode[] = entries.map((e) => ({
@@ -37,25 +40,27 @@ export function FeedSection({
 
   return (
     <>
-      <TimelineRail nodes={nodes} />
+      {showTimeline && <TimelineRail nodes={nodes} />}
 
       <section
         id="log"
-        className="mx-auto max-w-6xl scroll-mt-24 px-5 py-20 sm:px-8 lg:pl-28 xl:pl-36"
+        className={`mx-auto max-w-6xl scroll-mt-24 px-5 py-16 pb-24 sm:px-8 ${
+          showTimeline ? "lg:pl-28 xl:pl-36" : ""
+        }`}
       >
         {!hideHeader && (
           <Reveal>
             <header className="mb-16 border-b border-line pb-8">
             <div className="flex items-end justify-between gap-4">
               <div>
-                <p className="font-mono text-[11px] uppercase tracking-[0.35em] text-accent">
+                <p className="meta-label text-accent">
                   ◦ {eyebrow}
                 </p>
                 <Heading className="mt-4 font-display text-4xl font-bold uppercase tracking-tight sm:text-5xl">
                   {title}
                 </Heading>
               </div>
-              <p className="hidden whitespace-nowrap font-mono text-[11px] uppercase tracking-[0.25em] text-faint sm:block">
+              <p className="meta-label hidden whitespace-nowrap text-faint sm:block">
                 {String(entries.length).padStart(2, "0")} Records
               </p>
             </div>
@@ -69,7 +74,7 @@ export function FeedSection({
             No records yet.
           </p>
         ) : (
-          <div className="space-y-32 lg:space-y-44">
+          <div className="space-y-28 lg:space-y-36">
             {entries.map((entry, i) => (
               <Reveal key={entry.id}>
                 <Chassis bay={`Bay-${String(i + 1).padStart(2, "0")}`}>

@@ -11,6 +11,11 @@ import {
   type MotionValue,
 } from "framer-motion";
 import { useHeroHandoff } from "@/lib/useHeroHandoff";
+import {
+  resolveScrollMechanismGeometry,
+  SCROLL_MECHANISM_VIEWBOX,
+} from "@/lib/scrollMechanismGeometry";
+import { usePageVisibility } from "@/lib/usePageVisibility";
 
 /**
  * Scroll-driven rack-and-pinion assembly down the right gutter (per Arav's
@@ -48,26 +53,30 @@ const STEEL_DIM = "#5c6a83";
 const ACCENT = "#4cc2ff";
 const MOUNT = "#0a0f16";
 const MOUNT_EDGE = "#2f3d52";
+const GEOMETRY = resolveScrollMechanismGeometry();
 
 // ── unified SVG geometry (user units) ──────────────────────────────
-const AW = 168; // assembly width (fits inside the 2xl gutter without clipping)
-const AH = 700; // assembly height (vertically centred in the viewport)
+const AW = SCROLL_MECHANISM_VIEWBOX.width;
+const AH = SCROLL_MECHANISM_VIEWBOX.height;
 
-const RACK_BAR_X = -8; // rack bar left edge
-const RACK_BAR_W = 12; // rack bar width
-const RACK_TOOTH_D = 9; // how far rack teeth protrude toward the pinions
-const TEETH = 11; // tooth count (sets the rack pitch via 2πR/TEETH)
-const R = 34; // pinion pitch radius  ->  rack pitch = 2πR/TEETH
-const RACK_PITCH = (2 * Math.PI * R) / TEETH; // keep rack + pinion in step
-const RACK_TOOTH_H = RACK_PITCH * 0.62;
-const TOOTH = 8; // pinion tooth depth (long teeth read clearly at small size)
-const PINION_CLEARANCE = R + TOOTH;
+const RACK_BAR_X = GEOMETRY.rack.barX;
+const RACK_BAR_W = GEOMETRY.rack.barWidth;
+const RACK_TOOTH_D = GEOMETRY.rack.toothDepth;
+const TEETH = GEOMETRY.pinion.teeth;
+const R = GEOMETRY.pinion.radius;
+const RACK_PITCH = GEOMETRY.rack.pitch;
+const RACK_TOOTH_H = GEOMETRY.rack.toothHeight;
+const TOOTH = GEOMETRY.pinion.toothDepth;
 
-const PINION_X = RACK_BAR_X + RACK_BAR_W + RACK_TOOTH_D + R + 1; // wheel centre x (depth of mesh into the rack)
-const PINION_TOP_Y = PINION_CLEARANCE; // spaced further apart vertically per the sketch
-const PINION_BOT_Y = AH - PINION_CLEARANCE;
+const PINION_X =
+  RACK_BAR_X + RACK_BAR_W + RACK_TOOTH_D + R + GEOMETRY.pinion.meshOffset;
+const PINION_TOP_Y = GEOMETRY.pinion.topY;
+const PINION_BOT_Y = GEOMETRY.pinion.bottomY;
 const RACK_TOOTH_Y_OFFSET =
-  PINION_TOP_Y - Math.round(PINION_TOP_Y / RACK_PITCH) * RACK_PITCH - RACK_TOOTH_H / 2;
+  PINION_TOP_Y -
+  Math.round(PINION_TOP_Y / RACK_PITCH) * RACK_PITCH -
+  RACK_TOOTH_H / 2 +
+  GEOMETRY.rack.phase;
 const PINION_BOT_PHASE = (PINION_BOT_Y - PINION_TOP_Y) / R;
 const PINION_BOT_PHASE_DEG = PINION_BOT_PHASE * (180 / Math.PI);
 
@@ -95,22 +104,32 @@ const turboPoint = (dx: number, dy: number) => ({
 });
 
 export function ScrollMechanism() {
-  const [enabled, setEnabled] = useState(false);
+  const [layout, setLayout] = useState({ enabled: false, scale: 1 });
 
   useEffect(() => {
     const media = window.matchMedia("(min-width: 1536px)");
-    const update = () => setEnabled(media.matches);
+    const update = () => {
+      const gutterWidth = Math.max(0, (window.innerWidth - 1184) / 2);
+      const availableHeight = Math.max(1, window.innerHeight - 32);
+      const scale = Math.min(1, gutterWidth / AW, availableHeight / AH);
+      setLayout({ enabled: media.matches, scale });
+    };
     update();
     media.addEventListener("change", update);
-    return () => media.removeEventListener("change", update);
+    window.addEventListener("resize", update);
+    return () => {
+      media.removeEventListener("change", update);
+      window.removeEventListener("resize", update);
+    };
   }, []);
 
-  if (!enabled) return null;
-  return <ScrollMechanismAssembly />;
+  if (!layout.enabled) return null;
+  return <ScrollMechanismAssembly scale={layout.scale} />;
 }
 
-function ScrollMechanismAssembly() {
+function ScrollMechanismAssembly({ scale }: { scale: number }) {
   const reduce = useReducedMotion();
+  const pageVisible = usePageVisibility();
   const { scrollY } = useScroll();
   const { gated, seat, entryY } = useHeroHandoff();
 
@@ -125,11 +144,27 @@ function ScrollMechanismAssembly() {
 
   // Rack scrolls 1:1. We only need the repeating tooth phase for the visible
   // strip, while the pinion angle still derives from the full travel.
-  const rackPhase = useTransform(travel, (v) => -(((v % RACK_PITCH) + RACK_PITCH) % RACK_PITCH));
-  const gearDeg = useTransform(travel, (v) => (v / R) * (180 / Math.PI));
+  const rackPhase = useTransform(travel, (v) => {
+    const scaledTravel = v / scale;
+    return -(((scaledTravel % RACK_PITCH) + RACK_PITCH) % RACK_PITCH);
+  });
+  const gearDeg = useTransform(
+    travel,
+    (v) => (v / (R * scale)) * (180 / Math.PI) + GEOMETRY.pinion.phaseDeg,
+  );
   const gearDegBot = useTransform(gearDeg, (g) => g + PINION_BOT_PHASE_DEG);
-  const aTop = useTransform(travel, (v) => v / R - rad(THETA_TOP));
-  const aBot = useTransform(travel, (v) => v / R + PINION_BOT_PHASE - rad(THETA_BOT));
+  const aTop = useTransform(
+    travel,
+    (v) => v / (R * scale) + rad(GEOMETRY.pinion.phaseDeg) - rad(THETA_TOP),
+  );
+  const aBot = useTransform(
+    travel,
+    (v) =>
+      v / (R * scale) +
+      rad(GEOMETRY.pinion.phaseDeg) +
+      PINION_BOT_PHASE -
+      rad(THETA_BOT),
+  );
 
   // Pump impeller + propellant: idle creep plus a scroll-proportional burst,
   // accumulated per frame so it never reverses and never fully stops (unless
@@ -156,12 +191,12 @@ function ScrollMechanismAssembly() {
   }, []);
 
   const bottomRackY = useTransform(scrollY, (v) => {
-    if (!pageHeight || !viewportHeight) return viewportHeight + 96;
-    return pageHeight - v - 48;
+    if (!pageHeight || !viewportHeight) return (viewportHeight + 96) / scale;
+    return (pageHeight - v - 48) / scale;
   });
 
   useAnimationFrame((_, delta) => {
-    if (reduce) return;
+    if (reduce || !pageVisible) return;
     const sy = scrollY.get();
     const dScroll = Math.abs(sy - lastScroll.current);
     lastScroll.current = sy;
@@ -179,16 +214,16 @@ function ScrollMechanismAssembly() {
     >
       <div
         className="absolute right-0 top-0 h-full"
-        style={{ width: AW }}
+        style={{ width: AW * scale }}
       >
         {/* home handoff wrapper - mounted below the hero, then scrolled into view */}
         <motion.div className="absolute inset-0" style={{ y: entryY }}>
           {/* fixed structure behind the rack and moving gear train */}
           <svg
             className="absolute left-0 -translate-y-1/2 overflow-visible"
-            style={{ top: `calc(50% + 16px)` }}
-            width={AW}
-            height={AH}
+            style={{ top: `calc(50% + ${16 * scale}px)` }}
+            width={AW * scale}
+            height={AH * scale}
             viewBox={`0 0 ${AW} ${AH}`}
             fill="none"
             overflow="visible"
@@ -197,14 +232,14 @@ function ScrollMechanismAssembly() {
           </svg>
 
           {/* toothed rack - static guide rail; the teeth scroll 1:1 with the page */}
-          <Rack phase={rackPhase} bottomClampY={bottomRackY} />
+          <Rack phase={rackPhase} bottomClampY={bottomRackY} scale={scale} />
 
           {/* the gear + piston + turbopump assembly, vertically centred */}
           <svg
             className="absolute left-0 -translate-y-1/2 overflow-visible"
-            style={{ top: `calc(50% + 16px)` }}
-            width={AW}
-            height={AH}
+            style={{ top: `calc(50% + ${16 * scale}px)` }}
+            width={AW * scale}
+            height={AH * scale}
             viewBox={`0 0 ${AW} ${AH}`}
             fill="none"
             overflow="visible"
@@ -227,90 +262,107 @@ function ScrollMechanismAssembly() {
 function Rack({
   phase,
   bottomClampY,
+  scale,
 }: {
   phase: MotionValue<number>;
   bottomClampY: MotionValue<number>;
+  scale: number;
 }) {
   const rackTeeth = Array.from({ length: 90 });
   const toothHeight = RACK_TOOTH_H;
   const toothWidth = RACK_TOOTH_D + 2;
+  const rootInsetY = GEOMETRY.rack.rootInsetY;
+  const shoulderX = GEOMETRY.rack.shoulderX;
+  const tipInsetY = GEOMETRY.rack.tipInsetY;
 
   return (
     <div
-      className="absolute rounded-[3px] border border-[#03050a]"
+      className="absolute left-0 top-0"
       style={{
-        left: RACK_BAR_X,
-        width: RACK_BAR_W,
-        top: 0,
-        height: "100%",
-        backgroundImage:
-          "linear-gradient(90deg, #05080d 0%, #111827 32%, #192235 58%, #080d14 100%)",
-        boxShadow:
-          "inset 1px 0 0 rgba(142,160,189,0.20), inset -1px 0 0 rgba(0,0,0,0.82), 4px 0 18px rgba(0,0,0,0.32)",
+        width: AW,
+        height: `${100 / scale}%`,
+        transform: `scale(${scale})`,
+        transformOrigin: "left top",
       }}
     >
       <div
-        className="absolute inset-y-0 left-[3px] w-px bg-[#33435b]/70"
-        style={{ boxShadow: "5px 0 0 rgba(4,7,12,0.66), 7px 0 0 rgba(142,160,189,0.08)" }}
-      />
-      <div className="absolute inset-y-0 left-[6px] w-px bg-black/45" />
-      <svg
-        className="absolute inset-y-0 overflow-hidden"
-        width={RACK_TOOTH_D + 7}
-        height="100%"
-        style={{ left: RACK_BAR_W - 1 }}
-      >
-        <motion.g style={{ y: phase }}>
-          {rackTeeth.map((_, i) => {
-            const y = RACK_TOOTH_Y_OFFSET + i * RACK_PITCH - RACK_PITCH;
-            return (
-              <g key={i}>
-                <path
-                  d={`M 0 ${y + 2.4} L 3.6 ${y + 0.4} L ${toothWidth} ${y + 2.9} L ${toothWidth} ${
-                    y + toothHeight - 2.9
-                  } L 3.6 ${y + toothHeight - 0.4} L 0 ${y + toothHeight - 2.4} Z`}
-                  fill="#5f708a"
-                  stroke="#1a2433"
-                  strokeWidth="0.7"
-                  vectorEffect="non-scaling-stroke"
-                />
-                <path
-                  d={`M 2.8 ${y + 2.1} L ${toothWidth - 1.5} ${y + 3.4} L ${
-                    toothWidth - 1.5
-                  } ${y + toothHeight / 2}`}
-                  stroke="#9aabc7"
-                  strokeWidth="0.65"
-                  strokeLinecap="round"
-                  opacity="0.5"
-                  vectorEffect="non-scaling-stroke"
-                />
-                <path
-                  d={`M 0.8 ${y + toothHeight - 2.4} L ${toothWidth - 1.2} ${
-                    y + toothHeight - 4
-                  }`}
-                  stroke="#2d3a4f"
-                  strokeWidth="0.8"
-                  strokeLinecap="round"
-                  opacity="0.75"
-                  vectorEffect="non-scaling-stroke"
-                />
-              </g>
-            );
-          })}
-        </motion.g>
-      </svg>
-      <motion.div
-        className="absolute inset-y-0"
+        className="absolute rounded-[3px] border border-[#03050a]"
         style={{
-          left: RACK_BAR_W - 1,
-          width: 1,
-          y: phase,
-          backgroundImage: `repeating-linear-gradient(180deg, rgba(154,171,199,0.54) 0 1px, transparent 1px ${RACK_PITCH}px)`,
-          boxShadow: "1px 0 0 rgba(0,0,0,0.65)",
+          left: RACK_BAR_X,
+          width: RACK_BAR_W,
+          top: 0,
+          height: "100%",
+          backgroundImage:
+            "linear-gradient(90deg, #05080d 0%, #111827 32%, #192235 58%, #080d14 100%)",
+          boxShadow:
+            "inset 1px 0 0 rgba(142,160,189,0.20), inset -1px 0 0 rgba(0,0,0,0.82), 4px 0 18px rgba(0,0,0,0.32)",
         }}
-      />
-      <RackEndClamp position="top" />
-      <RackEndClamp position="bottom" y={bottomClampY} />
+      >
+        <div
+          className="absolute inset-y-0 left-[3px] w-px bg-[#33435b]/70"
+          style={{ boxShadow: "5px 0 0 rgba(4,7,12,0.66), 7px 0 0 rgba(142,160,189,0.08)" }}
+        />
+        <div className="absolute inset-y-0 left-[6px] w-px bg-black/45" />
+        <svg
+          className="absolute inset-y-0 overflow-hidden"
+          width={RACK_TOOTH_D + 7}
+          height="100%"
+          style={{ left: RACK_BAR_W - 1 }}
+        >
+          <motion.g style={{ y: phase }}>
+            {rackTeeth.map((_, i) => {
+              const y = RACK_TOOTH_Y_OFFSET + i * RACK_PITCH - RACK_PITCH;
+              return (
+                <g key={i}>
+                  <path
+                    d={`M 0 ${y + rootInsetY} L ${shoulderX} ${y + 0.4} L ${toothWidth} ${
+                      y + tipInsetY
+                    } L ${toothWidth} ${y + toothHeight - tipInsetY} L ${shoulderX} ${
+                      y + toothHeight - 0.4
+                    } L 0 ${y + toothHeight - rootInsetY} Z`}
+                    fill="#5f708a"
+                    stroke="#1a2433"
+                    strokeWidth="0.7"
+                    vectorEffect="non-scaling-stroke"
+                  />
+                  <path
+                    d={`M 2.8 ${y + 2.1} L ${toothWidth - 1.5} ${y + 3.4} L ${
+                      toothWidth - 1.5
+                    } ${y + toothHeight / 2}`}
+                    stroke="#9aabc7"
+                    strokeWidth="0.65"
+                    strokeLinecap="round"
+                    opacity="0.5"
+                    vectorEffect="non-scaling-stroke"
+                  />
+                  <path
+                    d={`M 0.8 ${y + toothHeight - rootInsetY} L ${toothWidth - 1.2} ${
+                      y + toothHeight - tipInsetY - 1.1
+                    }`}
+                    stroke="#2d3a4f"
+                    strokeWidth="0.8"
+                    strokeLinecap="round"
+                    opacity="0.75"
+                    vectorEffect="non-scaling-stroke"
+                  />
+                </g>
+              );
+            })}
+          </motion.g>
+        </svg>
+        <motion.div
+          className="absolute inset-y-0"
+          style={{
+            left: RACK_BAR_W - 1,
+            width: 1,
+            y: phase,
+            backgroundImage: `repeating-linear-gradient(180deg, rgba(154,171,199,0.54) 0 1px, transparent 1px ${RACK_PITCH}px)`,
+            boxShadow: "1px 0 0 rgba(0,0,0,0.65)",
+          }}
+        />
+        <RackEndClamp position="top" />
+        <RackEndClamp position="bottom" y={bottomClampY} />
+      </div>
     </div>
   );
 }
@@ -658,9 +710,9 @@ function PinionGear() {
   const spokes = [0, 60, 120];
   const bolts = Array.from({ length: 6 });
   const outer = R + TOOTH;
-  const root = R - 4.5;
-  const tipHalf = 3.4;
-  const rootHalf = 6.2;
+  const root = R - GEOMETRY.pinion.rootInset;
+  const tipHalf = GEOMETRY.pinion.tipHalfWidth;
+  const rootHalf = GEOMETRY.pinion.rootHalfWidth;
 
   return (
     <g>

@@ -5,18 +5,26 @@
    theme vars, so utilities like `text-accent`, `bg-surface`,
    `border-line`, `font-mono` are generated automatically.
 */
+/* Short desktop viewports: laptops at 125-150% display scaling land around
+   1280x620, where full-size hero type pushes content under the fold. */
+@custom-variant short {
+  @media (min-width: 1024px) and (max-height: 760px) {
+    @slot;
+  }
+}
+
 @theme {
-  --color-bg: #050507;
-  --color-fg: #f4f7fa;
-  --color-surface: #11151c;
-  --color-panel: #171d27;
-  --color-steel: #1c2330;
-  --color-steel-edge: #3a4a60;
-  --color-carbide: #0d1116;
-  --color-carbide-deep: #070a0e;
-  --color-carbide-edge: #2a3550;
-  --color-muted: #97a1b3;
-  --color-faint: #56627a;
+  --color-bg: oklch(0.13 0.012 270);
+  --color-fg: oklch(0.97 0.008 250);
+  --color-surface: oklch(0.2 0.018 260);
+  --color-panel: oklch(0.24 0.024 260);
+  --color-steel: oklch(0.25 0.026 260);
+  --color-steel-edge: oklch(0.43 0.045 260);
+  --color-carbide: oklch(0.18 0.018 260);
+  --color-carbide-deep: oklch(0.145 0.014 260);
+  --color-carbide-edge: oklch(0.34 0.045 265);
+  --color-muted: oklch(0.76 0.025 260);
+  --color-faint: oklch(0.69 0.035 260);
   --color-line: rgba(150, 175, 205, 0.1);
   --color-accent: #4cc2ff;
   --color-accent-soft: rgba(76, 194, 255, 0.14);
@@ -29,6 +37,10 @@
 
 :root {
   color-scheme: dark;
+  --control-size: 2.75rem;
+  --motion-fast: 180ms;
+  --motion-medium: 360ms;
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 html,
@@ -52,6 +64,10 @@ html {
   scroll-behavior: smooth;
 }
 
+body {
+  overflow-x: clip;
+}
+
 :focus-visible {
   outline: 2px solid var(--color-accent);
   outline-offset: 3px;
@@ -61,6 +77,84 @@ html {
 a,
 button {
   -webkit-tap-highlight-color: transparent;
+}
+
+.skip-link {
+  position: fixed;
+  left: 1rem;
+  top: 0.75rem;
+  z-index: 200;
+  min-height: var(--control-size);
+  display: inline-flex;
+  align-items: center;
+  padding: 0 1rem;
+  border: 1px solid var(--color-accent);
+  border-radius: 0.25rem;
+  background: var(--color-carbide-deep);
+  color: var(--color-fg);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  transform: translateY(-150%);
+  transition: transform var(--motion-fast) var(--ease-out-expo);
+}
+
+.skip-link:focus-visible {
+  transform: translateY(0);
+}
+
+.control-target {
+  min-width: var(--control-size);
+  min-height: var(--control-size);
+}
+
+.control-surface {
+  transition-duration: var(--motion-fast);
+  transition-timing-function: var(--ease-out-expo);
+}
+
+/* Every projection layer fades before the rectangular edge of its surface. */
+.holo-transition-field {
+  -webkit-mask-image: radial-gradient(ellipse closest-side, black 30%, transparent 100%);
+  mask-image: radial-gradient(ellipse closest-side, black 30%, transparent 100%);
+}
+
+.hologram-bay canvas {
+  -webkit-mask-image: radial-gradient(ellipse closest-side at 50% 48%, black 68%, transparent 100%);
+  mask-image: radial-gradient(ellipse closest-side at 50% 48%, black 68%, transparent 100%);
+}
+
+[data-entry] > .grid > *,
+[data-hero] > * {
+  min-width: 0;
+}
+
+@media (max-width: 639px) {
+  .meta-label { letter-spacing: 0.1em; }
+}
+
+.meta-label {
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  line-height: 1.35;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.external-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: var(--color-accent);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+}
+
+@media (min-width: 640px) {
+  .meta-label {
+    font-size: 0.75rem;
+  }
 }
 
 /* Thin, on-theme scrollbar */

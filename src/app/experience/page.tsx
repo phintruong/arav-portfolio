@@ -17,14 +17,14 @@ export default function ExperiencePage() {
         variant="experience"
         eyebrow="Filter - Experience"
         title="Experience"
-        blurb="Internships at SpaceX, Rocket Lab, and beyond - where the engineering met real hardware and tight timelines."
+        blurb="Engineering experience at SpaceX, Rocket Lab, and F12.net, from manufacturing and tooling to hardware reliability."
         stats={[
           { label: "Roles", value: String(experience.length).padStart(2, "0") },
           { label: "Experience", value: formatDuration() },
           { label: "Field", value: "Propulsion · Structures · Manufacturing" },
         ]}
       />
-      <FeedSection hideHeader entries={experience} />
+      <FeedSection hideHeader showTimeline entries={experience} />
     </>
   );
 }

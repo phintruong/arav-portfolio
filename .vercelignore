@@ -1,0 +1,4 @@
+# Local-only rack/pinion tuning utility. Keep it out of direct CLI deployments.
+src/app/mechanism-cms/
+src/components/MechanismCms.tsx
+src/lib/mechanismGeometry.ts

@@ -13,12 +13,13 @@ function toTime(d?: string): number {
   return new Date(y, m - 1, day).getTime();
 }
 
-/** All entries, newest first by start date (future-dated work ranks top). */
+/** All entries, most recently active first: ongoing work ("present") leads,
+ *  then by when the work ended, with the start date breaking ties. */
 export function getAllEntries(): Entry[] {
   return [...entries].sort((a, b) => {
-    const byStart = toTime(b.start) - toTime(a.start);
-    if (byStart !== 0) return byStart;
-    return toTime(b.end ?? b.start) - toTime(a.end ?? a.start);
+    const byEnd = toTime(b.end ?? b.start) - toTime(a.end ?? a.start);
+    if (byEnd !== 0) return byEnd;
+    return toTime(b.start) - toTime(a.start);
   });
 }
 

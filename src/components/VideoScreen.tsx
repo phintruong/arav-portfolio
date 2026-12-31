@@ -4,13 +4,13 @@ import { useState } from "react";
 import { Play } from "lucide-react";
 
 /**
- * Holographic "transmission" screen - a click-to-play YouTube facade framed in
+ * Holographic video screen with a click-to-play YouTube facade framed in
  * the steel housing. Loads the iframe only on click for performance.
  */
 export function VideoScreen({
   youtubeId,
   title,
-  label = "Transmission",
+  label = "Video",
 }: {
   youtubeId: string;
   title: string;
@@ -26,10 +26,10 @@ export function VideoScreen({
       <span className="rivet absolute right-2.5 bottom-2.5 z-20" />
 
       <figcaption className="flex items-center justify-between px-2 pb-2 pt-0.5">
-        <span className="font-mono text-[9px] uppercase tracking-[0.3em] text-faint">
+        <span className="meta-label text-faint">
           ◦ {label}
         </span>
-        <span className="flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.25em] text-accent">
+        <span className="meta-label flex items-center gap-1.5 text-accent">
           <span className="inline-block h-1.5 w-1.5 rounded-full bg-accent motion-safe:animate-pulse" />
           Live Feed
         </span>
@@ -72,7 +72,7 @@ export function VideoScreen({
             <span className="absolute left-1/2 top-1/2 grid h-16 w-16 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full border border-accent/60 bg-bg/50 backdrop-blur-sm transition-transform duration-300 group-hover:scale-110">
               <Play size={22} className="translate-x-0.5 text-accent" fill="currentColor" />
             </span>
-            <span className="absolute inset-x-4 bottom-3 text-left font-mono text-[11px] uppercase tracking-[0.12em] text-fg/90">
+            <span className="meta-label absolute inset-x-4 bottom-3 text-left text-fg/90">
               {title}
             </span>
           </button>

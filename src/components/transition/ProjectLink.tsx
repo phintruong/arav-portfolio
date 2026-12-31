@@ -40,7 +40,16 @@ export function ProjectLink({
           return;
         }
         e.preventDefault();
-        const r = e.currentTarget.getBoundingClientRect();
+        // Both the text action and the visual launch from the same display bay.
+        const source = e.currentTarget.closest("[data-entry]")
+          ?.querySelector<HTMLElement>("[data-card-display]") ?? e.currentTarget;
+        let r = source.getBoundingClientRect();
+        // On a stacked layout the text action can sit above an offscreen model.
+        // Bring the same source bay into view before capturing the transition.
+        if (r.top > window.innerHeight - 80 || r.bottom < 80) {
+          source.scrollIntoView({ block: "center", behavior: "instant" });
+          r = source.getBoundingClientRect();
+        }
         startZoom({
           mode: "in",
           href,

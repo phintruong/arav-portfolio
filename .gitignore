@@ -31,5 +31,13 @@ next-env.d.ts
 # vercel
 .vercel
 
+# local-only rack/pinion tuning utility (never deploy)
+/src/app/mechanism-cms/
+/src/components/MechanismCms.tsx
+/src/lib/mechanismGeometry.ts
+
 # stray source resume in repo root (served copy lives in /public)
 /Arav Patel - Aerospace Engineering Resume.pdf
+
+# Local browser captures and geometry inspection artifacts
+/.local-checks/

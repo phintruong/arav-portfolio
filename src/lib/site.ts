@@ -32,11 +32,28 @@ export const site = {
   school: "Toronto Metropolitan University",
   schoolShort: "TMU",
   location: "Parsippany, NJ, USA",
-  tagline: "Designing systems that leave the ground.",
+  tagline: "Proving even the sky's NOT the limit.",
+  positioning:
+    "Propulsion, structures, and autonomous systems carried from analysis and CAD through manufacturing and working hardware.",
+  // Career trajectory: where he's been, where he's going, and when.
+  proofPoints: [
+    {
+      label: "Recent",
+      value: "Rocket Lab · Archimedes",
+    },
+    {
+      label: "Current",
+      value: "SpaceX · Starship",
+    },
+    {
+      label: "Since",
+      value: "August 2026",
+    },
+  ],
   intro:
-    "Aerospace engineering student heading to SpaceX in 2026 to build Starship, fresh off a propulsion manufacturing internship at Rocket Lab.",
+    "Aerospace engineering student building Starship at SpaceX, following a propulsion manufacturing internship at Rocket Lab.",
   bio: [
-    "I'm an Aerospace Engineering student, joining SpaceX in August 2026 to work on Starship - straight off a propulsion manufacturing internship at Rocket Lab on the Archimedes engine.",
+    "I'm an Aerospace Engineering student working on Starship at SpaceX since August 2026, following a propulsion manufacturing internship at Rocket Lab on the Archimedes engine.",
     "I work across the whole stack: design, analysis, manufacturing, and investigation. I like turning analysis into hardware that actually flies.",
     "US citizen and ITAR-eligible. Always chasing the next hard problem in propulsion and flight hardware.",
   ],
@@ -49,7 +66,7 @@ export const site = {
     {
       group: "Programming",
       desc: "Languages and environments for analysis, controls, and automating engineering workflows.",
-      items: ["MATLAB", "Maple", "C / C++", "Java", "Python", "HTML", "CSS", "Java Script", "GitHub"],
+      items: ["MATLAB", "Maple", "C / C++", "Java", "Python", "HTML", "CSS", "JavaScript", "GitHub"],
     },
     {
       group: "Technologies",
@@ -95,17 +112,16 @@ export const site = {
       file: "/certs/supervised-ml-stanford.pdf",
     },
     {
-      // File intentionally omitted: the certificate image carries a date of
-      // birth + signature, so it is not published. Add a redacted `file` later.
       name: "Restricted Operator Certificate (Aeronautical)",
       issuer: "Innovation, Science and Economic Development Canada",
       date: "May 2023",
+      file: "/certs/roc-a_certificate.jpeg",
     },
     {
       name: "AWS Cloud Practitioner Essentials",
       issuer: "Amazon Web Services",
       date: "Dec 2022",
-      file: "/certs/aws-cloud-practitioner-essentials.png",
+      file: "/certs/aws_course_completion_certificate.jpeg",
     },
   ] as Certification[],
 } as const;

@@ -1,8 +1,11 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { Pause, Play } from "lucide-react";
+import { useReducedMotion } from "framer-motion";
 import type { DisplayObject } from "@/lib/types";
+import { GraphicsBoundary } from "@/components/GraphicsBoundary";
 
 const TurntableScene = dynamic(() => import("./TurntableScene"), { ssr: false });
 let scenePrewarmStarted = false;
@@ -53,13 +56,13 @@ export function Turntable({
   const ref = useRef<HTMLDivElement>(null);
   const cancelDeferredMount = useRef<(() => void) | null>(null);
   const [inView, setInView] = useState(false);
-  const [reduced, setReduced] = useState(false);
+  const reduced = useReducedMotion();
+  const [paused, setPaused] = useState(false);
+  const [ready, setReady] = useState(false);
+  const sceneReady = useCallback(() => setReady(true), []);
   const is3D = display.type === "placeholder" || display.type === "model";
 
   useEffect(() => {
-    setReduced(
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches,
-    );
     const el = ref.current;
     if (!el) return;
     const io = new IntersectionObserver(
@@ -85,11 +88,13 @@ export function Turntable({
     return scheduleIdle(prewarmTurntable, 2200);
   }, [is3D, reduced]);
 
-  const mountScene = is3D && (eager || inView) && !reduced;
+  const mountScene = is3D && (eager || inView);
 
   return (
     <div
       ref={ref}
+      role={is3D ? (interactive ? "group" : "img") : undefined}
+      aria-label={is3D ? (interactive ? "Interactive 3D engineering model. Drag to rotate." : "3D engineering model preview.") : undefined}
       className={`relative select-none overflow-hidden ${className}`}
     >
       <Pedestal accent={accent} />
@@ -119,24 +124,33 @@ export function Turntable({
 
       {is3D && (
         <>
-          <ShapeGlyph accent={accent} />
+          {(!mountScene || !ready) && <ShapeGlyph accent={accent} />}
           {mountScene && (
-            <TurntableScene
-              shape={display.type === "placeholder" ? display.shape : undefined}
-              src={display.type === "model" ? display.src : undefined}
-              modelScale={display.type === "model" ? display.scale : undefined}
-              modelRotation={display.type === "model" ? display.rotation : undefined}
-              accent={accent}
-              interactive={interactive}
-            />
+            <GraphicsBoundary fallback={null}>
+              <TurntableScene
+                shape={display.type === "placeholder" ? display.shape : undefined}
+                src={display.type === "model" ? display.src : undefined}
+                modelScale={display.type === "model" ? display.scale : undefined}
+                modelRotation={display.type === "model" ? display.rotation : undefined}
+                modelAnimation={display.type === "model" ? display.animation : undefined}
+                motionEnabled={!reduced && !paused}
+                onReady={sceneReady}
+                accent={accent}
+                interactive={interactive}
+              />
+            </GraphicsBoundary>
           )}
         </>
       )}
 
-      {is3D && (
-        <span className="pointer-events-none absolute bottom-3 right-3 z-10 flex items-center gap-1.5 font-mono text-[9px] uppercase tracking-[0.25em] text-faint">
-          <span style={{ color: accent }}>⟲</span> Drag to rotate
-        </span>
+      {is3D && interactive && (
+        <div className="absolute inset-x-4 bottom-4 z-10 flex items-center justify-center gap-3">
+          <span className="pointer-events-none rounded bg-bg/85 px-2 py-2 font-mono text-[10px] uppercase tracking-wider text-muted">Drag to rotate</span>
+            <button type="button" onClick={() => setPaused((value) => !value)} aria-label={paused ? "Play model animation" : "Pause model animation"} aria-pressed={paused} className="control-target inline-flex items-center justify-center gap-2 rounded border border-line bg-bg/90 px-3 text-xs text-muted hover:border-accent/50 hover:text-accent motion-reduce:hidden">
+              {paused ? <Play size={13} aria-hidden="true" /> : <Pause size={13} aria-hidden="true" />}
+              {paused ? "Play" : "Pause"}
+            </button>
+        </div>
       )}
     </div>
   );

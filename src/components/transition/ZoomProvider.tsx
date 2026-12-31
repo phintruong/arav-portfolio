@@ -2,6 +2,7 @@
 
 import {
   createContext,
+  useCallback,
   useContext,
   useEffect,
   useRef,
@@ -41,6 +42,9 @@ interface ZoomState extends ZoomInput {
   target: Rect | null;
 }
 
+/** Fade-up of the real destination display, matched to the overlay's exit. */
+const REVEAL_MS = 400;
+
 const ZoomContext = createContext<(input: ZoomInput) => void>(() => {});
 export const useZoom = () => useContext(ZoomContext);
 
@@ -58,16 +62,64 @@ export function ZoomProvider({ children }: { children: ReactNode }) {
   const reduce = useReducedMotion();
   const [zoom, setZoom] = useState<ZoomState | null>(null);
   const targetPath = useRef<string | null>(null);
+  const active = useRef(false);
+  // The real destination display stays dark while the stand-in travels to it,
+  // then fades up as the stand-in fades out. Otherwise the finished hologram or
+  // logo is already sitting at the landing spot while the overlay is still on
+  // the far side of the screen.
+  const [veil, setVeil] = useState<{ selector: string; phase: "hide" | "reveal" } | null>(null);
+  const veilTimer = useRef<number | null>(null);
+
+  const dismiss = useCallback(() => {
+    setZoom(null);
+    setVeil((v) => (v ? { ...v, phase: "reveal" } : v));
+    if (veilTimer.current !== null) window.clearTimeout(veilTimer.current);
+    veilTimer.current = window.setTimeout(() => setVeil(null), REVEAL_MS + 80);
+  }, []);
+
+  useEffect(
+    () => () => {
+      if (veilTimer.current !== null) window.clearTimeout(veilTimer.current);
+    },
+    [],
+  );
 
   const run = (input: ZoomInput) => {
+    if (active.current) return;
     if (reduce) {
       router.push(input.href);
       return;
     }
     targetPath.current = input.href;
+    active.current = true;
+    if (veilTimer.current !== null) window.clearTimeout(veilTimer.current);
+    setVeil({
+      selector: input.mode === "in" ? "[data-zoom-display]" : `[data-card-display="${input.id}"]`,
+      phase: "hide",
+    });
     setZoom({ ...input, vw: window.innerWidth, vh: window.innerHeight, target: null });
     router.push(input.href);
   };
+
+  // A failed or superseded navigation must never leave an overlay over the site.
+  useEffect(() => {
+    if (!zoom) {
+      active.current = false;
+      return;
+    }
+    const timeout = window.setTimeout(dismiss, 2400);
+    const cancel = dismiss;
+    const resize = () => {
+      if (window.innerWidth !== zoom.vw || window.innerHeight !== zoom.vh) cancel();
+    };
+    window.addEventListener("resize", resize);
+    window.addEventListener("popstate", cancel);
+    return () => {
+      window.clearTimeout(timeout);
+      window.removeEventListener("resize", resize);
+      window.removeEventListener("popstate", cancel);
+    };
+  }, [zoom, dismiss]);
 
   // Once the destination route has mounted, find the real element we are
   // morphing into, scroll it into view (for "out"), and lock onto its rect.
@@ -85,6 +137,7 @@ export function ZoomProvider({ children }: { children: ReactNode }) {
     const same = (a: Rect, b: Rect) =>
       Math.abs(a.top - b.top) < 0.5 &&
       Math.abs(a.left - b.left) < 0.5 &&
+      Math.abs(a.width - b.width) < 0.5 &&
       Math.abs(a.height - b.height) < 0.5;
 
     const measure = () => {
@@ -95,8 +148,8 @@ export function ZoomProvider({ children }: { children: ReactNode }) {
         const html = document.documentElement;
         const prev = html.style.scrollBehavior;
         html.style.scrollBehavior = "auto";
-        if (zoom.mode === "out") {
-          el.scrollIntoView({ block: "center" }); // card may be anywhere in the list
+        if (zoom.mode === "out" || window.innerWidth < 1024) {
+          el.scrollIntoView({ block: "center", behavior: "instant" });
         } else {
           window.scrollTo(0, 0); // detail page is read from the top
         }
@@ -125,13 +178,20 @@ export function ZoomProvider({ children }: { children: ReactNode }) {
   // onto the real display underneath).
   useEffect(() => {
     if (!zoom || !zoom.target) return;
-    const t = setTimeout(() => setZoom(null), 520);
+    const t = setTimeout(dismiss, 520);
     return () => clearTimeout(t);
-  }, [zoom]);
+  }, [zoom, dismiss]);
 
   return (
     <ZoomContext.Provider value={run}>
       {children}
+      {veil && (
+        <style>
+          {veil.phase === "hide"
+            ? `${veil.selector}{opacity:0!important}`
+            : `@keyframes zoom-reveal{from{opacity:0}to{opacity:1}}${veil.selector}{animation:zoom-reveal ${REVEAL_MS}ms ease-out both}`}
+        </style>
+      )}
       <AnimatePresence>{zoom && <ZoomOverlay zoom={zoom} />}</AnimatePresence>
     </ZoomContext.Provider>
   );
@@ -147,6 +207,8 @@ function ZoomOverlay({ zoom }: { zoom: ZoomState }) {
   return (
     <motion.div
       className="pointer-events-none fixed inset-0 z-[100]"
+      data-zoom-overlay
+      aria-hidden="true"
       initial={{ opacity: 1 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
@@ -163,10 +225,11 @@ function ZoomOverlay({ zoom }: { zoom: ZoomState }) {
       {/* the display, morphing onto the real destination element, then blurring
           out so it hands off to the page's live display with no snap */}
       <motion.div
-        className="absolute"
-        initial={{ left: rect.left, top: rect.top, width: rect.width, height: rect.height }}
-        animate={{ left: target.left, top: target.top, width: target.width, height: target.height }}
-        exit={{ opacity: 0, filter: "blur(6px)" }}
+        className="absolute origin-top-left will-change-transform"
+        style={{ left: rect.left, top: rect.top, width: rect.width, height: rect.height }}
+        initial={{ x: 0, y: 0, scaleX: 1, scaleY: 1 }}
+        animate={{ x: target.left - rect.left, y: target.top - rect.top, scaleX: target.width / rect.width, scaleY: target.height / rect.height }}
+        exit={{ opacity: 0 }}
         transition={{ duration: 0.5, ease: [0.6, 0, 0.2, 1] }}
       >
         {is3D ? (
@@ -188,7 +251,7 @@ function ZoomOverlay({ zoom }: { zoom: ZoomState }) {
  */
 function HoloMaterialize({ accent }: { accent: string }) {
   return (
-    <div className="relative h-full w-full">
+    <div className="holo-transition-field relative h-full w-full">
       <div
         className="absolute inset-0"
         style={{ background: `radial-gradient(ellipse at 50% 56%, ${accent}33, transparent 70%)` }}
@@ -211,10 +274,6 @@ function HoloMaterialize({ accent }: { accent: string }) {
       </motion.svg>
       <div
         className="holo-scan absolute inset-0"
-        style={{
-          WebkitMaskImage: "radial-gradient(ellipse 80% 90% at 50% 50%, #000 60%, transparent 100%)",
-          maskImage: "radial-gradient(ellipse 80% 90% at 50% 50%, #000 60%, transparent 100%)",
-        }}
       />
       {/* power-up flash near the end of the grow */}
       <motion.div
@@ -244,10 +303,14 @@ function LogoMorph({ display, accent }: { display: DisplayObject; accent: string
           <div
             role="img"
             aria-label={display.label}
-            className="h-[44%] w-[70%]"
+            className="h-[46%] w-[72%]"
             style={{
               backgroundColor: display.tint,
               filter: `drop-shadow(0 0 22px ${display.tint}80) drop-shadow(0 0 7px ${display.tint}a6)`,
+              transform:
+                display.scale && display.scale !== 1
+                  ? `scale(${display.scale})`
+                  : undefined,
               maskImage: `url(${display.src})`,
               WebkitMaskImage: `url(${display.src})`,
               maskRepeat: "no-repeat",
@@ -263,8 +326,16 @@ function LogoMorph({ display, accent }: { display: DisplayObject; accent: string
           <img
             src={display.src}
             alt={display.label}
-            className={`object-contain ${raster ? "max-h-[74%] max-w-[90%]" : "max-h-[44%] max-w-[70%]"}`}
-            style={raster ? { mixBlendMode: "screen" } : { filter: `brightness(0) invert(1) ${glow}` }}
+            className={`object-contain ${raster ? "max-h-[90%] max-w-full" : "max-h-[46%] max-w-[72%]"}`}
+            style={{
+              transform:
+                display.scale && display.scale !== 1
+                  ? `scale(${display.scale})`
+                  : undefined,
+              ...(raster
+                ? { mixBlendMode: "screen" }
+                : { filter: `brightness(0) invert(1) ${glow}` }),
+            }}
           />
         ) : display.type === "image" ? (
           // eslint-disable-next-line @next/next/no-img-element

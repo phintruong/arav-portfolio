@@ -30,7 +30,7 @@ const plexMono = IBM_Plex_Mono({
 export const metadata: Metadata = {
   title: "Arav Patel - Aerospace Engineer",
   description:
-    "Portfolio of Arav Patel - aerospace engineering @ Toronto Metropolitan University. Projects, experience, and competitions.",
+    "Arav Patel's aerospace engineering portfolio: propulsion, structures, autonomous systems, and design-to-hardware execution.",
   metadataBase: new URL("https://arav-portfolio-smoky.vercel.app"),
   keywords: [
     "Arav Patel",
@@ -46,7 +46,7 @@ export const metadata: Metadata = {
   openGraph: {
     title: "Arav Patel - Aerospace Engineer",
     description:
-      "Spacecraft systems, propulsion, and competitions - an aerospace engineering portfolio.",
+      "Propulsion, structures, and autonomous systems carried from analysis and CAD through manufacturing and working hardware.",
     type: "website",
     siteName: "Arav Patel",
     url: "https://arav-portfolio-smoky.vercel.app",
@@ -55,7 +55,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: "Arav Patel - Aerospace Engineer",
     description:
-      "Spacecraft systems, propulsion, and competitions - an aerospace engineering portfolio.",
+      "Propulsion, structures, and autonomous systems carried from analysis and CAD through manufacturing and working hardware.",
   },
 };
 
@@ -68,13 +68,18 @@ export default function RootLayout({
       className={`${spaceGrotesk.variable} ${inter.variable} ${plexMono.variable}`}
     >
       <body className="min-h-screen bg-bg text-fg antialiased">
+        <a className="skip-link" href="#main-content">
+          Skip to content
+        </a>
         <Decals />
         <ScrollMechanism />
         <HeroHandoffActuators />
         <Nav />
         <ZoomProvider>
           <div className="relative z-10 flex min-h-screen flex-col">
-            <main className="flex-1">{children}</main>
+            <main id="main-content" tabIndex={-1} className="flex-1">
+              {children}
+            </main>
             <Footer />
           </div>
         </ZoomProvider>
