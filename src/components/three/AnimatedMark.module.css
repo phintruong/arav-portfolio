@@ -14,6 +14,12 @@
   --ratio: 100.95 / 38;
 }
 
+@property --f12-sweep {
+  syntax: "<angle>";
+  inherits: false;
+  initial-value: 360deg;
+}
+
 .logo {
   height: 100%;
 }
@@ -73,9 +79,14 @@
     animation: scan var(--cycle);
   }
 
-  /* F12's first and last cells contain just the rectangle. Hold it lit
-     through the lap, then scan the letters over it on every replay. */
+  /* Reveal the actual border, including its notch. The center of the
+     rectangle is offset within the padded strip, left of the .net text. */
   .f12 .mark[data-playing="true"] .strip {
+    mask-image: conic-gradient(
+      from 271.6deg at 28.2% 56%,
+      #000 var(--f12-sweep),
+      transparent 0deg
+    );
     animation-name: revealFrame;
   }
 
@@ -112,8 +123,16 @@
 }
 
 @keyframes revealFrame {
-  0% { opacity: 0; }
-  8%, 48% { opacity: 1; }
+  0%, 0.57% {
+    opacity: 1;
+    --f12-sweep: 0deg;
+    /* Angle at equal distances along the spark's rounded rectangle. */
+    animation-timing-function: linear(
+      0, .079, .146, .252, .353, .42, .5,
+      .579, .646, .752, .853, .92, 1
+    );
+  }
+  14.86%, 48% { --f12-sweep: 360deg; opacity: 1; }
   50%, 100% { opacity: 0; }
 }
 
