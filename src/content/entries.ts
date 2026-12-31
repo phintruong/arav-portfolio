@@ -25,7 +25,7 @@ export const entries: Entry[] = [
     specs: [
       { label: "Team", value: "Starship Subassembly" },
       { label: "Location", value: "Starbase, TX" },
-      { label: "Dates", value: "August 2026 - Present" },
+      { label: "Dates", value: "August 2026 - December 2026" },
     ],
     // White tint drives the kind badge to white (matching the white SpaceX
     // wordmark); the raster logo itself renders via screen-blend, unaffected.
