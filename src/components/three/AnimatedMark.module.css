@@ -79,11 +79,11 @@
     animation: scan var(--cycle);
   }
 
-  /* Reveal the actual border, including its notch. The center of the
-     rectangle is offset within the padded strip, left of the .net text. */
+  /* Aim the sweep from (42, 19) in the SVG through (36, 38) in the cut.
+     The starting ray stays inside the gap across the border's thickness. */
   .f12 .mark[data-playing="true"] .strip {
     mask-image: conic-gradient(
-      from 271.6deg at 28.2% 56%,
+      from 197.53deg at 42.54% 56%,
       #000 var(--f12-sweep),
       transparent 0deg
     );
@@ -114,12 +114,12 @@
   }
 }
 
-/* Start midway up the left side and fade only after one complete lap. */
+/* Travel clockwise from the left lip of the cut to its right lip. */
 @keyframes traceFrame {
-  0% { offset-distance: -12%; opacity: 0; }
-  0.57% { offset-distance: -12%; opacity: 1; }
-  14.86% { offset-distance: 88%; opacity: 1; }
-  16%, 100% { offset-distance: 88%; opacity: 0; }
+  0% { offset-distance: 55.64%; opacity: 0; }
+  0.57% { offset-distance: 55.64%; opacity: 1; }
+  14.86% { offset-distance: 153.46%; opacity: 1; }
+  16%, 100% { offset-distance: 153.46%; opacity: 0; }
 }
 
 @keyframes revealFrame {
@@ -128,8 +128,9 @@
     --f12-sweep: 0deg;
     /* Angle at equal distances along the spark's rounded rectangle. */
     animation-timing-function: linear(
-      0, .079, .146, .252, .353, .42, .5,
-      .579, .646, .752, .853, .92, 1
+      0, .050, .083, .106, .122, .135, .157, .181, .206,
+      .230, .254, .272, .285, .303, .329, .367, .418,
+      .476, .530, .579, .687, .808, .865, .914, 1
     );
   }
   14.86%, 48% { --f12-sweep: 360deg; opacity: 1; }
