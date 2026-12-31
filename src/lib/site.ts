@@ -32,7 +32,7 @@ export const site = {
   school: "Toronto Metropolitan University",
   schoolShort: "TMU",
   location: "Parsippany, NJ, USA",
-  tagline: "Proving even the sky's NOT the limit.",
+  tagline: "Proving not even the sky's the limit.",
   positioning:
     "Propulsion, structures, and autonomous systems carried from analysis and CAD through manufacturing and working hardware.",
   // Career trajectory: where he's been, where he's going, and when.
