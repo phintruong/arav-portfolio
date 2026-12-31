@@ -75,8 +75,9 @@ export function DisplayBay({
     );
   }
 
+  const glint = display.type === "logo" && display.animation ? "" : "glint";
   return (
-    <div className="carbide glint relative rounded-lg p-2.5">
+    <div className={`carbide relative overflow-hidden rounded-lg p-2.5 ${glint}`}>
       <span className="rivet absolute left-2.5 top-2.5 z-20" />
       <span className="rivet absolute right-2.5 top-2.5 z-20" />
       <span className="rivet absolute bottom-2.5 left-2.5 z-20" />

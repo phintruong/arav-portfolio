@@ -6,6 +6,7 @@ import { Pause, Play } from "lucide-react";
 import { useReducedMotion } from "framer-motion";
 import type { DisplayObject } from "@/lib/types";
 import { GraphicsBoundary } from "@/components/GraphicsBoundary";
+import { SpaceXMark } from "./SpaceXMark";
 
 const TurntableScene = dynamic(() => import("./TurntableScene"), { ssr: false });
 let scenePrewarmStarted = false;
@@ -64,7 +65,7 @@ export function Turntable({
 
   useEffect(() => {
     const el = ref.current;
-    if (!el) return;
+    if (!is3D || !el) return;
     const io = new IntersectionObserver(
       ([entry]) => {
         cancelDeferredMount.current?.();
@@ -81,7 +82,7 @@ export function Turntable({
       cancelDeferredMount.current?.();
       io.disconnect();
     };
-  }, []);
+  }, [is3D]);
 
   useEffect(() => {
     if (!is3D || reduced) return;
@@ -104,13 +105,7 @@ export function Turntable({
       )}
 
       {display.type === "logo" && (
-        <CompanyMark
-          label={display.label}
-          src={display.src}
-          tint={display.tint}
-          accent={accent}
-          scale={display.scale}
-        />
+        <CompanyMark display={display} accent={accent} />
       )}
 
       {display.type === "image" && (
@@ -202,20 +197,21 @@ function ShapeGlyph({ accent }: { accent: string }) {
 }
 
 function CompanyMark({
-  label,
-  src,
-  tint,
+  display,
   accent,
-  scale = 1,
 }: {
-  label: string;
-  src?: string;
-  tint?: string;
+  display: Extract<DisplayObject, { type: "logo" }>;
   accent: string;
-  scale?: number;
 }) {
+  const { label, src, tint, scale = 1 } = display;
   const [failed, setFailed] = useState(!src);
-  // Raster marks (e.g. the SpaceX wordmark) come white-on-dark - screen-blend
+  if (!failed && src && display.animation === "spacex") {
+    return (
+      <SpaceXMark src={src} label={label} scale={scale} onError={() => setFailed(true)} />
+    );
+  }
+
+  // Raster marks come white-on-dark - screen-blend
   // drops the black backing so they sit cleanly on the housing. SVG marks get
   // forced to theme white, or filled with an explicit brand tint if one is set.
   const raster = !!src && /\.(png|jpe?g|webp)$/i.test(src);

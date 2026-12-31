@@ -1,0 +1,71 @@
+.mark {
+  --cycle: 7s linear infinite;
+  position: relative;
+  /* Same 3:2 image and 90% height limit as the static raster marks. */
+  width: min(100%, 135cqh);
+}
+
+.strip {
+  position: absolute;
+  top: 31.25%;
+  width: 100%;
+  height: 33.75%;
+  overflow: hidden;
+  opacity: 0;
+  mix-blend-mode: screen;
+}
+
+/* Each 336 x 144 frame follows the light 8px to the right on a 640px
+   canvas. Only the band containing the wordmark and sparks is stored. */
+.frames {
+  position: absolute;
+  left: 7.5%;
+  width: 52.5%;
+  height: 4000%;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Keep the static logo if the strip fails to load. */
+  .mark[data-ready="true"] .logo {
+    opacity: 0;
+  }
+
+  .mark[data-playing="true"] .logo {
+    animation: illuminate var(--cycle);
+  }
+
+  .mark[data-playing="true"] .strip {
+    animation: arc var(--cycle);
+  }
+
+  .mark[data-playing="true"] .frames {
+    animation: scan var(--cycle);
+  }
+}
+
+/* 39 steps at the reference's 25 fps, then hold the last frame (the arc). */
+@keyframes scan {
+  0% {
+    transform: translate(0, 0);
+    animation-timing-function: steps(39);
+  }
+  22.29%, 100% {
+    transform: translate(calc(312 / 336 * 100%), -97.5%);
+  }
+}
+
+@keyframes arc {
+  0% {
+    opacity: 1;
+    animation-timing-function: step-end;
+  }
+  22.29% { opacity: 0.5; }
+  26.3%, 38% { opacity: 1; }
+  40%, 100% { opacity: 0; }
+}
+
+@keyframes illuminate {
+  0%, 22.29% { opacity: 0; }
+  40%, 97% { opacity: 1; }
+  100% { opacity: 0; }
+}

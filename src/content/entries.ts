@@ -34,6 +34,7 @@ export const entries: Entry[] = [
       type: "logo",
       label: "SpaceX",
       src: "/logos/spacex.png",
+      animation: "spacex",
       scale: 1.18,
       tint: "#ffffff",
     },
