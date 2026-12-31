@@ -15,7 +15,7 @@ export const entries: Entry[] = [
     org: "SpaceX",
     location: "Starbase, TX",
     start: "2026-08",
-    end: "present",
+    end: "2026-12",
     summary:
       "Starship Subassembly Build Engineering intern at Starbase, Texas, since August 2026.",
     body: [
