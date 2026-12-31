@@ -72,6 +72,59 @@
   .mark[data-playing="true"] .frames {
     animation: scan var(--cycle);
   }
+
+  /* F12's first and last cells contain just the rectangle. Hold it lit
+     through the lap, then scan the letters over it on every replay. */
+  .f12 .mark[data-playing="true"] .strip {
+    animation-name: revealFrame;
+  }
+
+  .f12 .mark[data-playing="true"] .frames {
+    animation-delay: 1.12s;
+  }
+
+  .f12 .mark[data-playing="true"] .logo {
+    animation-name: revealWordmark;
+  }
+
+  /* Follow the center of the rounded frame in F12's 100.95 x 38 SVG.
+     Keep the spark outside the clipped strip so it can clear every edge. */
+  .f12 .mark[data-playing="true"]::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 25%;
+    aspect-ratio: 1;
+    offset-path: inset(6.13% 51.35% 6.13% 2.31% round 4.1% / 10.89%);
+    background: url("/logos/f12-spark.webp") 0 0 / 100% 500% no-repeat;
+    mix-blend-mode: screen;
+    animation: traceFrame var(--cycle), spark 160ms steps(4) infinite alternate;
+  }
+}
+
+/* Start midway up the left side and fade only after one complete lap. */
+@keyframes traceFrame {
+  0% { offset-distance: -12%; opacity: 0; }
+  0.57% { offset-distance: -12%; opacity: 1; }
+  14.86% { offset-distance: 88%; opacity: 1; }
+  16%, 100% { offset-distance: 88%; opacity: 0; }
+}
+
+@keyframes revealFrame {
+  0% { opacity: 0; }
+  8%, 48% { opacity: 1; }
+  50%, 100% { opacity: 0; }
+}
+
+@keyframes revealWordmark {
+  0%, 34% { opacity: 0; }
+  50%, 97% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes spark {
+  to { background-position-y: 100%; }
 }
 
 /* 39 steps at 25 fps, then hold the last frame as the full logo fades in. */
