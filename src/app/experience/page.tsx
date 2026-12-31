@@ -21,7 +21,7 @@ export default function ExperiencePage() {
         stats={[
           { label: "Roles", value: String(experience.length).padStart(2, "0") },
           { label: "Experience", value: formatDuration() },
-          { label: "Field", value: "Propulsion · Structures" },
+          { label: "Field", value: "Propulsion · Structures · Manufacturing" },
         ]}
       />
       <FeedSection hideHeader entries={experience} />
