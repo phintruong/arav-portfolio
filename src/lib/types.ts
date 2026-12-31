@@ -61,7 +61,7 @@ export type DisplayObject =
       label: string;
       src?: string;
       /** Custom entrance and replay in place of the display's glint. */
-      animation?: "spacex";
+      animation?: "spacex" | "rocketlab" | "f12";
       /** Optional solid tint for the mark (e.g. green F12, red Rocket Lab). */
       tint?: string;
       /** Optional size multiplier for the mark (1 = default). */

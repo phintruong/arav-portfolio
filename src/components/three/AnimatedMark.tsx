@@ -1,16 +1,17 @@
-import { useEffect, useRef, useState } from "react";
-import styles from "./SpaceXMark.module.css";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import type { DisplayObject } from "@/lib/types";
+import styles from "./AnimatedMark.module.css";
 
-export function SpaceXMark({
-  src,
-  label,
-  scale,
-  onError,
+type MarkAnimation = NonNullable<Extract<DisplayObject, { type: "logo" }>["animation"]>;
+
+export function AnimatedMark({
+  animation,
+  children,
+  scale = 1,
 }: {
-  src: string;
-  label: string;
-  scale: number;
-  onError: () => void;
+  animation: MarkAnimation;
+  children: ReactNode;
+  scale?: number;
 }) {
   const strip = useRef<HTMLDivElement>(null);
   const frames = useRef<HTMLImageElement>(null);
@@ -27,8 +28,7 @@ export function SpaceXMark({
       () => setReady(false),
     );
 
-    // Watch the lettering inside the padded image. A small scroll back over
-    // the start threshold shouldn't interrupt the pass or start it over.
+    // Start when the lettering is visible and reset only after a full exit.
     const observer = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
@@ -43,28 +43,20 @@ export function SpaceXMark({
   }, []);
 
   return (
-    <div className="absolute inset-0 grid place-items-center px-10 mix-blend-screen [container-type:size]">
+    <div className={`absolute inset-0 grid place-items-center px-10 [container-type:size] ${styles[animation]}`}>
       <div
         className={styles.mark}
-        style={{ transform: `scale(${scale})` }}
+        style={{ transform: scale !== 1 ? `scale(${scale})` : undefined }}
         data-ready={ready}
         data-playing={ready && playing}
       >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          className={styles.logo}
-          src={src}
-          alt={label}
-          width={1200}
-          height={800}
-          onError={onError}
-        />
+        <div className={styles.logo}>{children}</div>
         <div ref={strip} className={styles.strip} aria-hidden="true">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             ref={frames}
             className={styles.frames}
-            src="/logos/spacex-reveal.webp"
+            src={`/logos/${animation}-reveal.webp`}
             alt=""
           />
         </div>

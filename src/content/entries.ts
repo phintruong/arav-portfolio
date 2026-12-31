@@ -65,6 +65,7 @@ export const entries: Entry[] = [
       type: "logo",
       label: "Rocket Lab",
       src: "/logos/rocketlab.svg",
+      animation: "rocketlab",
       tint: "#ff4d4d",
     },
     video: {
@@ -336,6 +337,7 @@ export const entries: Entry[] = [
       type: "logo",
       label: "F12.net",
       src: "/logos/f12.svg",
+      animation: "f12",
       tint: "#57e08b",
     },
   },

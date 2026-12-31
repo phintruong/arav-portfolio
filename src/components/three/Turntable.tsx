@@ -6,7 +6,7 @@ import { Pause, Play } from "lucide-react";
 import { useReducedMotion } from "framer-motion";
 import type { DisplayObject } from "@/lib/types";
 import { GraphicsBoundary } from "@/components/GraphicsBoundary";
-import { SpaceXMark } from "./SpaceXMark";
+import { AnimatedMark } from "./AnimatedMark";
 
 const TurntableScene = dynamic(() => import("./TurntableScene"), { ssr: false });
 let scenePrewarmStarted = false;
@@ -203,11 +203,14 @@ function CompanyMark({
   display: Extract<DisplayObject, { type: "logo" }>;
   accent: string;
 }) {
-  const { label, src, tint, scale = 1 } = display;
+  const { label, src, tint, scale = 1, animation } = display;
   const [failed, setFailed] = useState(!src);
-  if (!failed && src && display.animation === "spacex") {
+  if (!failed && src && animation === "spacex") {
     return (
-      <SpaceXMark src={src} label={label} scale={scale} onError={() => setFailed(true)} />
+      <AnimatedMark animation={animation} scale={scale}>
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src={src} alt={label} width={1200} height={800} onError={() => setFailed(true)} />
+      </AnimatedMark>
     );
   }
 
@@ -223,26 +226,29 @@ function CompanyMark({
   // brand art collapses to one clean brand colour (green F12, red Rocket Lab)
   // that reads on the dark housing where the raw art's dark text would vanish.
   if (!failed && src && tint && !raster) {
-    return (
-      <div className="absolute inset-0 grid place-items-center px-10">
-        <div
-          role="img"
-          aria-label={label}
-          className="h-[46%] w-[72%]"
-          style={{
-            backgroundColor: tint,
-            filter: glow,
-            maskImage: `url(${src})`,
-            WebkitMaskImage: `url(${src})`,
-            maskRepeat: "no-repeat",
-            WebkitMaskRepeat: "no-repeat",
-            maskPosition: "center",
-            WebkitMaskPosition: "center",
-            maskSize: "contain",
-            WebkitMaskSize: "contain",
-          }}
-        />
-      </div>
+    const mark = (
+      <div
+        role="img"
+        aria-label={label}
+        className={animation ? "h-full w-full" : "h-[46%] w-[72%]"}
+        style={{
+          backgroundColor: tint,
+          filter: glow,
+          maskImage: `url(${src})`,
+          WebkitMaskImage: `url(${src})`,
+          maskRepeat: "no-repeat",
+          WebkitMaskRepeat: "no-repeat",
+          maskPosition: "center",
+          WebkitMaskPosition: "center",
+          maskSize: "contain",
+          WebkitMaskSize: "contain",
+        }}
+      />
+    );
+    return animation ? (
+      <AnimatedMark animation={animation} scale={scale}>{mark}</AnimatedMark>
+    ) : (
+      <div className="absolute inset-0 grid place-items-center px-10">{mark}</div>
     );
   }
 
